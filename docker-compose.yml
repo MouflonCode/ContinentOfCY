@@ -45,6 +45,8 @@ services:
       GAME_SERVER_NAME: Lorencia-1
       ATTACK_COOLDOWN_MS: "800"
       MIN_ATTACK_COOLDOWN_MS: "250"
+      DEATH_LINGER_MS: "2000"
+      RESPAWN_DELAY_MS: "5000"
     ports:
       - "7201:7201"
     depends_on:
@@ -62,6 +64,8 @@ services:
       GAME_SERVER_NAME: Lorencia-2
       ATTACK_COOLDOWN_MS: "800"
       MIN_ATTACK_COOLDOWN_MS: "250"
+      DEATH_LINGER_MS: "2000"
+      RESPAWN_DELAY_MS: "5000"
     ports:
       - "7202:7202"
     depends_on:

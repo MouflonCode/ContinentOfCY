@@ -8,6 +8,7 @@
 - Account-wide character roster usable on every Game Server
 - Click-to-move with local prediction and remote interpolation
 - Right-click basic attack, including hold-to-repeat on a configurable cooldown
+- Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - World health bars above enemies and other targets
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
@@ -26,10 +27,14 @@
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera
 - `Client/Assets/Scripts/World/AttackHold.cs`: client attack pacing while the right button is held
 - `Shared/ContinentOfCY.Shared/Combat/`: skill ids, cooldown floor, and hold-repeat rules
+- `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
 - `Server/ContinentOfCY.Game/AttackService.cs`: authoritative swing and cooldown checks
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
+- `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn
+- `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`
 - `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
 - `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
+- `Client/Assets/Scripts/World/EntityPresence.cs`: placeholder death fall and spawn rise
 - `Client/Assets/Scripts/World/EntityNamePlate.cs`: billboard name plate above entities
 - `Client/Assets/Scripts/World/NamePlateVisual.cs`: Mu, card, and classic name plate drawing
 - `Client/Assets/Scripts/World/NamePlateSettings.cs`: remembered name plate style and size

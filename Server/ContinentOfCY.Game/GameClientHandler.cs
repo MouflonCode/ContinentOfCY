@@ -111,24 +111,6 @@ public sealed class GameClientHandler
         }
 
         await _broadcaster.SendNearbyAsync(session.Entity, Opcode.CombatEvent, combat.ToPayload(), cancellationToken);
-        await RespawnIfNeededAsync(combat.TargetId, cancellationToken);
-    }
-
-    private async Task RespawnIfNeededAsync(int targetId, CancellationToken cancellationToken)
-    {
-        var target = _world.Find(targetId);
-        if (target == null || !NeedsRespawn(target))
-        {
-            return;
-        }
-
-        target.Hp = target.MaxHp;
-        await _broadcaster.SendNearbyAsync(target, Opcode.EntitySpawn, WorldPackets.ToSpawn(target).ToPayload(), cancellationToken);
-    }
-
-    private static bool NeedsRespawn(WorldEntity? target)
-    {
-        return target != null && target.Hp == 0 && target.Kind == EntityKind.Monster;
     }
 
     private JoinWorldResponse JoinOk(CharacterInfo character, WorldEntity entity)
@@ -159,13 +141,18 @@ public sealed class GameClientHandler
     {
         foreach (var entity in _world.Snapshot())
         {
-            if (entity.Id == session.Entity.Id || !Interest.IsNearby(session.Entity, entity))
+            if (!ShouldSendSpawn(session.Entity, entity))
             {
                 continue;
             }
 
             await session.Connection.SendAsync(Opcode.EntitySpawn, WorldPackets.ToSpawn(entity).ToPayload(), cancellationToken);
         }
+    }
+
+    private static bool ShouldSendSpawn(WorldEntity viewer, WorldEntity entity)
+    {
+        return entity.Present && entity.Id != viewer.Id && Interest.IsNearby(viewer, entity);
     }
 
     private async Task LeaveAsync(GameSession session, CancellationToken cancellationToken)

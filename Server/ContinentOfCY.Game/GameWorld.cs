@@ -29,8 +29,11 @@ public sealed class GameWorld
                 Z = character.Z,
                 DestX = character.X,
                 DestZ = character.Z,
+                SpawnX = character.X,
+                SpawnZ = character.Z,
                 Hp = 100,
                 MaxHp = 100,
+                Present = true,
                 Gender = character.Gender,
                 Skin = character.Skin,
                 EyeColor = character.EyeColor,
@@ -116,8 +119,11 @@ public sealed class GameWorld
             Z = z,
             DestX = x,
             DestZ = z,
+            SpawnX = x,
+            SpawnZ = z,
             Hp = 80,
-            MaxHp = 80
+            MaxHp = 80,
+            Present = true
         };
         _entities[monster.Id] = monster;
     }

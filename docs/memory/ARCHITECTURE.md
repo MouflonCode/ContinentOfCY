@@ -3,7 +3,7 @@
 ## Processes
 
 - **Login Server**: authenticates accounts, returns the Game Server list, and issues a short-lived enter token.
-- **Game Server**: owns one world instance, player sessions, movement, combat, attack cooldowns, and local chat.
+- **Game Server**: owns one world instance, player sessions, movement, combat, attack cooldowns, monster death and respawn, and local chat.
 - **PostgreSQL**: accounts, account-wide characters, and persisted position.
 - **Unity Client**: player-facing client.
 - **Headless Client**: console bots that speak the same Shared protocol.

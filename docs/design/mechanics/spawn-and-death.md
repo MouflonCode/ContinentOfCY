@@ -1,0 +1,21 @@
+# Spawn And Death
+
+## Intent
+
+Make monster death and return visible, and keep that lifecycle reusable for later enemy spawn, unspawn, and death animations.
+
+## Rules
+
+- The Game Server owns spawn, death, unspawn, and respawn. Clients only present what the server broadcasts.
+- When a monster reaches 0 HP, it dies in place. The body stays visible for the death linger so the kill can be seen.
+- After the linger, the Game Server unspawns the body with `EntityDespawn`.
+- After the respawn delay, counted from death, the monster spawns again at its spawn point with full HP using `EntitySpawn`.
+- Default timings are 2000 ms linger and 5000 ms respawn. Game Servers read `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`. Respawn delay cannot be shorter than linger.
+- Dead or unspawned monsters cannot be targeted or damaged.
+- A player who enters view while the corpse is lingering sees the body. A player who enters view while the monster is unspawned sees it only after it respawns.
+- The client plays a placeholder death: the body falls, darkens, and stops being targetable. After unspawn it disappears. On spawn it rises into place. Later death and spawn animations replace this placeholder without changing the server lifecycle.
+- The dummy uses this same lifecycle so later enemies can reuse spawn, death, unspawn, and respawn.
+
+## Slice status
+
+Implemented for the test dummy. Killing it shows a visible death, the body lingers, then unspawns, then the dummy respawns at its spawn point with a short spawn-in.

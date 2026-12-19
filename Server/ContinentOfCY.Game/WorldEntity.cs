@@ -9,8 +9,12 @@ public sealed class WorldEntity
     public float Z { get; set; }
     public float DestX { get; set; }
     public float DestZ { get; set; }
+    public float SpawnX { get; set; }
+    public float SpawnZ { get; set; }
     public int Hp { get; set; }
     public int MaxHp { get; set; }
+    public bool Present { get; set; }
+    public long DiedAtMs { get; set; }
     public byte Gender { get; set; }
     public byte Skin { get; set; }
     public byte EyeColor { get; set; }

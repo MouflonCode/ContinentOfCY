@@ -10,11 +10,13 @@ public sealed class GameLoop
     private const float MaxDeltaSeconds = 0.25f;
     private readonly GameWorld _world;
     private readonly GameBroadcaster _broadcaster;
+    private readonly PresenceService _presence;
 
-    public GameLoop(GameWorld world, GameBroadcaster broadcaster)
+    public GameLoop(GameWorld world, GameBroadcaster broadcaster, PresenceService presence)
     {
         _world = world;
         _broadcaster = broadcaster;
+        _presence = presence;
     }
 
     public async Task RunAsync(CancellationToken cancellationToken)
@@ -31,6 +33,7 @@ public sealed class GameLoop
     {
         var started = clock.Elapsed;
         await MoveEntitiesAsync(DeltaSeconds(started, previous), cancellationToken);
+        await AdvancePresenceAsync(cancellationToken);
         await WaitRemainingAsync(clock, started, cancellationToken);
         return started;
     }
@@ -39,7 +42,7 @@ public sealed class GameLoop
     {
         foreach (var entity in _world.Snapshot())
         {
-            if (!MovementTicker.Step(entity, deltaSeconds))
+            if (!CanMove(entity) || !MovementTicker.Step(entity, deltaSeconds))
             {
                 continue;
             }
@@ -47,6 +50,40 @@ public sealed class GameLoop
             var move = new EntityMove { EntityId = entity.Id, X = entity.X, Z = entity.Z };
             await _broadcaster.SendNearbyAsync(entity, Opcode.EntityMove, move.ToPayload(), cancellationToken);
         }
+    }
+
+    private async Task AdvancePresenceAsync(CancellationToken cancellationToken)
+    {
+        foreach (var pulse in _presence.Tick(Environment.TickCount64))
+        {
+            await BroadcastPulseAsync(pulse, cancellationToken);
+        }
+    }
+
+    private Task BroadcastPulseAsync(PresencePulse pulse, CancellationToken cancellationToken)
+    {
+        if (pulse.Spawned)
+        {
+            return SendSpawnAsync(pulse.Entity, cancellationToken);
+        }
+
+        return SendDespawnAsync(pulse.Entity, cancellationToken);
+    }
+
+    private Task SendSpawnAsync(WorldEntity entity, CancellationToken cancellationToken)
+    {
+        return _broadcaster.SendNearbyAsync(entity, Opcode.EntitySpawn, WorldPackets.ToSpawn(entity).ToPayload(), cancellationToken);
+    }
+
+    private Task SendDespawnAsync(WorldEntity entity, CancellationToken cancellationToken)
+    {
+        var despawn = new EntityDespawn { EntityId = entity.Id };
+        return _broadcaster.SendNearbyAsync(entity, Opcode.EntityDespawn, despawn.ToPayload(), cancellationToken);
+    }
+
+    private static bool CanMove(WorldEntity entity)
+    {
+        return entity.Present && entity.Hp > 0;
     }
 
     private static float DeltaSeconds(TimeSpan started, TimeSpan previous)

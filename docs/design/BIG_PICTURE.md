@@ -4,7 +4,7 @@ Continent Of CY is a Mu Online 97D-inspired MMORPG. Players click the ground to 
 
 ## Principles
 
-- Controls stay Mu-like: point to move, right-click to use the selected skill, and the camera always follows the character. Holding right click over an enemy repeats a melee skill on its cooldown. F10 toggles right-drag rotate and wheel zoom. Movement is shown smoothly: the local character predicts the click, and other entities interpolate between Game Server snapshots. Enemies and other targets show a health bar that drops with damage and disappears on death. Player and NPC names stay visible. Monster names appear on hover, target, or combat. Name plates default to a smaller Mu-like cyan name on a translucent dark plate, and the player can change style and size.
+- Controls stay Mu-like: point to move, right-click to use the selected skill, and the camera always follows the character. Holding right click over an enemy repeats a melee skill on its cooldown. F10 toggles right-drag rotate and wheel zoom. Movement is shown smoothly: the local character predicts the click, and other entities interpolate between Game Server snapshots. Enemies and other targets show a health bar that drops with damage and disappears on death. A killed dummy stays visible as a corpse, then unspawns, then respawns at its spawn point. That same spawn, death, unspawn, and respawn lifecycle is the base for later enemies. Player and NPC names stay visible. Monster names appear on hover, target, or combat. Name plates default to a smaller Mu-like cyan name on a translucent dark plate, and the player can change style and size.
 - After the early game, power comes from talents and equipment more than raw stats.
 - Players start on one customizable character and choose a class at level 10.
 - Characters belong to the account and can enter any Game Server.
@@ -23,6 +23,7 @@ Continent Of CY is a Mu Online 97D-inspired MMORPG. Players click the ground to 
 ## Mechanics
 
 - [Controls and combat](mechanics/controls-and-combat.md)
+- [Spawn and death](mechanics/spawn-and-death.md)
 - [Character creation](mechanics/character-creation.md)
 - [Classes and level 10 lock](mechanics/classes.md)
 - [Stats and talents](mechanics/stats-and-talents.md)

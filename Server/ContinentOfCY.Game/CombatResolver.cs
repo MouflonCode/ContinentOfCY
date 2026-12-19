@@ -8,7 +8,7 @@ public static class CombatResolver
     public static bool TryHit(WorldEntity attacker, WorldEntity target, out int damage)
     {
         damage = 0;
-        if (target.Hp <= 0)
+        if (!target.Present || target.Hp <= 0)
         {
             return false;
         }

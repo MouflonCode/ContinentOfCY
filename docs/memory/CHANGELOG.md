@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Dummy death is now visible. The Game Server keeps the corpse for a linger, unspawns it, then respawns it at the spawn point. Shared timing lives in `Shared/ContinentOfCY.Shared/Presence/`, the lifecycle ticks in `PresenceService`, and the client plays a placeholder fall and spawn-in in `EntityPresence`. This is the spawn and death path later enemies will reuse.
 - Attacks now have a configurable cooldown. Holding right click over an enemy repeats basic attack, the Game Server rejects swings that arrive too soon, and `ATTACK_COOLDOWN_MS` plus `MIN_ATTACK_COOLDOWN_MS` set the interval and the attack-speed floor. Shared timing lives in `Shared/ContinentOfCY.Shared/Combat/`, server checks live in `AttackService`, and the client paces holds in `AttackHold`.
 - Name plates now use smaller text and a translucent dark plate behind the name so the label stays readable without dominating the character. `NamePlateThemes` shrinks the default size, and `PlaceholderLook.ApplyTransparent` draws the plate with `Client/Assets/Resources/PlaceholderTransparent.mat`.
 - Name plates now default to a Mu-like floating cyan name with a dark outline, matching the reference look. Card and Classic remain optional styles, and size can still be changed. Existing plates rebuild when the style changes.

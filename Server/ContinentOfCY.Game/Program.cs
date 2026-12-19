@@ -13,9 +13,10 @@ var world = new GameWorld();
 var broadcaster = new GameBroadcaster(world);
 var join = new JoinService(connectionString, gameServerId);
 var combat = CombatSettings.FromEnv();
-var attacks = new AttackService(world, combat);
+var presence = new PresenceService(world, PresenceSettings.FromEnv());
+var attacks = new AttackService(world, combat, presence);
 var handler = new GameClientHandler(world, broadcaster, join, attacks, combat);
-var loop = new GameLoop(world, broadcaster);
+var loop = new GameLoop(world, broadcaster, presence);
 var host = new GameHost(handler, port, name);
 
 using var cts = new CancellationTokenSource();

@@ -40,6 +40,7 @@ public sealed class WorldView : MonoBehaviour
         body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z));
         AttachHealth(body, spawn);
         AttachName(body, spawn);
+        body.AddComponent<EntityPresence>().Bind(spawn.Hp, ColorFor(spawn));
         _entities[spawn.EntityId] = body;
     }
 
@@ -139,9 +140,18 @@ public sealed class WorldView : MonoBehaviour
             return;
         }
 
-        body.transform.localScale = hp <= 0 ? new Vector3(1f, 0.3f, 1f) : Vector3.one;
         ApplyHp(body, hp);
+        ApplyPresence(body, hp);
         _namePlates.ClearDeadTarget(entityId, hp);
+    }
+
+    private static void ApplyPresence(GameObject body, int hp)
+    {
+        var presence = body.GetComponent<EntityPresence>();
+        if (presence != null)
+        {
+            presence.SetHp(hp);
+        }
     }
 
     private static void ApplyHp(GameObject body, int hp)
@@ -161,16 +171,12 @@ public sealed class WorldView : MonoBehaviour
 
     private void Refresh(EntitySpawn spawn)
     {
-        UpdateHp(spawn.EntityId, spawn.Hp);
-        if (spawn.EntityId == LocalPlayerId)
-        {
-            return;
-        }
-
-        if (TryGetMotion(spawn.EntityId, out var motion))
+        if (spawn.EntityId != LocalPlayerId && TryGetMotion(spawn.EntityId, out var motion))
         {
             motion.Snap(new Vector3(spawn.X, 1f, spawn.Z));
         }
+
+        UpdateHp(spawn.EntityId, spawn.Hp);
     }
 
     public int? FindTarget(Ray ray)
@@ -182,7 +188,7 @@ public sealed class WorldView : MonoBehaviour
 
         foreach (var pair in _entities)
         {
-            if (OwnsHit(pair.Value, hit.collider.gameObject))
+            if (OwnsHit(pair.Value, hit.collider.gameObject) && CanTarget(pair.Value))
             {
                 return pair.Key;
             }
@@ -194,6 +200,12 @@ public sealed class WorldView : MonoBehaviour
     private static bool OwnsHit(GameObject body, GameObject hit)
     {
         return hit == body || hit.transform.IsChildOf(body.transform);
+    }
+
+    private static bool CanTarget(GameObject body)
+    {
+        var presence = body.GetComponent<EntityPresence>();
+        return presence == null || presence.Alive;
     }
 
     private static Color ColorFor(EntitySpawn spawn)
