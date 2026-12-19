@@ -24,7 +24,7 @@ public sealed class CharacterListHandler
             return;
         }
 
-        var response = await _characters.ListAsync(accountId.Value, request.GameServerId, cancellationToken);
+        var response = await _characters.ListAsync(accountId.Value, cancellationToken);
         await connection.SendAsync(Opcode.CharacterListResponse, response.ToPayload(), cancellationToken);
     }
 }

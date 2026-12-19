@@ -7,10 +7,13 @@ Keep Mu 97D-style controls.
 ## Rules
 
 - Left click on the ground moves the character to that point.
-- Right click uses the currently selected skill on the target or toward the cursor.
+- A short right click uses the currently selected skill on the target or toward the cursor.
+- The camera always follows the local character when the character moves.
+- F10 toggles camera rotation and zoom. The choice is remembered on the client.
+- When that mode is on, hold the right mouse button and drag to rotate the camera around the character, and use the mouse wheel to zoom in and out.
 - The vertical slice ships one selected skill: basic attack.
 - The Game Server is authoritative for movement and damage.
 
 ## Slice status
 
-Implemented with placeholder characters and one dummy monster. Left click moves on the ground. Right click attacks the clicked entity.
+Implemented with placeholder characters and one dummy monster. Left click moves on the ground. A short right click attacks the clicked entity. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.

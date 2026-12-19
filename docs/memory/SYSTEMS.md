@@ -5,8 +5,10 @@
 - Login and Game Server processes
 - Shared binary protocol
 - Character create and enter world
+- Account-wide character roster usable on every Game Server
 - Click-to-move
 - Right-click basic attack
+- Follow camera that always tracks the character. F10 toggles right-drag rotate and wheel zoom
 - Local Game Server chat
 - Headless stress clients
 
@@ -18,6 +20,8 @@
 - `Server/ContinentOfCY.Persistence`: EF Core and PostgreSQL
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
+- `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera
+- `Client/Assets/Resources/PlaceholderLit.mat`: URP Lit material for placeholder ground and characters
 - `Client/Assets/Plugins/Shared/ContinentOfCY.Shared.dll`: Unity copy of Shared
 
 ## Runtime

@@ -12,6 +12,18 @@ public sealed class WorldView : MonoBehaviour
         LocalPlayerId = id;
     }
 
+    public bool TryGetLocalBody(out Transform body)
+    {
+        body = null;
+        if (!_entities.TryGetValue(LocalPlayerId, out var entity))
+        {
+            return false;
+        }
+
+        body = entity.transform;
+        return true;
+    }
+
     public void Spawn(EntitySpawn spawn)
     {
         if (_entities.ContainsKey(spawn.EntityId))
@@ -23,7 +35,7 @@ public sealed class WorldView : MonoBehaviour
         var body = GameObject.CreatePrimitive(spawn.Kind == EntityKind.Monster ? PrimitiveType.Cube : PrimitiveType.Capsule);
         body.name = spawn.Name;
         body.transform.position = new Vector3(spawn.X, 1f, spawn.Z);
-        body.GetComponent<Renderer>().material.color = ColorFor(spawn);
+        PlaceholderLook.Apply(body, ColorFor(spawn));
         _entities[spawn.EntityId] = body;
     }
 

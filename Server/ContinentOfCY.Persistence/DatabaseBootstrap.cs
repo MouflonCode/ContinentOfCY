@@ -23,5 +23,7 @@ public static class DatabaseBootstrap
         catch (PostgresException ex) when (ex.SqlState == "42P07")
         {
         }
+
+        await CharacterSchema.UpgradeAsync(db, cancellationToken);
     }
 }

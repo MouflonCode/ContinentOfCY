@@ -14,11 +14,11 @@ public sealed class CharacterDirectory
         _connectionString = connectionString;
     }
 
-    public async Task<CharacterListResponse> ListAsync(int accountId, int gameServerId, CancellationToken cancellationToken)
+    public async Task<CharacterListResponse> ListAsync(int accountId, CancellationToken cancellationToken)
     {
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
         var rows = await db.Characters
-            .Where(x => x.AccountId == accountId && x.GameServerId == gameServerId)
+            .Where(x => x.AccountId == accountId)
             .ToListAsync(cancellationToken);
         return new CharacterListResponse { Characters = rows.Select(ToInfo).ToList() };
     }
@@ -31,26 +31,13 @@ public sealed class CharacterDirectory
         }
 
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
-        var exists = await db.Characters.AnyAsync(
-            x => x.GameServerId == request.GameServerId && x.Name == request.Name,
-            cancellationToken);
+        var exists = await db.Characters.AnyAsync(x => x.Name == request.Name, cancellationToken);
         if (exists)
         {
             return Fail("Character name is already taken.");
         }
 
-        var entity = new CharacterEntity
-        {
-            AccountId = accountId,
-            GameServerId = request.GameServerId,
-            Name = request.Name,
-            Gender = request.Gender,
-            Skin = request.Skin,
-            EyeColor = request.EyeColor,
-            HairColor = request.HairColor,
-            X = 0,
-            Z = 0
-        };
+        var entity = CreateEntity(accountId, request);
         db.Characters.Add(entity);
         await db.SaveChangesAsync(cancellationToken);
         return new CreateCharacterResponse { Success = true, Message = "OK", Character = ToInfo(entity) };
@@ -64,31 +51,17 @@ public sealed class CharacterDirectory
     {
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
         var character = await db.Characters.FirstOrDefaultAsync(
-            x => x.Id == request.CharacterId && x.AccountId == accountId && x.GameServerId == request.GameServerId,
+            x => x.Id == request.CharacterId && x.AccountId == accountId,
             cancellationToken);
         if (character == null)
         {
             return new EnterWorldResponse { Success = false, Message = "Character not found." };
         }
 
-        var ticket = new EnterTicketEntity
-        {
-            Token = TokenFactory.Create(),
-            AccountId = accountId,
-            CharacterId = character.Id,
-            GameServerId = server.Id,
-            ExpiresUtc = DateTime.UtcNow.AddMinutes(2)
-        };
+        var ticket = CreateTicket(accountId, character.Id, server.Id);
         db.EnterTickets.Add(ticket);
         await db.SaveChangesAsync(cancellationToken);
-        return new EnterWorldResponse
-        {
-            Success = true,
-            Message = "OK",
-            EnterToken = ticket.Token,
-            Host = server.Host,
-            Port = server.Port
-        };
+        return EnterSuccess(ticket.Token, server);
     }
 
     public static CharacterInfo ToInfo(CharacterEntity entity)
@@ -104,6 +77,45 @@ public sealed class CharacterDirectory
             Level = entity.Level,
             X = entity.X,
             Z = entity.Z
+        };
+    }
+
+    private static CharacterEntity CreateEntity(int accountId, CreateCharacterRequest request)
+    {
+        return new CharacterEntity
+        {
+            AccountId = accountId,
+            Name = request.Name,
+            Gender = request.Gender,
+            Skin = request.Skin,
+            EyeColor = request.EyeColor,
+            HairColor = request.HairColor,
+            X = 0,
+            Z = 0
+        };
+    }
+
+    private static EnterTicketEntity CreateTicket(int accountId, int characterId, int gameServerId)
+    {
+        return new EnterTicketEntity
+        {
+            Token = TokenFactory.Create(),
+            AccountId = accountId,
+            CharacterId = characterId,
+            GameServerId = gameServerId,
+            ExpiresUtc = DateTime.UtcNow.AddMinutes(2)
+        };
+    }
+
+    private static EnterWorldResponse EnterSuccess(string token, GameServerInfo server)
+    {
+        return new EnterWorldResponse
+        {
+            Success = true,
+            Message = "OK",
+            EnterToken = token,
+            Host = server.Host,
+            Port = server.Port
         };
     }
 

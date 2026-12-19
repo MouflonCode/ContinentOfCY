@@ -11,6 +11,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private HudView _hud;
     private WorldView _world;
     private ClickInput _input;
+    private FollowCamera _camera;
     private CyConnection _login;
     private CyConnection _game;
     private readonly LoginPacketRouter _loginRouter = new LoginPacketRouter();
@@ -33,6 +34,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _hud = gameObject.AddComponent<HudView>();
         _world = gameObject.AddComponent<WorldView>();
         _input = gameObject.AddComponent<ClickInput>();
+        _camera = gameObject.AddComponent<FollowCamera>();
         CreateWorldObjects();
     }
 
@@ -47,6 +49,11 @@ public sealed class GameBootstrap : MonoBehaviour
         _input.AttackRequested += OnAttackRequested;
         _input.World = _world;
         _input.WorldCamera = Camera.main;
+        _input.FollowCamera = _camera;
+        _camera.World = _world;
+        _camera.WorldCamera = Camera.main;
+        _camera.OrbitChanged += _hud.SetCameraOrbit;
+        _hud.SetCameraOrbit(_camera.OrbitEnabled);
     }
 
     private void BindRouters()
@@ -192,6 +199,8 @@ public sealed class GameBootstrap : MonoBehaviour
         _loginView.Hide();
         _hud.Show();
         _input.EnabledInput = true;
+        _camera.EnabledInput = true;
+        _camera.SnapToTarget();
     }
 
     private void HandleCombat(CombatEvent combat)
@@ -223,12 +232,13 @@ public sealed class GameBootstrap : MonoBehaviour
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Ground";
         ground.transform.localScale = new Vector3(4f, 1f, 4f);
+        PlaceholderLook.ApplyGround(ground);
         if (Camera.main == null)
         {
             return;
         }
 
         Camera.main.transform.position = new Vector3(0f, 14f, -12f);
-        Camera.main.transform.LookAt(Vector3.zero);
+        Camera.main.transform.LookAt(new Vector3(0f, 1f, 0f));
     }
 }

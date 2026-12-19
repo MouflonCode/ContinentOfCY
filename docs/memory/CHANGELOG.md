@@ -2,6 +2,10 @@
 
 ## 2026-12-19
 
+- Camera follow now stays on while the character moves. F10 toggles right-drag rotate and wheel zoom instead of unlocking the camera.
+- Player builds now assign a URP Lit material from `Client/Assets/Resources/PlaceholderLit.mat` to the ground and placeholder characters. Runtime primitives were using the built-in default shader, which stripped to magenta and hid the character.
+- Added a Mu-style follow camera in `Client/Assets/Scripts/World/FollowCamera.cs`. The camera tracks the local character, right-drag rotates, the wheel zooms, and F10 toggles follow. A short right click still attacks so combat stays on the same button.
+- Characters now persist on the account instead of a single Game Server. Login lists the full roster after any Game Server is chosen, enter-world tickets still bind to the selected world, and existing databases drop `Characters.GameServerId` while keeping unique character names.
 - Moved the Unity project into `Client/` and published the repo to `MouflonCode/ContinentOfCY`.
 - Added CodeScene MCP config, AGENTS.md, and always-on Cursor rules.
 - Added memory and design documentation.

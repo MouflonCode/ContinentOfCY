@@ -17,7 +17,7 @@ public sealed class GameDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AccountEntity>().HasIndex(x => x.Username).IsUnique();
-        modelBuilder.Entity<CharacterEntity>().HasIndex(x => new { x.GameServerId, x.Name }).IsUnique();
+        modelBuilder.Entity<CharacterEntity>().HasIndex(x => x.Name).IsUnique();
         modelBuilder.Entity<SessionEntity>().HasKey(x => x.Token);
         modelBuilder.Entity<EnterTicketEntity>().HasKey(x => x.Token);
     }

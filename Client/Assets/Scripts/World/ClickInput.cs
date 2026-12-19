@@ -8,11 +8,12 @@ public sealed class ClickInput : MonoBehaviour
     public event Action<int> AttackRequested;
     public WorldView World;
     public Camera WorldCamera;
+    public FollowCamera FollowCamera;
     public bool EnabledInput;
 
     private void Update()
     {
-        if (!EnabledInput || WorldCamera == null || World == null || Mouse.current == null)
+        if (!CanReadInput())
         {
             return;
         }
@@ -22,10 +23,15 @@ public sealed class ClickInput : MonoBehaviour
             TryMove();
         }
 
-        if (Mouse.current.rightButton.wasPressedThisFrame)
+        if (FollowCamera != null && FollowCamera.RightClickReleasedWithoutDrag)
         {
             TryAttack();
         }
+    }
+
+    private bool CanReadInput()
+    {
+        return EnabledInput && WorldCamera != null && World != null && Mouse.current != null;
     }
 
     private void TryMove()

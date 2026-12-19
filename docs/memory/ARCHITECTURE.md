@@ -4,7 +4,7 @@
 
 - **Login Server**: authenticates accounts, returns the Game Server list, and issues a short-lived enter token.
 - **Game Server**: owns one world instance, player sessions, movement, combat, and local chat.
-- **PostgreSQL**: accounts, characters, and persisted position.
+- **PostgreSQL**: accounts, account-wide characters, and persisted position.
 - **Unity Client**: player-facing client.
 - **Headless Client**: console bots that speak the same Shared protocol.
 
@@ -16,7 +16,7 @@
 
 ## Scale model
 
-- Login stays thin.
+- Login stays thin and owns the account-wide character roster.
 - Each Game Server is one process and one world.
 - More players are handled by starting more Game Server containers.
 - Game Servers use async sockets, pooled buffers, a fixed tick, nearby broadcasts, and batched persistence.

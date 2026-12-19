@@ -4,7 +4,6 @@ public sealed class CharacterEntity
 {
     public int Id { get; set; }
     public int AccountId { get; set; }
-    public int GameServerId { get; set; }
     public string Name { get; set; } = string.Empty;
     public byte Gender { get; set; }
     public byte Skin { get; set; }
