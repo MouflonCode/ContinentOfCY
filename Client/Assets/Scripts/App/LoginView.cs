@@ -8,7 +8,7 @@ using CreateCharacterRequest = ContinentOfCY.Shared.Messages.CreateCharacterRequ
 public sealed class LoginView : MonoBehaviour
 {
     public event Action<string, string, bool> AuthRequested;
-    public event Action<int> ServerChosen;
+    public event Action<string> ServerChosen;
     public event Action<CreateCharacterRequest> CharacterCreateRequested;
     public event Action<int> CharacterChosen;
 
@@ -62,7 +62,7 @@ public sealed class LoginView : MonoBehaviour
         var y = 0;
         foreach (var server in _servers)
         {
-            if (GUI.Button(new Rect(0, y, 280, 28), server.Name)) ServerChosen?.Invoke(server.Id);
+            if (GUI.Button(new Rect(0, y, 280, 28), server.Name)) ServerChosen?.Invoke(server.Key);
             y += 36;
         }
     }

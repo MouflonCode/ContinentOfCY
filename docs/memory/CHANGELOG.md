@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Game Servers now generate a stable key, register in Postgres, and heartbeat. Login lists only live worlds, down servers disappear after 15 seconds, and enter world rejects a stale key. Numeric human-chosen `GAME_SERVER_ID` values are gone. Extra worlds start with `start-game-server.bat NAME PORT`.
 - Game Servers can be added without rebuilding code. Login now loads `Server/config/game-servers.json`, `GAME{id}_NAME` still overrides names, extra local worlds start with `start-game-server.bat` from the existing game image, and a new Game Server id falls back to `config/spawns/default.json`. The Unity Game Server list scrolls. Auto-register stays a later follow-up.
 - Game Server names are configurable, and `start-servers.bat` starts the Docker stack manually. Login reads `GAME1_NAME` and `GAME2_NAME` in `GameServerCatalog`, and each Game Server still reads `GAME_SERVER_NAME`.
 - Enemy spawn points and difficulty are now configurable per Game Server. Each server loads one JSON file that lists maps, coordinates, counts, and enemy attributes such as level and health. Lorencia-1 keeps the original Dummy, Lorencia-2 uses a different layout, and `Server/ContinentOfCY.Game/Spawns/` loads and validates the file at startup. Live enemies are created only for hosted maps, with a cap of 256.

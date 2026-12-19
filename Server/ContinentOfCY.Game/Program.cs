@@ -5,30 +5,35 @@ var connectionString = Env.Get(
     "CY_DB",
     "Host=127.0.0.1;Port=5432;Database=continentofcy;Username=cy;Password=cy");
 var port = Env.GetInt("GAME_PORT", 7201);
-var gameServerId = Env.GetInt("GAME_SERVER_ID", 1);
 var name = Env.Get("GAME_SERVER_NAME", "Lorencia-1");
+var advertiseHost = Env.Get("GAME_SERVER_HOST", "127.0.0.1");
 
 await DatabaseBootstrap.EnsureCreatedAsync(connectionString, CancellationToken.None);
-var world = CreateWorld(gameServerId);
+var key = GameServerKeyStore.Resolve();
+var world = CreateWorld();
 var broadcaster = new GameBroadcaster(world);
-var join = new JoinService(connectionString, gameServerId);
+var join = new JoinService(connectionString, key);
 var combat = CombatSettings.FromEnv();
 var presence = new PresenceService(world, PresenceSettings.FromEnv());
 var attacks = new AttackService(world, combat, presence);
 var handler = new GameClientHandler(world, broadcaster, join, attacks, combat);
 var loop = new GameLoop(world, broadcaster, presence);
 var host = new GameHost(handler, port, name);
+var heartbeat = new GameServerHeartbeat(
+    new GameServerRegistry(connectionString),
+    world,
+    new GameServerIdentity { Key = key, Name = name, Host = advertiseHost, Port = port });
 
 using var cts = new CancellationTokenSource();
 _ = loop.RunAsync(cts.Token);
+_ = heartbeat.RunAsync(cts.Token);
 await host.RunAsync(cts.Token);
 
-static GameWorld CreateWorld(int gameServerId)
+static GameWorld CreateWorld()
 {
     try
     {
-        var path = SpawnConfigPath.Resolve(gameServerId);
-        return new GameWorld(SpawnConfigLoader.Load(path));
+        return new GameWorld(SpawnConfigLoader.Load(SpawnConfigPath.Resolve()));
     }
     catch (SpawnConfigException ex)
     {

@@ -5,14 +5,14 @@ namespace ContinentOfCY.Shared.Messages
     public sealed class EnterWorldRequest
     {
         public string SessionToken { get; set; } = string.Empty;
-        public int GameServerId { get; set; }
+        public string GameServerKey { get; set; } = string.Empty;
         public int CharacterId { get; set; }
 
         public byte[] ToPayload()
         {
             using var writer = new PacketWriter();
             writer.WriteString(SessionToken);
-            writer.WriteInt(GameServerId);
+            writer.WriteString(GameServerKey);
             writer.WriteInt(CharacterId);
             return writer.ToPayload();
         }
@@ -23,7 +23,7 @@ namespace ContinentOfCY.Shared.Messages
             return new EnterWorldRequest
             {
                 SessionToken = reader.ReadString(),
-                GameServerId = reader.ReadInt(),
+                GameServerKey = reader.ReadString(),
                 CharacterId = reader.ReadInt()
             };
         }

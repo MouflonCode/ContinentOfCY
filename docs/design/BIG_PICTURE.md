@@ -8,7 +8,7 @@ Continent Of CY is a Mu Online 97D-inspired MMORPG. Players click the ground to 
 - After the early game, power comes from talents and equipment more than raw stats.
 - Players start on one customizable character and choose a class at level 10.
 - Characters belong to the account and can enter any Game Server.
-- Game Servers are independent worlds that can be added to scale the game. Login lists them from a config catalog, and each Game Server name is configurable.
+- Game Servers are independent worlds that can be added to scale the game. Each Game Server generates its own key, registers with Login, and has a configurable name.
 - The backend stays cheap to run on a small machine and grows by adding Game Server processes.
 - Headless clients use the same protocol as Unity so the live path can be stress tested.
 

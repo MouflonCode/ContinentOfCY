@@ -4,8 +4,9 @@
 - Custom C# backend in `Server/`.
 - Shared protocol targets `netstandard2.1`.
 - Game worlds are named **Game Servers**.
-- Login lists Game Servers from `GAME_SERVER_CATALOG` / `config/game-servers.json`. Names can still be overridden with `GAME{id}_NAME` and `GAME_SERVER_NAME`.
-- Extra Game Servers start from the existing game image. Adding a world updates the catalog and restarts Login. Auto-register is a later follow-up.
+- Game Server identity is a generated key persisted at `GAME_SERVER_KEY_PATH`. Operators do not choose numeric ids.
+- Game Servers register name, advertised host, port, and heartbeat in Postgres. Login lists only live registrations. Extra Game Servers start from the existing game image and appear without a Login restart.
+- Game Server names are configurable with `GAME_SERVER_NAME`. Compose still accepts `GAME1_NAME` and `GAME2_NAME`.
 - Characters persist on the account and can enter any Game Server.
 - Docker is required for Shared and Server build/run.
 - Code Health minimum is 9.5.
@@ -16,7 +17,7 @@
 - Local reconciliation ignores small late snapshots so arrival and combat do not yank the character backward.
 - Non-local entities show a client-side health bar from authoritative spawn and combat HP. The bar hides at 0 HP.
 - Monster death is visible. The Game Server keeps the corpse for `DEATH_LINGER_MS`, unspawns it, then respawns it after `RESPAWN_DELAY_MS`. The dummy uses this lifecycle so later enemies can reuse spawn, death, unspawn, and death presentation.
-- Enemy spawn points and difficulty are configured per Game Server in one JSON file that covers every map. The Game Server loads that file once at startup. `SPAWN_CONFIG` selects the file. If it is unset, the Game Server uses `game-{id}.json` when present, otherwise `default.json`. Live enemies are created only for hosted maps, and the live count is capped at 256.
+- Enemy spawn points and difficulty are configured per Game Server in one JSON file that covers every map. The Game Server loads that file once at startup. `SPAWN_CONFIG` selects the file. If it is unset, the Game Server uses `default.json`. Live enemies are created only for hosted maps, and the live count is capped at 256.
 - Player and NPC name plates stay visible. Monster names appear on hover, while targeted, or briefly after combat, and hide at 0 HP.
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate. Players can cycle Mu, Card, and Classic, and choose S/M/L size. The choice is remembered on the client.
 - Until later milestones, class lock, talents, item plus levels, and friends exist as design docs only.

@@ -9,7 +9,4 @@
     <ProjectReference Include="..\..\Shared\ContinentOfCY.Shared\ContinentOfCY.Shared.csproj" />
     <ProjectReference Include="..\ContinentOfCY.Persistence\ContinentOfCY.Persistence.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="..\config\game-servers.json" CopyToOutputDirectory="PreserveNewest" Link="config\game-servers.json" />
-  </ItemGroup>
 </Project>

@@ -7,19 +7,19 @@ namespace ContinentOfCY.Game;
 public sealed class JoinService
 {
     private readonly string _connectionString;
-    private readonly int _gameServerId;
+    private readonly string _gameServerKey;
 
-    public JoinService(string connectionString, int gameServerId)
+    public JoinService(string connectionString, string gameServerKey)
     {
         _connectionString = connectionString;
-        _gameServerId = gameServerId;
+        _gameServerKey = gameServerKey;
     }
 
     public async Task<CharacterInfo?> ConsumeTicketAsync(string token, CancellationToken cancellationToken)
     {
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
         var ticket = await db.EnterTickets.FirstOrDefaultAsync(x => x.Token == token, cancellationToken);
-        if (ticket == null || ticket.GameServerId != _gameServerId || ticket.ExpiresUtc < DateTime.UtcNow)
+        if (ticket == null || ticket.GameServerKey != _gameServerKey || ticket.ExpiresUtc < DateTime.UtcNow)
         {
             return null;
         }

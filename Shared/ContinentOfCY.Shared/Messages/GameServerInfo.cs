@@ -4,7 +4,7 @@ namespace ContinentOfCY.Shared.Messages
 {
     public sealed class GameServerInfo
     {
-        public int Id { get; set; }
+        public string Key { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string Host { get; set; } = string.Empty;
         public int Port { get; set; }
@@ -12,7 +12,7 @@ namespace ContinentOfCY.Shared.Messages
 
         public void Write(PacketWriter writer)
         {
-            writer.WriteInt(Id);
+            writer.WriteString(Key);
             writer.WriteString(Name);
             writer.WriteString(Host);
             writer.WriteInt(Port);
@@ -23,7 +23,7 @@ namespace ContinentOfCY.Shared.Messages
         {
             return new GameServerInfo
             {
-                Id = reader.ReadInt(),
+                Key = reader.ReadString(),
                 Name = reader.ReadString(),
                 Host = reader.ReadString(),
                 Port = reader.ReadInt(),

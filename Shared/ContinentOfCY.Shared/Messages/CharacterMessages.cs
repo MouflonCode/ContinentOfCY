@@ -6,13 +6,13 @@ namespace ContinentOfCY.Shared.Messages
     public sealed class CharacterListRequest
     {
         public string SessionToken { get; set; } = string.Empty;
-        public int GameServerId { get; set; }
+        public string GameServerKey { get; set; } = string.Empty;
 
         public byte[] ToPayload()
         {
             using var writer = new PacketWriter();
             writer.WriteString(SessionToken);
-            writer.WriteInt(GameServerId);
+            writer.WriteString(GameServerKey);
             return writer.ToPayload();
         }
 
@@ -22,7 +22,7 @@ namespace ContinentOfCY.Shared.Messages
             return new CharacterListRequest
             {
                 SessionToken = reader.ReadString(),
-                GameServerId = reader.ReadInt()
+                GameServerKey = reader.ReadString()
             };
         }
     }

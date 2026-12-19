@@ -11,4 +11,5 @@ RUN dotnet publish Server/ContinentOfCY.Game/ContinentOfCY.Game.csproj -c Releas
 FROM mcr.microsoft.com/dotnet/runtime:8.0
 WORKDIR /app
 COPY --from=build /out .
+RUN mkdir -p /data && chmod 777 /data
 ENTRYPOINT ["dotnet", "ContinentOfCY.Game.dll"]

@@ -58,7 +58,7 @@ public sealed class CharacterDirectory
             return new EnterWorldResponse { Success = false, Message = "Character not found." };
         }
 
-        var ticket = CreateTicket(accountId, character.Id, server.Id);
+        var ticket = CreateTicket(accountId, character.Id, server.Key);
         db.EnterTickets.Add(ticket);
         await db.SaveChangesAsync(cancellationToken);
         return EnterSuccess(ticket.Token, server);
@@ -95,14 +95,14 @@ public sealed class CharacterDirectory
         };
     }
 
-    private static EnterTicketEntity CreateTicket(int accountId, int characterId, int gameServerId)
+    private static EnterTicketEntity CreateTicket(int accountId, int characterId, string gameServerKey)
     {
         return new EnterTicketEntity
         {
             Token = TokenFactory.Create(),
             AccountId = accountId,
             CharacterId = characterId,
-            GameServerId = gameServerId,
+            GameServerKey = gameServerKey,
             ExpiresUtc = DateTime.UtcNow.AddMinutes(2)
         };
     }

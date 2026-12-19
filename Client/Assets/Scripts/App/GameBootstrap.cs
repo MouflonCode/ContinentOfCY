@@ -18,7 +18,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private readonly LoginPacketRouter _loginRouter = new LoginPacketRouter();
     private readonly GamePacketRouter _gameRouter = new GamePacketRouter();
     private string _sessionToken = string.Empty;
-    private int _gameServerId;
+    private string _gameServerKey = string.Empty;
 
     private async void Start()
     {
@@ -97,16 +97,16 @@ public sealed class GameBootstrap : MonoBehaviour
         await _login.SendAsync(Opcode.LoginRequest, new LoginRequest { Username = username, Password = password }.ToPayload());
     }
 
-    private async void OnServerChosen(int serverId)
+    private async void OnServerChosen(string serverKey)
     {
-        _gameServerId = serverId;
+        _gameServerKey = serverKey;
         await RequestCharactersAsync();
     }
 
     private async void OnCharacterCreate(CreateCharacterRequest request)
     {
         request.SessionToken = _sessionToken;
-        request.GameServerId = _gameServerId;
+        request.GameServerKey = _gameServerKey;
         await _login.SendAsync(Opcode.CreateCharacterRequest, request.ToPayload());
     }
 
@@ -115,7 +115,7 @@ public sealed class GameBootstrap : MonoBehaviour
         await _login.SendAsync(Opcode.EnterWorldRequest, new EnterWorldRequest
         {
             SessionToken = _sessionToken,
-            GameServerId = _gameServerId,
+            GameServerKey = _gameServerKey,
             CharacterId = characterId
         }.ToPayload());
     }
@@ -174,7 +174,7 @@ public sealed class GameBootstrap : MonoBehaviour
         return _login.SendAsync(Opcode.CharacterListRequest, new CharacterListRequest
         {
             SessionToken = _sessionToken,
-            GameServerId = _gameServerId
+            GameServerKey = _gameServerKey
         }.ToPayload());
     }
 
@@ -186,9 +186,16 @@ public sealed class GameBootstrap : MonoBehaviour
             return;
         }
 
-        _game = await CyConnection.ConnectAsync(response.Host, response.Port);
-        new PacketPump(_game, _queue, _gameRouter.Handle).Start();
-        await _game.SendAsync(Opcode.JoinWorldRequest, new JoinWorldRequest { EnterToken = response.EnterToken }.ToPayload());
+        try
+        {
+            _game = await CyConnection.ConnectAsync(response.Host, response.Port);
+            new PacketPump(_game, _queue, _gameRouter.Handle).Start();
+            await _game.SendAsync(Opcode.JoinWorldRequest, new JoinWorldRequest { EnterToken = response.EnterToken }.ToPayload());
+        }
+        catch
+        {
+            _loginView.SetStatus("Game Server unavailable");
+        }
     }
 
     private void HandleJoin(JoinWorldResponse response)

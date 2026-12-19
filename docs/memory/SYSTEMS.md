@@ -10,7 +10,7 @@
 - Right-click basic attack, including hold-to-repeat on a configurable cooldown
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Per-Game Server enemy spawn files for maps, coordinates, counts, and enemy attributes
-- Game Server catalog so extra worlds can be listed without rebuilding Login
+- Generated Game Server keys, Postgres registration, and heartbeats so Login lists only live worlds
 - World health bars above enemies and other targets
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
@@ -34,8 +34,10 @@
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
 - `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn
 - `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`
-- `Server/config/game-servers.json`: Login Game Server list with id, name, host, and port
-- `Server/ContinentOfCY.Login/GameServerCatalog.cs`: catalog load, validation, and `GAME{id}_NAME` overrides
+- `Server/ContinentOfCY.Persistence/GameServerRegistry.cs`: live Game Server registration and heartbeat lookup
+- `Server/ContinentOfCY.Game/GameServerKeyStore.cs`: generated persisted Game Server key
+- `Server/ContinentOfCY.Game/GameServerHeartbeat.cs`: registration pulse
+- `Server/ContinentOfCY.Game/GameServerIdentity.cs`: generated key, name, advertised host, and port
 - `Server/config/spawns/game-1.json`, `game-2.json`, and `default.json`: per-Game Server maps, spawn points, counts, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `start-game-server.bat`: starts an extra Game Server from the existing `continentofcy-game` image
@@ -54,5 +56,5 @@
 
 - `docker compose up --build` starts Postgres, Login on 7100, Lorencia-1 on 7201, Lorencia-2 on 7202
 - `start-servers.bat` starts the same Docker stack. Optional arguments set `GAME1_NAME` and `GAME2_NAME`.
-- `start-game-server.bat ID NAME PORT` starts another local Game Server from the existing image. Add the world to `Server/config/game-servers.json` and restart Login.
-- Headless bots: set `BOT_COUNT` and `GAME_SERVER_ID`, then run `Tools/HeadlessClient`
+- `start-game-server.bat NAME PORT` starts another local Game Server from the existing image. The world registers itself and appears in Login.
+- Headless bots: set `BOT_COUNT` and `GAME_SERVER_NAME`, then run `Tools/HeadlessClient`

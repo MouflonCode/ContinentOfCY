@@ -1,3 +1,4 @@
+using ContinentOfCY.Persistence;
 using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Net;
 using ContinentOfCY.Shared.Protocol;
@@ -8,9 +9,9 @@ public sealed class LoginClientHandler
 {
     private readonly AuthService _auth;
     private readonly CharacterDirectory _characters;
-    private readonly List<GameServerInfo> _servers;
+    private readonly GameServerRegistry _servers;
 
-    public LoginClientHandler(AuthService auth, CharacterDirectory characters, List<GameServerInfo> servers)
+    public LoginClientHandler(AuthService auth, CharacterDirectory characters, GameServerRegistry servers)
     {
         _auth = auth;
         _characters = characters;

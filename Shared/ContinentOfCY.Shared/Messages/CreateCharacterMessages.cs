@@ -5,7 +5,7 @@ namespace ContinentOfCY.Shared.Messages
     public sealed class CreateCharacterRequest
     {
         public string SessionToken { get; set; } = string.Empty;
-        public int GameServerId { get; set; }
+        public string GameServerKey { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public byte Gender { get; set; }
         public byte Skin { get; set; }
@@ -16,7 +16,7 @@ namespace ContinentOfCY.Shared.Messages
         {
             using var writer = new PacketWriter();
             writer.WriteString(SessionToken);
-            writer.WriteInt(GameServerId);
+            writer.WriteString(GameServerKey);
             writer.WriteString(Name);
             writer.WriteByte(Gender);
             writer.WriteByte(Skin);
@@ -31,7 +31,7 @@ namespace ContinentOfCY.Shared.Messages
             return new CreateCharacterRequest
             {
                 SessionToken = reader.ReadString(),
-                GameServerId = reader.ReadInt(),
+                GameServerKey = reader.ReadString(),
                 Name = reader.ReadString(),
                 Gender = reader.ReadByte(),
                 Skin = reader.ReadByte(),

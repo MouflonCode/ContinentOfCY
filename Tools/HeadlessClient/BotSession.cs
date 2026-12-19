@@ -9,6 +9,7 @@ public sealed class BotSession
 {
     private readonly BotOptions _options;
     private readonly int _index;
+    private string _gameServerKey = string.Empty;
 
     public BotSession(BotOptions options, int index)
     {
@@ -27,6 +28,14 @@ public sealed class BotSession
             return;
         }
 
+        var server = await ChooseServerAsync(login, auth.SessionToken, cancellationToken);
+        if (server == null)
+        {
+            Console.WriteLine($"{username} found no live Game Server");
+            return;
+        }
+
+        _gameServerKey = server.Key;
         var character = await EnsureCharacterAsync(login, auth.SessionToken, username, cancellationToken);
         var enter = await EnterAsync(login, auth.SessionToken, character.Id, cancellationToken);
         if (!enter.Success)
@@ -67,11 +76,25 @@ public sealed class BotSession
         return AuthResponse.FromPayload((await WaitForAsync(login, Opcode.AuthResponse, cancellationToken))!.Value.Payload);
     }
 
-    private async Task<CharacterInfo> EnsureCharacterAsync(TcpGameConnection login, string token, string username, CancellationToken cancellationToken)
+    private async Task<GameServerInfo?> ChooseServerAsync(TcpGameConnection login, string token, CancellationToken cancellationToken)
+    {
+        await login.SendAsync(
+            Opcode.GameServerListRequest,
+            new GameServerListRequest { SessionToken = token }.ToPayload(),
+            cancellationToken);
+        var list = GameServerListResponse.FromPayload((await WaitForAsync(login, Opcode.GameServerListResponse, cancellationToken))!.Value.Payload);
+        return list.Servers.FirstOrDefault(x => x.Name == _options.GameServerName) ?? list.Servers.FirstOrDefault();
+    }
+
+    private async Task<CharacterInfo> EnsureCharacterAsync(
+        TcpGameConnection login,
+        string token,
+        string username,
+        CancellationToken cancellationToken)
     {
         await login.SendAsync(
             Opcode.CharacterListRequest,
-            new CharacterListRequest { SessionToken = token, GameServerId = _options.GameServerId }.ToPayload(),
+            new CharacterListRequest { SessionToken = token, GameServerKey = _gameServerKey }.ToPayload(),
             cancellationToken);
         var list = CharacterListResponse.FromPayload((await WaitForAsync(login, Opcode.CharacterListResponse, cancellationToken))!.Value.Payload);
         if (list.Characters.Count > 0)
@@ -84,7 +107,7 @@ public sealed class BotSession
             new CreateCharacterRequest
             {
                 SessionToken = token,
-                GameServerId = _options.GameServerId,
+                GameServerKey = _gameServerKey,
                 Name = username,
                 Gender = (byte)(_index % 2),
                 Skin = 1,
@@ -96,14 +119,18 @@ public sealed class BotSession
         return created.Character;
     }
 
-    private async Task<EnterWorldResponse> EnterAsync(TcpGameConnection login, string token, int characterId, CancellationToken cancellationToken)
+    private async Task<EnterWorldResponse> EnterAsync(
+        TcpGameConnection login,
+        string token,
+        int characterId,
+        CancellationToken cancellationToken)
     {
         await login.SendAsync(
             Opcode.EnterWorldRequest,
             new EnterWorldRequest
             {
                 SessionToken = token,
-                GameServerId = _options.GameServerId,
+                GameServerKey = _gameServerKey,
                 CharacterId = characterId
             }.ToPayload(),
             cancellationToken);

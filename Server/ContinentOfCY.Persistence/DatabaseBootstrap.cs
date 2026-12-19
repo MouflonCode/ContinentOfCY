@@ -25,5 +25,6 @@ public static class DatabaseBootstrap
         }
 
         await CharacterSchema.UpgradeAsync(db, cancellationToken);
+        await GameServerSchema.UpgradeAsync(db, cancellationToken);
     }
 }

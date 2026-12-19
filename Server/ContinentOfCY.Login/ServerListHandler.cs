@@ -1,3 +1,4 @@
+using ContinentOfCY.Persistence;
 using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Net;
 using ContinentOfCY.Shared.Protocol;
@@ -7,9 +8,9 @@ namespace ContinentOfCY.Login;
 public sealed class ServerListHandler
 {
     private readonly AuthService _auth;
-    private readonly List<GameServerInfo> _servers;
+    private readonly GameServerRegistry _servers;
 
-    public ServerListHandler(AuthService auth, List<GameServerInfo> servers)
+    public ServerListHandler(AuthService auth, GameServerRegistry servers)
     {
         _auth = auth;
         _servers = servers;
@@ -23,7 +24,10 @@ public sealed class ServerListHandler
             return;
         }
 
-        var response = new GameServerListResponse { Servers = _servers };
+        var response = new GameServerListResponse
+        {
+            Servers = GameServerInfoMap.ToInfo(await _servers.ListLiveAsync(cancellationToken))
+        };
         await connection.SendAsync(Opcode.GameServerListResponse, response.ToPayload(), cancellationToken);
     }
 }
