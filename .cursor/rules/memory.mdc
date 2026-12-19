@@ -1,0 +1,12 @@
+---
+description: Keep the docs/memory knowledge base current
+alwaysApply: true
+---
+
+# Memory Knowledge Base
+
+- Read `docs/memory/INDEX.md` before starting work.
+- After every meaningful change, update `docs/memory/`.
+- Record what changed, where it lives, and why.
+- Keep `docs/memory/CHANGELOG.md`, `docs/memory/ARCHITECTURE.md`, and `docs/memory/DECISIONS.md` aligned with the repo.
+- Do not leave structural knowledge only in chat.

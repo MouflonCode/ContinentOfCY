@@ -55,3 +55,7 @@ Thumbs.db
 *.pfx
 *.p12
 secrets.json
+
+# Local verification output
+Tools/HeadlessClient/bot-out.txt
+Tools/HeadlessClient/bot-err.txt

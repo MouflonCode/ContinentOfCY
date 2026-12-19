@@ -1,0 +1,11 @@
+---
+description: Work is not done until code and docs agree
+alwaysApply: true
+---
+
+# Docs Before Done
+
+- A task is not done until code, `docs/memory/`, and `docs/design/` agree.
+- If architecture changed, update memory docs.
+- If a mechanic or principle changed, update Big Picture and mechanic docs.
+- Do not leave design or architecture changes only in chat.

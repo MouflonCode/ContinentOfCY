@@ -1,0 +1,15 @@
+---
+description: Continent Of CY architecture, naming, and runtime constraints
+alwaysApply: true
+---
+
+# Architecture
+
+- Layout: `Client/` Unity, `Server/` Login and Game Servers, `Shared/` protocol, `Tools/HeadlessClient/` bots.
+- Player-facing worlds are **Game Servers**, not channels.
+- The server is authoritative. Clients send intent. Game Servers simulate and broadcast.
+- Shared and Server development and runtime happen in Docker.
+- Game traffic uses compact length-prefixed binary packets. Do not use JSON on the game path.
+- Use async sockets, pooled buffers, a fixed tick, and nearby-only broadcasts.
+- Headless clients must use the same Shared protocol as Unity.
+- Keep Shared on `netstandard2.1` so Unity can consume it.

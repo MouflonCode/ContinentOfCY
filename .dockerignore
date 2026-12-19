@@ -1,0 +1,11 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/Library
+**/Temp
+**/Logs
+**/UserSettings
+Client/Library
+Client/Temp
+Client/Logs

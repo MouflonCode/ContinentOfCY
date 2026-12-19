@@ -1,0 +1,19 @@
+# Continent Of CY Memory Index
+
+Read this file before changing the project.
+
+## Knowledge base
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): runtime layout, processes, and networking
+- [DECISIONS.md](DECISIONS.md): locked technical and design decisions
+- [CHANGELOG.md](CHANGELOG.md): what changed, where, and why
+- [SYSTEMS.md](SYSTEMS.md): current implemented systems and file map
+
+## Design bible
+
+- [../design/BIG_PICTURE.md](../design/BIG_PICTURE.md)
+- [../design/mechanics/](../design/mechanics/)
+
+## Current milestone
+
+Playable vertical slice: login, Game Server select, character create, test map, click-to-move, right-click attack, local chat, headless bots.

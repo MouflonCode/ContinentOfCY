@@ -1,0 +1,10 @@
+namespace HeadlessClient;
+
+public sealed class BotOptions
+{
+    public string LoginHost { get; set; } = "127.0.0.1";
+    public int LoginPort { get; set; } = 7100;
+    public int BotCount { get; set; } = 1;
+    public int GameServerId { get; set; } = 1;
+    public string Password { get; set; } = "botpass";
+}

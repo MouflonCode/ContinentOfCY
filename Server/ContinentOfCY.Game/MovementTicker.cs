@@ -1,0 +1,24 @@
+namespace ContinentOfCY.Game;
+
+public static class MovementTicker
+{
+    public const float Speed = 6f;
+
+    public static bool Step(WorldEntity entity, float deltaSeconds)
+    {
+        var dx = entity.DestX - entity.X;
+        var dz = entity.DestZ - entity.Z;
+        var distance = MathF.Sqrt(dx * dx + dz * dz);
+        if (distance <= 0.05f)
+        {
+            entity.X = entity.DestX;
+            entity.Z = entity.DestZ;
+            return false;
+        }
+
+        var step = MathF.Min(distance, Speed * deltaSeconds);
+        entity.X += dx / distance * step;
+        entity.Z += dz / distance * step;
+        return true;
+    }
+}

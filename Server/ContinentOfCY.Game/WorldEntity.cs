@@ -1,0 +1,19 @@
+namespace ContinentOfCY.Game;
+
+public sealed class WorldEntity
+{
+    public int Id { get; set; }
+    public byte Kind { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public float X { get; set; }
+    public float Z { get; set; }
+    public float DestX { get; set; }
+    public float DestZ { get; set; }
+    public int Hp { get; set; }
+    public int MaxHp { get; set; }
+    public byte Gender { get; set; }
+    public byte Skin { get; set; }
+    public byte EyeColor { get; set; }
+    public byte HairColor { get; set; }
+    public int CharacterId { get; set; }
+}

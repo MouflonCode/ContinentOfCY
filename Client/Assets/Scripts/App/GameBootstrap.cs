@@ -1,0 +1,234 @@
+using System.Threading.Tasks;
+using ContinentOfCY.Shared.Messages;
+using ContinentOfCY.Shared.Protocol;
+using UnityEngine;
+using CharacterInfo = ContinentOfCY.Shared.Messages.CharacterInfo;
+
+public sealed class GameBootstrap : MonoBehaviour
+{
+    private MainThreadQueue _queue;
+    private LoginView _loginView;
+    private HudView _hud;
+    private WorldView _world;
+    private ClickInput _input;
+    private CyConnection _login;
+    private CyConnection _game;
+    private readonly LoginPacketRouter _loginRouter = new LoginPacketRouter();
+    private readonly GamePacketRouter _gameRouter = new GamePacketRouter();
+    private string _sessionToken = string.Empty;
+    private int _gameServerId;
+
+    private async void Start()
+    {
+        BuildScene();
+        BindUi();
+        BindRouters();
+        await ConnectLoginAsync();
+    }
+
+    private void BuildScene()
+    {
+        _queue = gameObject.AddComponent<MainThreadQueue>();
+        _loginView = gameObject.AddComponent<LoginView>();
+        _hud = gameObject.AddComponent<HudView>();
+        _world = gameObject.AddComponent<WorldView>();
+        _input = gameObject.AddComponent<ClickInput>();
+        CreateWorldObjects();
+    }
+
+    private void BindUi()
+    {
+        _loginView.AuthRequested += OnAuthRequested;
+        _loginView.ServerChosen += OnServerChosen;
+        _loginView.CharacterCreateRequested += OnCharacterCreate;
+        _loginView.CharacterChosen += OnCharacterChosen;
+        _hud.ChatSubmitted += OnChatSubmitted;
+        _input.MoveRequested += OnMoveRequested;
+        _input.AttackRequested += OnAttackRequested;
+        _input.World = _world;
+        _input.WorldCamera = Camera.main;
+    }
+
+    private void BindRouters()
+    {
+        _loginRouter.AuthReceived += HandleAuth;
+        _loginRouter.ServersReceived += response => _loginView.ShowServers(response.Servers);
+        _loginRouter.CharactersReceived += response => _loginView.ShowCharacters(response.Characters);
+        _loginRouter.CharacterCreated += HandleCreate;
+        _loginRouter.EnterWorldReceived += response => _ = JoinGameAsync(response);
+        _gameRouter.Joined += HandleJoin;
+        _gameRouter.Spawned += spawn => _world.Spawn(spawn);
+        _gameRouter.Despawned += id => _world.Despawn(id);
+        _gameRouter.Moved += move => _world.Move(move);
+        _gameRouter.Combat += HandleCombat;
+        _gameRouter.Chat += chat => _hud.AddLine($"{chat.Sender}: {chat.Text}");
+    }
+
+    private async Task ConnectLoginAsync()
+    {
+        try
+        {
+            _login = await CyConnection.ConnectAsync("127.0.0.1", 7100);
+            new PacketPump(_login, _queue, _loginRouter.Handle).Start();
+            _loginView.SetStatus("Connected to Login Server");
+        }
+        catch
+        {
+            _loginView.SetStatus("Login Server unavailable");
+        }
+    }
+
+    private async void OnAuthRequested(string username, string password, bool register)
+    {
+        if (register)
+        {
+            await _login.SendAsync(Opcode.RegisterRequest, new RegisterRequest { Username = username, Password = password }.ToPayload());
+            return;
+        }
+
+        await _login.SendAsync(Opcode.LoginRequest, new LoginRequest { Username = username, Password = password }.ToPayload());
+    }
+
+    private async void OnServerChosen(int serverId)
+    {
+        _gameServerId = serverId;
+        await RequestCharactersAsync();
+    }
+
+    private async void OnCharacterCreate(CreateCharacterRequest request)
+    {
+        request.SessionToken = _sessionToken;
+        request.GameServerId = _gameServerId;
+        await _login.SendAsync(Opcode.CreateCharacterRequest, request.ToPayload());
+    }
+
+    private async void OnCharacterChosen(int characterId)
+    {
+        await _login.SendAsync(Opcode.EnterWorldRequest, new EnterWorldRequest
+        {
+            SessionToken = _sessionToken,
+            GameServerId = _gameServerId,
+            CharacterId = characterId
+        }.ToPayload());
+    }
+
+    private async void OnMoveRequested(Vector3 point)
+    {
+        if (_game != null)
+        {
+            await _game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = point.x, Z = point.z }.ToPayload());
+        }
+    }
+
+    private async void OnAttackRequested(int targetId)
+    {
+        if (_game != null)
+        {
+            await _game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = targetId }.ToPayload());
+        }
+    }
+
+    private async void OnChatSubmitted(string text)
+    {
+        if (_game != null)
+        {
+            await _game.SendAsync(Opcode.ChatSend, new ChatSend { Text = text }.ToPayload());
+        }
+    }
+
+    private async void HandleAuth(AuthResponse response)
+    {
+        _loginView.SetStatus(response.Message);
+        if (!response.Success)
+        {
+            return;
+        }
+
+        _sessionToken = response.SessionToken;
+        await _login.SendAsync(Opcode.GameServerListRequest, new GameServerListRequest { SessionToken = _sessionToken }.ToPayload());
+    }
+
+    private async void HandleCreate(CreateCharacterResponse response)
+    {
+        _loginView.SetStatus(response.Message);
+        if (response.Success)
+        {
+            await RequestCharactersAsync();
+        }
+    }
+
+    private Task RequestCharactersAsync()
+    {
+        return _login.SendAsync(Opcode.CharacterListRequest, new CharacterListRequest
+        {
+            SessionToken = _sessionToken,
+            GameServerId = _gameServerId
+        }.ToPayload());
+    }
+
+    private async Task JoinGameAsync(EnterWorldResponse response)
+    {
+        if (!response.Success)
+        {
+            _loginView.SetStatus(response.Message);
+            return;
+        }
+
+        _game = await CyConnection.ConnectAsync(response.Host, response.Port);
+        new PacketPump(_game, _queue, _gameRouter.Handle).Start();
+        await _game.SendAsync(Opcode.JoinWorldRequest, new JoinWorldRequest { EnterToken = response.EnterToken }.ToPayload());
+    }
+
+    private void HandleJoin(JoinWorldResponse response)
+    {
+        if (!response.Success)
+        {
+            _loginView.SetStatus(response.Message);
+            return;
+        }
+
+        _world.SetLocalPlayer(response.Character.Id);
+        _world.Spawn(LocalSpawn(response.Character));
+        _loginView.Hide();
+        _hud.Show();
+        _input.EnabledInput = true;
+    }
+
+    private void HandleCombat(CombatEvent combat)
+    {
+        _world.UpdateHp(combat.TargetId, combat.TargetHp);
+        _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
+    }
+
+    private static EntitySpawn LocalSpawn(CharacterInfo character)
+    {
+        return new EntitySpawn
+        {
+            EntityId = character.Id,
+            Kind = EntityKind.Player,
+            Name = character.Name,
+            X = character.X,
+            Z = character.Z,
+            Hp = 100,
+            MaxHp = 100,
+            Gender = character.Gender,
+            Skin = character.Skin,
+            EyeColor = character.EyeColor,
+            HairColor = character.HairColor
+        };
+    }
+
+    private static void CreateWorldObjects()
+    {
+        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        ground.name = "Ground";
+        ground.transform.localScale = new Vector3(4f, 1f, 4f);
+        if (Camera.main == null)
+        {
+            return;
+        }
+
+        Camera.main.transform.position = new Vector3(0f, 14f, -12f);
+        Camera.main.transform.LookAt(Vector3.zero);
+    }
+}

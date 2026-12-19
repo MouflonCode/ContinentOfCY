@@ -1,0 +1,12 @@
+---
+description: Require CodeScene Code Health of at least 9.5 for generated C# 
+alwaysApply: true
+---
+
+# Code Health Gate
+
+- Every generated or edited C# file must score at least **9.5** in CodeScene.
+- After writing or changing a C# file, run `code_health_review` and `code_health_score`.
+- If the score is below 9.5, refactor using the review findings and score again.
+- Do not accept, hand off, or call work done while any touched C# file is below 9.5.
+- Prefer small types, short methods, low branching, and one responsibility per file.

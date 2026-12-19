@@ -1,0 +1,22 @@
+# Architecture
+
+## Processes
+
+- **Login Server**: authenticates accounts, returns the Game Server list, and issues a short-lived enter token.
+- **Game Server**: owns one world instance, player sessions, movement, combat, and local chat.
+- **PostgreSQL**: accounts, characters, and persisted position.
+- **Unity Client**: player-facing client.
+- **Headless Client**: console bots that speak the same Shared protocol.
+
+## Networking
+
+- TCP, length-prefixed binary packets.
+- Shared opcode and DTO definitions live in `Shared/ContinentOfCY.Shared`.
+- Clients send intent. Game Servers simulate and broadcast.
+
+## Scale model
+
+- Login stays thin.
+- Each Game Server is one process and one world.
+- More players are handled by starting more Game Server containers.
+- Game Servers use async sockets, pooled buffers, a fixed tick, nearby broadcasts, and batched persistence.

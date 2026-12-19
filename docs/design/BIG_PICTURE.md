@@ -1,0 +1,34 @@
+# Continent Of CY Big Picture
+
+Continent Of CY is a Mu Online 97D-inspired MMORPG. Players click the ground to move and right-click to attack with the selected skill. The client is Unity 3D. The backend is a custom C# server. Worlds are **Game Servers**, the same role Mu servers play.
+
+## Principles
+
+- Controls stay Mu-like: point to move, right-click to use the selected skill.
+- After the early game, power comes from talents and equipment more than raw stats.
+- Players start on one customizable character and choose a class at level 10.
+- Game Servers are independent worlds that can be added to scale the game.
+- The backend stays cheap to run on a small machine and grows by adding Game Server processes.
+- Headless clients use the same protocol as Unity so the live path can be stress tested.
+
+## Current player loop
+
+1. Log in.
+2. Choose a Game Server.
+3. Create or select a character.
+4. Enter the test map.
+5. Move, attack, and chat.
+
+## Mechanics
+
+- [Controls and combat](mechanics/controls-and-combat.md)
+- [Character creation](mechanics/character-creation.md)
+- [Classes and level 10 lock](mechanics/classes.md)
+- [Stats and talents](mechanics/stats-and-talents.md)
+- [Equipment](mechanics/equipment.md)
+- [Game Servers](mechanics/game-servers.md)
+- [Chat and social](mechanics/chat-and-social.md)
+
+## Later systems
+
+Class trial lock, permanent class choice, talents, item plus levels, options, friends, private messages, and server-wide posts are designed but not fully implemented in the vertical slice.

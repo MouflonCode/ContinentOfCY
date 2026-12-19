@@ -1,0 +1,11 @@
+---
+description: Keep Big Picture and mechanic design docs current
+alwaysApply: true
+---
+
+# Design Documents
+
+- `docs/design/BIG_PICTURE.md` is the game overview and mechanic index.
+- After any mechanic, principle, or game-rule change, update Big Picture and the matching file in `docs/design/mechanics/`.
+- If a new system appears, add a mechanic document and link it from Big Picture.
+- Keep Big Picture as the overview. Put detail in mechanic documents.
