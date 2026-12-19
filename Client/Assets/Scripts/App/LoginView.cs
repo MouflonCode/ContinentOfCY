@@ -22,11 +22,12 @@ public sealed class LoginView : MonoBehaviour
     private int _hair;
     private List<GameServerInfo> _servers = new List<GameServerInfo>();
     private List<CharacterInfo> _characters = new List<CharacterInfo>();
+    private Vector2 _serverScroll;
     private enum Stage { Auth, Servers, Characters }
     private Stage _stage = Stage.Auth;
 
     public void SetStatus(string status) => _status = status;
-    public void ShowServers(List<GameServerInfo> servers) { _servers = servers; _stage = Stage.Servers; }
+    public void ShowServers(List<GameServerInfo> servers) { _servers = servers; _serverScroll = Vector2.zero; _stage = Stage.Servers; }
     public void ShowCharacters(List<CharacterInfo> characters) { _characters = characters; _stage = Stage.Characters; }
     public void Hide() { enabled = false; }
 
@@ -49,10 +50,19 @@ public sealed class LoginView : MonoBehaviour
 
     private void DrawServers()
     {
-        var y = 90;
+        var view = new Rect(40, 90, 300, 330);
+        var contentHeight = Mathf.Max(330, _servers.Count * 36);
+        _serverScroll = GUI.BeginScrollView(view, _serverScroll, new Rect(0, 0, 280, contentHeight));
+        DrawServerButtons();
+        GUI.EndScrollView();
+    }
+
+    private void DrawServerButtons()
+    {
+        var y = 0;
         foreach (var server in _servers)
         {
-            if (GUI.Button(new Rect(40, y, 300, 28), server.Name)) ServerChosen?.Invoke(server.Id);
+            if (GUI.Button(new Rect(0, y, 280, 28), server.Name)) ServerChosen?.Invoke(server.Id);
             y += 36;
         }
     }

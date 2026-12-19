@@ -1,0 +1,16 @@
+{
+  "servers": [
+    {
+      "id": 1,
+      "name": "Lorencia-1",
+      "host": "127.0.0.1",
+      "port": 7201
+    },
+    {
+      "id": 2,
+      "name": "Lorencia-2",
+      "host": "127.0.0.1",
+      "port": 7202
+    }
+  ]
+}

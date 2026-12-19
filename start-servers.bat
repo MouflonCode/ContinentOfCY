@@ -22,6 +22,7 @@ echo.
 echo Login:  127.0.0.1:7100
 echo %GAME1_NAME%: 127.0.0.1:7201
 echo %GAME2_NAME%: 127.0.0.1:7202
+echo Extra worlds: start-game-server.bat ID NAME PORT
 echo.
 echo Logs: docker compose logs -f
 echo Stop: docker compose down

@@ -22,14 +22,13 @@ services:
     environment:
       CY_DB: Host=postgres;Port=5432;Database=continentofcy;Username=cy;Password=cy
       LOGIN_PORT: "7100"
+      GAME_SERVER_CATALOG: /app/config/game-servers.json
       GAME1_NAME: ${GAME1_NAME:-Lorencia-1}
-      GAME1_HOST: 127.0.0.1
-      GAME1_PORT: "7201"
       GAME2_NAME: ${GAME2_NAME:-Lorencia-2}
-      GAME2_HOST: 127.0.0.1
-      GAME2_PORT: "7202"
     ports:
       - "7100:7100"
+    volumes:
+      - ./Server/config/game-servers.json:/app/config/game-servers.json
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -37,6 +36,7 @@ services:
         condition: service_healthy
 
   game1:
+    image: continentofcy-game
     build:
       context: .
       dockerfile: Server/Dockerfile.game
@@ -57,6 +57,7 @@ services:
         condition: service_healthy
 
   game2:
+    image: continentofcy-game
     build:
       context: .
       dockerfile: Server/Dockerfile.game
@@ -92,6 +93,10 @@ services:
       - game1
     profiles:
       - stress
+
+networks:
+  default:
+    name: continentofcy
 
 volumes:
   cy_pg:

@@ -12,11 +12,27 @@ public static class SpawnConfigPath
             return configured;
         }
 
-        return DefaultPath(gameServerId);
+        return ExistingOrDefault(gameServerId);
     }
 
-    private static string DefaultPath(int gameServerId)
+    private static string ExistingOrDefault(int gameServerId)
     {
-        return Path.Combine(AppContext.BaseDirectory, "config", "spawns", $"game-{gameServerId}.json");
+        var specific = ServerPath(gameServerId);
+        return File.Exists(specific) ? specific : DefaultPath();
+    }
+
+    private static string ServerPath(int gameServerId)
+    {
+        return Path.Combine(SpawnDirectory(), $"game-{gameServerId}.json");
+    }
+
+    private static string DefaultPath()
+    {
+        return Path.Combine(SpawnDirectory(), "default.json");
+    }
+
+    private static string SpawnDirectory()
+    {
+        return Path.Combine(AppContext.BaseDirectory, "config", "spawns");
     }
 }
