@@ -7,23 +7,16 @@ namespace ContinentOfCY.Game;
 public sealed class GameClientHandler
 {
     private readonly GameWorld _world;
-    private readonly GameBroadcaster _broadcaster;
+    private readonly WorldGate _gate;
     private readonly JoinService _join;
     private readonly AttackService _attacks;
-    private readonly CombatSettings _combat;
 
-    public GameClientHandler(
-        GameWorld world,
-        GameBroadcaster broadcaster,
-        JoinService join,
-        AttackService attacks,
-        CombatSettings combat)
+    public GameClientHandler(GameWorld world, WorldGate gate, JoinService join, AttackService attacks)
     {
         _world = world;
-        _broadcaster = broadcaster;
+        _gate = gate;
         _join = join;
         _attacks = attacks;
-        _combat = combat;
     }
 
     public async Task RunAsync(TcpGameConnection connection, CancellationToken cancellationToken)
@@ -46,6 +39,17 @@ public sealed class GameClientHandler
 
     private async Task<GameSession?> JoinAsync(TcpGameConnection connection, CancellationToken cancellationToken)
     {
+        var character = await ReadJoinAsync(connection, cancellationToken);
+        if (character == null)
+        {
+            return null;
+        }
+
+        return await EnterWorldAsync(connection, character, cancellationToken);
+    }
+
+    private async Task<CharacterInfo?> ReadJoinAsync(TcpGameConnection connection, CancellationToken cancellationToken)
+    {
         var frame = await connection.ReceiveAsync(cancellationToken);
         if (frame == null || frame.Value.Opcode != Opcode.JoinWorldRequest)
         {
@@ -56,18 +60,24 @@ public sealed class GameClientHandler
         var character = await _join.ConsumeTicketAsync(request.EnterToken, cancellationToken);
         if (character == null)
         {
-            var fail = new JoinWorldResponse { Success = false, Message = "Invalid enter token." };
-            await connection.SendAsync(Opcode.JoinWorldResponse, fail.ToPayload(), cancellationToken);
-            return null;
+            await _gate.JoinReply.RejectAsync(connection, cancellationToken);
         }
 
+        return character;
+    }
+
+    private async Task<GameSession> EnterWorldAsync(
+        TcpGameConnection connection,
+        CharacterInfo character,
+        CancellationToken cancellationToken)
+    {
         var entity = _world.AddPlayer(character);
         var session = new GameSession(connection, entity);
         _world.Attach(session);
-        var ok = JoinOk(character, entity);
+        var ok = _gate.JoinReply.Ok(character, entity);
         await connection.SendAsync(Opcode.JoinWorldResponse, ok.ToPayload(), cancellationToken);
-        await SendVisibleWorldAsync(session, cancellationToken);
-        await _broadcaster.SendNearbyAsync(entity, Opcode.EntitySpawn, WorldPackets.ToSpawn(entity).ToPayload(), cancellationToken);
+        await _gate.Aoi.SendVisibleWorldAsync(session, cancellationToken);
+        await _gate.Aoi.NotifyJoinAsync(session, cancellationToken);
         return session;
     }
 
@@ -90,8 +100,7 @@ public sealed class GameClientHandler
         switch (frame.Opcode)
         {
             case Opcode.MoveIntent:
-                var move = MoveIntent.FromPayload(frame.Payload);
-                _world.SetDestination(session.Entity.Id, move.X, move.Z);
+                ApplyMove(session, MoveIntent.FromPayload(frame.Payload));
                 break;
             case Opcode.AttackIntent:
                 await AttackAsync(session, AttackIntent.FromPayload(frame.Payload), cancellationToken);
@@ -102,6 +111,11 @@ public sealed class GameClientHandler
         }
     }
 
+    private void ApplyMove(GameSession session, MoveIntent move)
+    {
+        _world.SetDestination(session.Entity.Id, move.X, move.Z);
+    }
+
     private async Task AttackAsync(GameSession session, AttackIntent intent, CancellationToken cancellationToken)
     {
         var combat = _attacks.TryAttack(session.Entity, intent, Environment.TickCount64);
@@ -110,19 +124,9 @@ public sealed class GameClientHandler
             return;
         }
 
-        await _broadcaster.SendNearbyAsync(session.Entity, Opcode.CombatEvent, combat.ToPayload(), cancellationToken);
-    }
-
-    private JoinWorldResponse JoinOk(CharacterInfo character, WorldEntity entity)
-    {
-        return new JoinWorldResponse
-        {
-            Success = true,
-            Message = "OK",
-            Character = character,
-            AttackCooldownMs = _combat.JoinCooldownMs(entity),
-            MinAttackCooldownMs = _combat.MinAttackCooldownMs
-        };
+        var target = _world.Find(combat.TargetId) ?? session.Entity;
+        var packet = new OutboundPacket(Opcode.CombatEvent, combat.ToPayload());
+        await _gate.Broadcaster.SendObserversAsync(session.Entity, target, packet, cancellationToken);
     }
 
     private async Task ChatAsync(GameSession session, ChatSend chat, CancellationToken cancellationToken)
@@ -134,32 +138,14 @@ public sealed class GameClientHandler
         }
 
         var broadcast = new ChatBroadcast { Sender = session.Entity.Name, Text = text };
-        await _broadcaster.SendAllAsync(Opcode.ChatBroadcast, broadcast.ToPayload(), cancellationToken);
-    }
-
-    private async Task SendVisibleWorldAsync(GameSession session, CancellationToken cancellationToken)
-    {
-        foreach (var entity in _world.Snapshot())
-        {
-            if (!ShouldSendSpawn(session.Entity, entity))
-            {
-                continue;
-            }
-
-            await session.Connection.SendAsync(Opcode.EntitySpawn, WorldPackets.ToSpawn(entity).ToPayload(), cancellationToken);
-        }
-    }
-
-    private static bool ShouldSendSpawn(WorldEntity viewer, WorldEntity entity)
-    {
-        return entity.Present && entity.Id != viewer.Id && Interest.IsNearby(viewer, entity);
+        var packet = new OutboundPacket(Opcode.ChatBroadcast, broadcast.ToPayload());
+        await _gate.Broadcaster.SendAllAsync(packet, cancellationToken);
     }
 
     private async Task LeaveAsync(GameSession session, CancellationToken cancellationToken)
     {
+        await _gate.Aoi.NotifyLeaveAsync(session, cancellationToken);
         _world.RemovePlayer(session.Entity.Id);
         await _join.SavePositionAsync(session.Entity.CharacterId, session.Entity.X, session.Entity.Z, cancellationToken);
-        var despawn = new EntityDespawn { EntityId = session.Entity.Id };
-        await _broadcaster.SendAllAsync(Opcode.EntityDespawn, despawn.ToPayload(), cancellationToken);
     }
 }

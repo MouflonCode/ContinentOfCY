@@ -6,7 +6,8 @@ Keep Mu 97D-style controls.
 
 ## Rules
 
-- Left click on the ground moves the character to that point.
+- Left click on the ground moves the character to that point. Destinations clamp to the test map bounds of `-100` to `100`.
+- The placeholder ground shows a 10-unit grid, a gold post at the origin, and green posts at 50 units on each axis so movement stays visible on the large map.
 - The local character starts moving as soon as the click is sent. Other visible entities interpolate between Game Server movement snapshots so travel stays smooth.
 - The local character stays on the predicted path until the Game Server confirms arrival. Small late snapshots do not pull it backward.
 - Right click uses the currently selected skill on the target under the cursor.
@@ -20,6 +21,7 @@ Keep Mu 97D-style controls.
 - When that mode is on, hold the right mouse button and drag to rotate the camera around the character, and use the mouse wheel to zoom in and out.
 - The vertical slice ships one selected skill: basic attack.
 - The Game Server is authoritative for movement, damage, and attack cooldowns.
+- A player only sees other players and monsters inside Area of Interest. See [Area of Interest](area-of-interest.md).
 - Enemies and other targets show a health bar above the body. The bar drops as the target takes damage and disappears when the target dies.
 - A dead dummy cannot be targeted. Death, unspawn, and respawn follow [Spawn and death](spawn-and-death.md).
 - Player and NPC names stay visible above the body. Monster names appear while the cursor is over the monster, while it is the current target, or for a few seconds after combat. Names hide when the entity dies.
@@ -27,4 +29,4 @@ Keep Mu 97D-style controls.
 
 ## Slice status
 
-Implemented with placeholder characters and configured dummy monsters. Left click moves on the ground, with local prediction and remote interpolation. Right click attacks the clicked entity, and holding right click over that entity repeats basic attack on the configured cooldown. The Game Server enforces the cooldown and the minimum swing interval. The dummy and other non-local entities show a health bar that drops with damage and hides on death. Killing the dummy shows a visible death, then unspawn, then respawn. Player names stay visible. The dummy name appears on hover, after a right-click target, or after a hit. Name plates use the smaller Mu-like cyan name on a translucent dark plate by default, and the player can change style and size. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.
+Implemented with placeholder characters and configured dummy monsters. The test ground has a grid and posts so travel is visible. Left click moves on the ground, with local prediction and remote interpolation. Right click attacks the clicked entity, and holding right click over that entity repeats basic attack on the configured cooldown. The Game Server enforces the cooldown and the minimum swing interval. The dummy and other non-local entities show a health bar that drops with damage and hides on death. Killing the dummy shows a visible death, then unspawn, then respawn. Player names stay visible. The dummy name appears on hover, after a right-click target, or after a hit. Name plates use the smaller Mu-like cyan name on a translucent dark plate by default, and the player can change style and size. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.

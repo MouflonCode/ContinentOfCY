@@ -2,6 +2,8 @@
 
 ## 2026-12-19
 
+- The enlarged test ground now draws a 10-unit grid plus posts at the origin and at 50 units on each axis. The camera follows the character, so the uniform plane hid movement. Marks live in `Client/Assets/Scripts/World/GroundMarks.cs`.
+- Spawned enemies now roam inside a configurable `roamRadius` with budgeted grid pathfinding, and each player only sees nearby entities. The test map grew to `-100`..`100`, the live-enemy cap rose to 4096, Area of Interest uses a spatial hash with enter/leave spawn and despawn, and `Server/config/spawns/stress.json` can load thousands of monsters. Roaming lives in `RoamService` and pathfinding in `PathFinder`; visibility lives in `AoiService` and `SpatialHash`.
 - Game Servers now generate a stable key, register in Postgres, and heartbeat. Login lists only live worlds, down servers disappear after 15 seconds, and enter world rejects a stale key. Numeric human-chosen `GAME_SERVER_ID` values are gone. Extra worlds start with `start-game-server.bat NAME PORT`.
 - Game Servers can be added without rebuilding code. Login now loads `Server/config/game-servers.json`, `GAME{id}_NAME` still overrides names, extra local worlds start with `start-game-server.bat` from the existing game image, and a new Game Server id falls back to `config/spawns/default.json`. The Unity Game Server list scrolls. Auto-register stays a later follow-up.
 - Game Server names are configurable, and `start-servers.bat` starts the Docker stack manually. Login reads `GAME1_NAME` and `GAME2_NAME` in `GameServerCatalog`, and each Game Server still reads `GAME_SERVER_NAME`.

@@ -33,6 +33,7 @@ internal static class SpawnCatalogMapper
             Z = dto.Z,
             Count = dto.Count,
             Radius = dto.Radius,
+            RoamRadius = dto.RoamRadius,
             Enemy = EnemyFromDto(dto.Enemy)
         };
     }

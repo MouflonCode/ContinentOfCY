@@ -9,6 +9,37 @@
           "z": -3,
           "count": 2,
           "radius": 1.5,
+          "roamRadius": 6,
+          "enemy": {
+            "name": "Dummy",
+            "level": 2,
+            "maxHp": 120,
+            "baseAttack": 0,
+            "damageRate": 0
+          }
+        },
+        {
+          "id": "north-camp",
+          "x": -12,
+          "z": 74,
+          "count": 4,
+          "radius": 2.5,
+          "roamRadius": 8,
+          "enemy": {
+            "name": "Dummy",
+            "level": 2,
+            "maxHp": 120,
+            "baseAttack": 0,
+            "damageRate": 0
+          }
+        },
+        {
+          "id": "south-camp",
+          "x": 18,
+          "z": -70,
+          "count": 4,
+          "radius": 2.5,
+          "roamRadius": 8,
           "enemy": {
             "name": "Dummy",
             "level": 2,

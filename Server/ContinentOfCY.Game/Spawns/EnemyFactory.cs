@@ -18,6 +18,7 @@ public static class EnemyFactory
             DestZ = position.Z,
             SpawnX = position.X,
             SpawnZ = position.Z,
+            RoamRadius = spawn.RoamRadius,
             Hp = spawn.Enemy.MaxHp,
             MaxHp = spawn.Enemy.MaxHp,
             Level = spawn.Enemy.Level,

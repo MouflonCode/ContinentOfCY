@@ -12,4 +12,5 @@ public sealed class GameSession
 
     public TcpGameConnection Connection { get; }
     public WorldEntity Entity { get; }
+    public HashSet<int> Known { get; } = new();
 }

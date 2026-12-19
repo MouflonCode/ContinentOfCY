@@ -11,12 +11,23 @@ public sealed class GameLoop
     private readonly GameWorld _world;
     private readonly GameBroadcaster _broadcaster;
     private readonly PresenceService _presence;
+    private readonly RoamService _roam;
+    private readonly AoiService _aoi;
+    private readonly List<WorldEntity> _entities = new();
+    private readonly List<WorldEntity> _movers = new();
 
-    public GameLoop(GameWorld world, GameBroadcaster broadcaster, PresenceService presence)
+    public GameLoop(
+        GameWorld world,
+        GameBroadcaster broadcaster,
+        PresenceService presence,
+        RoamService roam,
+        AoiService aoi)
     {
         _world = world;
         _broadcaster = broadcaster;
         _presence = presence;
+        _roam = roam;
+        _aoi = aoi;
     }
 
     public async Task RunAsync(CancellationToken cancellationToken)
@@ -32,53 +43,54 @@ public sealed class GameLoop
     private async Task<TimeSpan> TickAsync(Stopwatch clock, TimeSpan previous, CancellationToken cancellationToken)
     {
         var started = clock.Elapsed;
-        await MoveEntitiesAsync(DeltaSeconds(started, previous), cancellationToken);
-        await AdvancePresenceAsync(cancellationToken);
+        var nowMs = Environment.TickCount64;
+        _roam.Tick(nowMs);
+        MoveEntities(DeltaSeconds(started, previous));
+        _presence.Tick(nowMs);
+        await _aoi.SyncAsync(cancellationToken);
+        await SendMovesAsync(cancellationToken);
         await WaitRemainingAsync(clock, started, cancellationToken);
         return started;
     }
 
-    private async Task MoveEntitiesAsync(float deltaSeconds, CancellationToken cancellationToken)
+    private void MoveEntities(float deltaSeconds)
     {
-        foreach (var entity in _world.Snapshot())
+        _movers.Clear();
+        _world.CopyEntities(_entities);
+        foreach (var entity in _entities)
         {
-            if (!CanMove(entity) || !MovementTicker.Step(entity, deltaSeconds))
-            {
-                continue;
-            }
+            StepEntity(entity, deltaSeconds);
+        }
+    }
 
+    private void StepEntity(WorldEntity entity, float deltaSeconds)
+    {
+        AimMonster(entity);
+        if (!CanMove(entity) || !MovementTicker.Step(entity, deltaSeconds))
+        {
+            return;
+        }
+
+        _world.MoveHash(entity);
+        _movers.Add(entity);
+    }
+
+    private void AimMonster(WorldEntity entity)
+    {
+        if (_world.TryRoam(entity.Id, out var roam))
+        {
+            PathFollower.Aim(entity, roam);
+        }
+    }
+
+    private async Task SendMovesAsync(CancellationToken cancellationToken)
+    {
+        foreach (var entity in _movers)
+        {
             var move = new EntityMove { EntityId = entity.Id, X = entity.X, Z = entity.Z };
-            await _broadcaster.SendNearbyAsync(entity, Opcode.EntityMove, move.ToPayload(), cancellationToken);
+            var packet = new OutboundPacket(Opcode.EntityMove, move.ToPayload());
+            await _broadcaster.SendKnownAsync(entity, packet, cancellationToken);
         }
-    }
-
-    private async Task AdvancePresenceAsync(CancellationToken cancellationToken)
-    {
-        foreach (var pulse in _presence.Tick(Environment.TickCount64))
-        {
-            await BroadcastPulseAsync(pulse, cancellationToken);
-        }
-    }
-
-    private Task BroadcastPulseAsync(PresencePulse pulse, CancellationToken cancellationToken)
-    {
-        if (pulse.Spawned)
-        {
-            return SendSpawnAsync(pulse.Entity, cancellationToken);
-        }
-
-        return SendDespawnAsync(pulse.Entity, cancellationToken);
-    }
-
-    private Task SendSpawnAsync(WorldEntity entity, CancellationToken cancellationToken)
-    {
-        return _broadcaster.SendNearbyAsync(entity, Opcode.EntitySpawn, WorldPackets.ToSpawn(entity).ToPayload(), cancellationToken);
-    }
-
-    private Task SendDespawnAsync(WorldEntity entity, CancellationToken cancellationToken)
-    {
-        var despawn = new EntityDespawn { EntityId = entity.Id };
-        return _broadcaster.SendNearbyAsync(entity, Opcode.EntityDespawn, despawn.ToPayload(), cancellationToken);
     }
 
     private static bool CanMove(WorldEntity entity)

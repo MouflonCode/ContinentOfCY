@@ -18,4 +18,4 @@
 
 ## Slice status
 
-Implemented with Lorencia-1 and Lorencia-2. Each Game Server simulates movement on a 20 Hz tick and broadcasts authoritative positions. Each Game Server loads `SPAWN_CONFIG` or `default.json`. Extra local worlds can start from the existing game image with `start-game-server.bat NAME PORT`. They appear in Login after they register.
+Implemented with Lorencia-1 and Lorencia-2. Each Game Server simulates movement on a 20 Hz tick and sends authoritative positions only to sessions that currently know the mover. Each Game Server loads `SPAWN_CONFIG` or `default.json`. Extra local worlds can start from the existing game image with `start-game-server.bat NAME PORT`. They appear in Login after they register.

@@ -1,5 +1,4 @@
 using ContinentOfCY.Shared.Messages;
-using ContinentOfCY.Shared.Protocol;
 
 namespace ContinentOfCY.Game;
 
@@ -7,6 +6,8 @@ public sealed class GameWorld
 {
     private readonly Dictionary<int, WorldEntity> _entities = new();
     private readonly Dictionary<int, GameSession> _sessions = new();
+    private readonly Dictionary<int, RoamState> _roams = new();
+    private readonly SpatialHash _hash = new(Interest.Radius);
     private readonly object _gate = new();
 
     public GameWorld(SpawnCatalog catalog)
@@ -18,27 +19,9 @@ public sealed class GameWorld
     {
         lock (_gate)
         {
-            var entity = new WorldEntity
-            {
-                Id = character.Id,
-                CharacterId = character.Id,
-                Kind = EntityKind.Player,
-                Name = character.Name,
-                X = character.X,
-                Z = character.Z,
-                DestX = character.X,
-                DestZ = character.Z,
-                SpawnX = character.X,
-                SpawnZ = character.Z,
-                Hp = 100,
-                MaxHp = 100,
-                Present = true,
-                Gender = character.Gender,
-                Skin = character.Skin,
-                EyeColor = character.EyeColor,
-                HairColor = character.HairColor
-            };
+            var entity = CreatePlayer(character);
             _entities[entity.Id] = entity;
+            _hash.Upsert(entity);
             return entity;
         }
     }
@@ -55,6 +38,11 @@ public sealed class GameWorld
     {
         lock (_gate)
         {
+            if (_entities.TryGetValue(entityId, out var leaving))
+            {
+                _hash.Remove(leaving);
+            }
+
             _sessions.Remove(entityId);
             _entities.Remove(entityId);
         }
@@ -66,25 +54,59 @@ public sealed class GameWorld
         {
             if (_entities.TryGetValue(entityId, out var entity))
             {
-                entity.DestX = x;
-                entity.DestZ = z;
+                entity.DestX = MapBounds.Clamp(x);
+                entity.DestZ = MapBounds.Clamp(z);
             }
         }
     }
 
-    public List<WorldEntity> Snapshot()
+    public void MoveHash(WorldEntity entity)
     {
         lock (_gate)
         {
-            return _entities.Values.ToList();
+            Place(entity);
         }
     }
 
-    public List<GameSession> Sessions()
+    public void Hide(WorldEntity entity)
     {
         lock (_gate)
         {
-            return _sessions.Values.ToList();
+            _hash.Remove(entity);
+        }
+    }
+
+    public void Show(WorldEntity entity)
+    {
+        lock (_gate)
+        {
+            Place(entity);
+        }
+    }
+
+    public void CopyEntities(List<WorldEntity> into)
+    {
+        lock (_gate)
+        {
+            into.Clear();
+            into.AddRange(_entities.Values);
+        }
+    }
+
+    public void CopySessions(List<GameSession> into)
+    {
+        lock (_gate)
+        {
+            into.Clear();
+            into.AddRange(_sessions.Values);
+        }
+    }
+
+    public void QueryNearby(WorldEntity viewer, float radius, List<int> into)
+    {
+        lock (_gate)
+        {
+            _hash.Query(viewer, radius, into);
         }
     }
 
@@ -93,6 +115,22 @@ public sealed class GameWorld
         lock (_gate)
         {
             return _entities.TryGetValue(id, out var entity) ? entity : null;
+        }
+    }
+
+    public GameSession? FindSession(int entityId)
+    {
+        lock (_gate)
+        {
+            return _sessions.TryGetValue(entityId, out var session) ? session : null;
+        }
+    }
+
+    public bool TryRoam(int entityId, out RoamState roam)
+    {
+        lock (_gate)
+        {
+            return _roams.TryGetValue(entityId, out roam!);
         }
     }
 
@@ -112,6 +150,48 @@ public sealed class GameWorld
         foreach (var enemy in enemies)
         {
             _entities[enemy.Id] = enemy;
+            _hash.Upsert(enemy);
+            _roams[enemy.Id] = NewRoam(enemy.Id);
         }
+    }
+
+    private void Place(WorldEntity entity)
+    {
+        if (!entity.Present)
+        {
+            _hash.Remove(entity);
+            return;
+        }
+
+        _hash.Upsert(entity);
+    }
+
+    private static WorldEntity CreatePlayer(CharacterInfo character)
+    {
+        return new WorldEntity
+        {
+            Id = character.Id,
+            CharacterId = character.Id,
+            Kind = EntityKind.Player,
+            Name = character.Name,
+            X = character.X,
+            Z = character.Z,
+            DestX = character.X,
+            DestZ = character.Z,
+            SpawnX = character.X,
+            SpawnZ = character.Z,
+            Hp = 100,
+            MaxHp = 100,
+            Present = true,
+            Gender = character.Gender,
+            Skin = character.Skin,
+            EyeColor = character.EyeColor,
+            HairColor = character.HairColor
+        };
+    }
+
+    private static RoamState NewRoam(int entityId)
+    {
+        return new RoamState { NextThinkMs = RoamClock.FirstThinkMs(entityId) };
     }
 }

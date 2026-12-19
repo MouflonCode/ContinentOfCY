@@ -11,6 +11,7 @@ public sealed class WorldEntity
     public float DestZ { get; set; }
     public float SpawnX { get; set; }
     public float SpawnZ { get; set; }
+    public float RoamRadius { get; set; }
     public int Hp { get; set; }
     public int MaxHp { get; set; }
     public int Level { get; set; }

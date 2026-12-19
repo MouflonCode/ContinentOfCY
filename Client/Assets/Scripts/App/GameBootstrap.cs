@@ -250,8 +250,9 @@ public sealed class GameBootstrap : MonoBehaviour
     {
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Ground";
-        ground.transform.localScale = new Vector3(4f, 1f, 4f);
+        ground.transform.localScale = new Vector3(20f, 1f, 20f);
         PlaceholderLook.ApplyGround(ground);
+        GroundMarks.Create();
         if (Camera.main == null)
         {
             return;

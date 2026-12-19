@@ -9,7 +9,9 @@
 - Click-to-move with local prediction and remote interpolation
 - Right-click basic attack, including hold-to-repeat on a configurable cooldown
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
-- Per-Game Server enemy spawn files for maps, coordinates, counts, and enemy attributes
+- Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, and enemy attributes
+- Passive enemy roaming with staggered thinks and budgeted grid pathfinding
+- Spatial-hash Area of Interest with enter and leave spawn/despawn
 - Generated Game Server keys, Postgres registration, and heartbeats so Login lists only live worlds
 - World health bars above enemies and other targets
 - Name plates: players and NPCs always, monsters on hover, target, or combat
@@ -38,9 +40,13 @@
 - `Server/ContinentOfCY.Game/GameServerKeyStore.cs`: generated persisted Game Server key
 - `Server/ContinentOfCY.Game/GameServerHeartbeat.cs`: registration pulse
 - `Server/ContinentOfCY.Game/GameServerIdentity.cs`: generated key, name, advertised host, and port
-- `Server/config/spawns/game-1.json`, `game-2.json`, and `default.json`: per-Game Server maps, spawn points, counts, and enemy attributes
+- `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
+- `Server/ContinentOfCY.Game/PathFinder.cs`, `WalkGrid.cs`, and `RoamService.cs`: walk grid, budgeted A*, and passive roam AI
+- `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility
+- `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46
 - `start-game-server.bat`: starts an extra Game Server from the existing `continentofcy-game` image
+- `Client/Assets/Scripts/World/GroundMarks.cs`: grid and posts that make movement visible on the large test map
 - `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
 - `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
 - `Client/Assets/Scripts/World/EntityPresence.cs`: placeholder death fall and spawn rise

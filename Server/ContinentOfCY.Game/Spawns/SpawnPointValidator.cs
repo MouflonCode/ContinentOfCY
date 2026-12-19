@@ -6,6 +6,7 @@ public static class SpawnPointValidator
     {
         RequireCount(mapId, spawn);
         RequireRadius(mapId, spawn);
+        RequireRoamRadius(mapId, spawn);
         RequireBounds(mapId, spawn);
         EnemyAttributeValidator.Validate(mapId, spawn.Id, spawn.Enemy);
     }
@@ -26,6 +27,14 @@ public static class SpawnPointValidator
         }
     }
 
+    private static void RequireRoamRadius(string mapId, SpawnPoint spawn)
+    {
+        if (spawn.RoamRadius < 0f)
+        {
+            throw new SpawnConfigException($"Spawn '{spawn.Id}' on map '{mapId}' cannot have a negative roam radius.");
+        }
+    }
+
     private static void RequireBounds(string mapId, SpawnPoint spawn)
     {
         if (!InsideMap(spawn.X) || !InsideMap(spawn.Z))
@@ -37,6 +46,6 @@ public static class SpawnPointValidator
 
     private static bool InsideMap(float value)
     {
-        return value >= -SpawnLimits.MapBound && value <= SpawnLimits.MapBound;
+        return MapBounds.Inside(value);
     }
 }
