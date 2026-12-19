@@ -18,7 +18,7 @@
 
 - Login stays thin and owns the account-wide character roster.
 - Each Game Server is one process and one world.
-- Each Game Server loads one JSON spawn file at startup. The file lists maps and spawn points. Live enemies are created only for hosted maps. If `SPAWN_CONFIG` is unset, the Game Server uses `config/spawns/default.json`.
+- Each Game Server loads one JSON spawn file at startup. The file lists maps and spawn points, including per-enemy aggro radius, leash radius, home radius, and move speed. Live enemies are created only for hosted maps. If `SPAWN_CONFIG` is unset, the Game Server uses `config/spawns/default.json`.
 - Each Game Server generates a stable key, registers in Postgres, and heartbeats. Login lists only live registrations.
 - More players are handled by starting more Game Server processes, including on other machines. A new world appears after it registers.
 - Game Servers use async sockets, pooled buffers, a 20 Hz fixed tick, a spatial-hash Area of Interest, nearby-only entity broadcasts, player-driven aggro queries, a busy list for chasing monsters, and batched persistence.

@@ -9,13 +9,13 @@ Let each Game Server decide where enemies appear and how hard they are, without 
 - Each Game Server loads one JSON spawn file at process start. Restart applies edits.
 - That file lists every map on the server. Spawn points live under their map.
 - `SPAWN_CONFIG` selects the file. If it is unset, the Game Server loads `config/spawns/default.json`.
-- A spawn point sets map, coordinates, enemy count, optional spread radius, roam radius, and enemy attributes: name, level, max HP, base attack, and damage rate.
+- A spawn point sets map, coordinates, enemy count, optional spread radius, roam radius, and enemy attributes: name, level, max HP, base attack, damage rate, aggro radius, leash radius, home radius, and move speed.
 - The Game Server parses the file once, keeps a compact catalog, and creates live enemies only for maps the process currently hosts.
 - This slice hosts the `test` map. Other map entries may be stored as definitions until those maps exist.
 - The live test map spans `-100` to `100` on X and Z.
 - Live enemy count on a Game Server cannot exceed 4096.
 - A missing `SPAWN_CONFIG` file, a missing `default.json` after fallback, invalid JSON, a missing `test` map, or invalid values fail Game Server startup.
-- Idle spawned enemies roam inside `roamRadius`. See [Enemy roaming](enemy-roaming.md). Nearby players pull aggro, and the monster uses `baseAttack` and `damageRate` when it swings. See [Enemy aggro](enemy-aggro.md). Player damage stays the current basic attack.
+- Idle spawned enemies roam inside `roamRadius`. See [Enemy roaming](enemy-roaming.md). Nearby players pull aggro from `aggroRadius`, chase at `moveSpeed`, and swing with `baseAttack` and `damageRate`. See [Enemy aggro](enemy-aggro.md). Player damage stays the current basic attack.
 - Death, unspawn, and respawn still follow [Spawn and death](spawn-and-death.md). A killed enemy returns at its own spawn position with full configured HP.
 - Game traffic stays binary. Spawn JSON is server config only.
 

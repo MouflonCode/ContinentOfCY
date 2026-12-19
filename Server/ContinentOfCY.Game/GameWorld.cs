@@ -12,6 +12,7 @@ public sealed class GameWorld
     private readonly object _gate = new();
 
     public PlayerMoveBook Moves { get; } = new();
+    public float MaxAggroRadius { get; private set; }
 
     public GameWorld(SpawnCatalog catalog)
     {
@@ -154,6 +155,7 @@ public sealed class GameWorld
             _hash.Upsert(enemy);
             _roams[enemy.Id] = NewRoam(enemy.Id);
             _aggros[enemy.Id] = new AggroState();
+            MaxAggroRadius = Math.Max(MaxAggroRadius, enemy.AggroRadius);
         }
     }
 
@@ -184,6 +186,7 @@ public sealed class GameWorld
             SpawnZ = character.Z,
             Hp = 100,
             MaxHp = 100,
+            MoveSpeed = MovementTicker.Speed,
             Present = true,
             Gender = character.Gender,
             Skin = character.Skin,

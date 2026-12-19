@@ -44,7 +44,7 @@ public sealed class AggroAcquire
             return;
         }
 
-        _world.QueryNearby(player, AggroRules.AggroRange, _nearby);
+        _world.QueryNearby(player, _world.MaxAggroRadius, _nearby);
         foreach (var id in _nearby)
         {
             OfferMonster(id, player);

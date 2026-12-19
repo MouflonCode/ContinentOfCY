@@ -7,6 +7,7 @@ public static class EnemyFactory
     public static WorldEntity Create(int id, SpawnPoint spawn, int index)
     {
         var position = SpawnPlacement.At(spawn, index);
+        EnemyDefaults.Fill(spawn.Enemy);
         return new WorldEntity
         {
             Id = id,
@@ -19,6 +20,10 @@ public static class EnemyFactory
             SpawnX = position.X,
             SpawnZ = position.Z,
             RoamRadius = spawn.RoamRadius,
+            AggroRadius = spawn.Enemy.AggroRadius,
+            LeashRadius = spawn.Enemy.LeashRadius,
+            HomeRadius = spawn.Enemy.HomeRadius,
+            MoveSpeed = spawn.Enemy.MoveSpeed,
             Hp = spawn.Enemy.MaxHp,
             MaxHp = spawn.Enemy.MaxHp,
             Level = spawn.Enemy.Level,

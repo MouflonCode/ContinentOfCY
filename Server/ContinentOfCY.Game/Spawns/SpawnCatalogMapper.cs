@@ -42,16 +42,24 @@ internal static class SpawnCatalogMapper
     {
         if (dto == null)
         {
-            return new EnemyAttributes();
+            var empty = new EnemyAttributes();
+            EnemyDefaults.Fill(empty);
+            return empty;
         }
 
-        return new EnemyAttributes
+        var enemy = new EnemyAttributes
         {
             Name = dto.Name ?? string.Empty,
             Level = dto.Level,
             MaxHp = dto.MaxHp,
             BaseAttack = dto.BaseAttack,
-            DamageRate = dto.DamageRate
+            DamageRate = dto.DamageRate,
+            AggroRadius = dto.AggroRadius,
+            LeashRadius = dto.LeashRadius,
+            HomeRadius = dto.HomeRadius,
+            MoveSpeed = dto.MoveSpeed
         };
+        EnemyDefaults.Fill(enemy);
+        return enemy;
     }
 }

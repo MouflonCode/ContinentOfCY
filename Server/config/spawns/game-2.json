@@ -15,7 +15,11 @@
             "level": 2,
             "maxHp": 120,
             "baseAttack": 10,
-            "damageRate": 1
+            "damageRate": 1,
+            "aggroRadius": 6,
+            "leashRadius": 12,
+            "homeRadius": 16,
+            "moveSpeed": 3.5
           }
         },
         {
@@ -30,7 +34,11 @@
             "level": 2,
             "maxHp": 120,
             "baseAttack": 10,
-            "damageRate": 1
+            "damageRate": 1,
+            "aggroRadius": 6,
+            "leashRadius": 12,
+            "homeRadius": 16,
+            "moveSpeed": 3.5
           }
         },
         {
@@ -45,7 +53,11 @@
             "level": 2,
             "maxHp": 120,
             "baseAttack": 10,
-            "damageRate": 1
+            "damageRate": 1,
+            "aggroRadius": 6,
+            "leashRadius": 12,
+            "homeRadius": 16,
+            "moveSpeed": 3.5
           }
         }
       ]

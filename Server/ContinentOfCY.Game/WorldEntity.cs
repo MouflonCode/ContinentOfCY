@@ -12,6 +12,10 @@ public sealed class WorldEntity
     public float SpawnX { get; set; }
     public float SpawnZ { get; set; }
     public float RoamRadius { get; set; }
+    public float AggroRadius { get; set; }
+    public float LeashRadius { get; set; }
+    public float HomeRadius { get; set; }
+    public float MoveSpeed { get; set; }
     public int Hp { get; set; }
     public int MaxHp { get; set; }
     public int Level { get; set; }

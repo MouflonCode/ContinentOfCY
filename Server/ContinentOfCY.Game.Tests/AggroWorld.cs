@@ -10,30 +10,26 @@ internal sealed class AggroWorld
     public AggroService Aggro { get; }
     public WorldEntity Monster { get; }
     public List<CombatEvent> Hits { get; } = new();
+    private long _nowMs = 1000;
 
-    public AggroWorld(float monsterX, float monsterZ, int baseAttack = 8)
+    public AggroWorld(AggroSetup setup)
     {
-        World = new GameWorld(Catalog(monsterX, monsterZ, baseAttack));
+        World = new GameWorld(Catalog(setup));
         var roam = new RoamService(World, new PathFinder(new WalkGrid()));
         Aggro = new AggroService(World, roam, new CombatSettings(800, 250));
         Monster = World.Find(SpawnLimits.FirstMonsterId)!;
     }
 
-    public WorldEntity AddPlayer(int id, float x, float z)
+    public WorldEntity AddPlayer(CharacterInfo character)
     {
-        return World.AddPlayer(new CharacterInfo
-        {
-            Id = id,
-            Name = "Hero",
-            X = x,
-            Z = z
-        });
+        return World.AddPlayer(character);
     }
 
-    public void Tick(long nowMs)
+    public void Tick()
     {
-        Aggro.Tick(nowMs, Hits);
+        Aggro.Tick(_nowMs, Hits);
         StepMonster();
+        _nowMs += 50;
     }
 
     public void StepMonster()
@@ -52,7 +48,7 @@ internal sealed class AggroWorld
         return aggro.Mode;
     }
 
-    private static SpawnCatalog Catalog(float x, float z, int baseAttack)
+    private static SpawnCatalog Catalog(AggroSetup setup)
     {
         return new SpawnCatalog
         {
@@ -63,26 +59,39 @@ internal sealed class AggroWorld
                     Id = "test",
                     Spawns =
                     {
-                        new SpawnPoint
-                        {
-                            Id = "camp",
-                            X = x,
-                            Z = z,
-                            Count = 1,
-                            Radius = 0f,
-                            RoamRadius = 6f,
-                            Enemy = new EnemyAttributes
-                            {
-                                Name = "Dummy",
-                                Level = 1,
-                                MaxHp = 80,
-                                BaseAttack = baseAttack,
-                                DamageRate = 1f
-                            }
-                        }
+                        Spawn(setup)
                     }
                 }
             }
+        };
+    }
+
+    private static SpawnPoint Spawn(AggroSetup setup)
+    {
+        return new SpawnPoint
+        {
+            Id = "camp",
+            X = setup.MonsterX,
+            Z = setup.MonsterZ,
+            Count = 1,
+            Radius = 0f,
+            RoamRadius = 6f,
+            Enemy = Enemy(setup)
+        };
+    }
+
+    private static EnemyAttributes Enemy(AggroSetup setup)
+    {
+        return new EnemyAttributes
+        {
+            Name = "Dummy",
+            Level = 1,
+            MaxHp = 80,
+            BaseAttack = setup.BaseAttack,
+            DamageRate = 1f,
+            AggroRadius = setup.AggroRadius,
+            LeashRadius = setup.AggroRadius > 0f ? setup.AggroRadius * 2f : 0f,
+            HomeRadius = setup.AggroRadius > 0f ? setup.AggroRadius * 2.5f : 0f
         };
     }
 }

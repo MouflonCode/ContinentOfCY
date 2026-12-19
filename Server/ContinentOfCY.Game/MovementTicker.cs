@@ -16,9 +16,14 @@ public static class MovementTicker
             return false;
         }
 
-        var step = MathF.Min(distance, Speed * deltaSeconds);
+        var step = MathF.Min(distance, WalkSpeed(entity) * deltaSeconds);
         entity.X += dx / distance * step;
         entity.Z += dz / distance * step;
         return true;
+    }
+
+    public static float WalkSpeed(WorldEntity entity)
+    {
+        return entity.MoveSpeed > 0f ? entity.MoveSpeed : Speed;
     }
 }

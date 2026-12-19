@@ -4,9 +4,6 @@ namespace ContinentOfCY.Game;
 
 public static class AggroRules
 {
-    public const float AggroRange = 10f;
-    public const float LeashRange = 18f;
-    public const float HomeRange = 24f;
     public const float HomeArrive = 0.6f;
     public const float StrikeRange = CombatResolver.AttackRange;
     public const int MinPlayerHp = 1;
@@ -28,7 +25,7 @@ public static class AggroRules
 
     public static bool InAggroRange(WorldEntity monster, WorldEntity player)
     {
-        return Within(monster, player, AggroRange);
+        return Within(monster, player, monster.AggroRadius);
     }
 
     public static bool CanKeepChase(WorldEntity monster, WorldEntity? player)
@@ -41,17 +38,17 @@ public static class AggroRules
         return monster.Kind == EntityKind.Monster
             && CanFight(monster)
             && IsPlayerTarget(attacker)
-            && Within(monster, attacker, LeashRange);
+            && Within(monster, attacker, monster.LeashRadius);
     }
 
     public static bool ShouldLeash(WorldEntity monster, WorldEntity player)
     {
-        return !Within(monster, player, LeashRange) || AwayFromHome(monster);
+        return !Within(monster, player, monster.LeashRadius) || AwayFromHome(monster);
     }
 
     public static bool AwayFromHome(WorldEntity monster)
     {
-        return DistanceSq(monster.X, monster.Z, monster.SpawnX, monster.SpawnZ) > HomeRange * HomeRange;
+        return DistanceSq(monster.X, monster.Z, monster.SpawnX, monster.SpawnZ) > monster.HomeRadius * monster.HomeRadius;
     }
 
     public static bool NearHome(WorldEntity monster)

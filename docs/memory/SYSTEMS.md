@@ -9,7 +9,7 @@
 - Hold-to-move with shared walk-grid pathfinding, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick.
 - Right-click basic attack, including hold-to-repeat on a configurable cooldown
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
-- Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, and enemy attributes
+- Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
 - Monster aggro, chase, melee swings, leash, and return to spawn
 - Spatial-hash Area of Interest with enter and leave spawn/despawn
@@ -41,7 +41,7 @@
 - `Server/ContinentOfCY.Game/GameServerKeyStore.cs`: generated persisted Game Server key
 - `Server/ContinentOfCY.Game/GameServerHeartbeat.cs`: registration pulse
 - `Server/ContinentOfCY.Game/GameServerIdentity.cs`: generated key, name, advertised host, and port
-- `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, and enemy attributes
+- `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid and budgeted A* used by players and roaming enemies
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI

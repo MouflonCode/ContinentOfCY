@@ -8,6 +8,7 @@ public static class EnemyAttributeValidator
         RequireLevel(mapId, spawnId, enemy.Level);
         RequireHealth(mapId, spawnId, enemy.MaxHp);
         RequireAttack(mapId, spawnId, enemy);
+        EnemyRangeValidator.Validate(mapId, spawnId, enemy);
     }
 
     private static void RequireName(string mapId, string spawnId, string name)
