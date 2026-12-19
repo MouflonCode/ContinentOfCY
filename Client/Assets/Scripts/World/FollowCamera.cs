@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 [DefaultExecutionOrder(-50)]
 public sealed class FollowCamera : MonoBehaviour
 {
-    private const string OrbitPref = "cy.camera.orbit";
     private const float MinPitch = 25f;
     private const float MaxPitch = 75f;
     private const float MinDistance = 8f;
@@ -14,7 +13,6 @@ public sealed class FollowCamera : MonoBehaviour
     private const float DefaultDistance = 18f;
     private const float RotateSensitivity = 0.2f;
     private const float ZoomStep = 2f;
-    private const float DragThreshold = 6f;
     private const float LookHeight = 0.4f;
 
     public WorldView World;
@@ -23,27 +21,16 @@ public sealed class FollowCamera : MonoBehaviour
     public event Action<bool> OrbitChanged;
     public bool OrbitEnabled { get; private set; }
     public float Yaw => _yaw;
-    public bool RightClickReleasedWithoutDrag { get; private set; }
     public bool RightButtonHeld { get; private set; }
-    public bool RightDragActive { get; private set; }
 
     private float _yaw;
     private float _pitch = DefaultPitch;
     private float _distance = DefaultDistance;
     private Vector3 _pivot;
-    private Vector2 _rightPressPos;
-    private bool _rightDragged;
-
-    private void Awake()
-    {
-        OrbitEnabled = PlayerPrefs.GetInt(OrbitPref, 0) == 1;
-    }
 
     private void Update()
     {
-        RightClickReleasedWithoutDrag = false;
         RightButtonHeld = false;
-        RightDragActive = false;
         if (!CanReadInput())
         {
             return;
@@ -51,7 +38,9 @@ public sealed class FollowCamera : MonoBehaviour
 
         ReadToggle();
         ReadRightButton();
+        ReadOrbitDrag();
         ReadZoom();
+        ApplyCameraIfReady();
     }
 
     private bool CanReadInput()
@@ -61,19 +50,12 @@ public sealed class FollowCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (WorldCamera == null)
-        {
-            return;
-        }
-
-        UpdatePivot();
-        ApplyCamera();
+        ApplyCameraIfReady();
     }
 
     public void SnapToTarget()
     {
-        UpdatePivot();
-        ApplyCamera();
+        ApplyCameraIfReady();
     }
 
     private void ReadToggle()
@@ -94,61 +76,33 @@ public sealed class FollowCamera : MonoBehaviour
         }
 
         OrbitEnabled = enabled;
-        PlayerPrefs.SetInt(OrbitPref, OrbitEnabled ? 1 : 0);
         OrbitChanged?.Invoke(OrbitEnabled);
     }
 
     private void ReadRightButton()
     {
-        var mouse = Mouse.current;
-        if (mouse.rightButton.wasPressedThisFrame)
-        {
-            BeginRightPress(mouse.position.ReadValue());
-        }
-
-        if (mouse.rightButton.isPressed)
-        {
-            DragRight(mouse);
-        }
-
-        if (mouse.rightButton.wasReleasedThisFrame)
-        {
-            RightClickReleasedWithoutDrag = !_rightDragged;
-            _rightDragged = false;
-        }
-
-        RightButtonHeld = mouse.rightButton.isPressed;
-        RightDragActive = OrbitEnabled && RightButtonHeld && _rightDragged;
+        RightButtonHeld = Mouse.current.rightButton.isPressed;
     }
 
-    private void BeginRightPress(Vector2 position)
+    private void ReadOrbitDrag()
     {
-        _rightPressPos = position;
-        _rightDragged = false;
-    }
-
-    private void DragRight(Mouse mouse)
-    {
-        var position = mouse.position.ReadValue();
-        if (StillInClickSlop(position))
+        if (!CanOrbitDrag())
         {
             return;
         }
 
-        _rightDragged = true;
-        if (!OrbitEnabled)
-        {
-            return;
-        }
+        RotateBy(Mouse.current.delta.ReadValue());
+    }
 
-        var delta = mouse.delta.ReadValue();
+    private bool CanOrbitDrag()
+    {
+        return OrbitEnabled && Mouse.current.middleButton.isPressed;
+    }
+
+    private void RotateBy(Vector2 delta)
+    {
         _yaw += delta.x * RotateSensitivity;
         _pitch = Mathf.Clamp(_pitch - delta.y * RotateSensitivity, MinPitch, MaxPitch);
-    }
-
-    private bool StillInClickSlop(Vector2 position)
-    {
-        return !_rightDragged && Vector2.Distance(position, _rightPressPos) < DragThreshold;
     }
 
     private void ReadZoom()
@@ -164,12 +118,28 @@ public sealed class FollowCamera : MonoBehaviour
             return;
         }
 
+        _distance = Mathf.Clamp(_distance - ZoomDelta(scroll), MinDistance, MaxDistance);
+    }
+
+    private static float ZoomDelta(float scroll)
+    {
         if (Mathf.Abs(scroll) > 10f)
         {
             scroll /= 120f;
         }
 
-        _distance = Mathf.Clamp(_distance - scroll * ZoomStep, MinDistance, MaxDistance);
+        return scroll * ZoomStep;
+    }
+
+    private void ApplyCameraIfReady()
+    {
+        if (WorldCamera == null)
+        {
+            return;
+        }
+
+        UpdatePivot();
+        ApplyCamera();
     }
 
     private void UpdatePivot()

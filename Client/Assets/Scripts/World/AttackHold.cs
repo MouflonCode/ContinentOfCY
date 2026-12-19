@@ -9,7 +9,7 @@ public sealed class AttackHold
     public int CooldownMs { get; set; } = CombatTiming.DefaultAttackCooldownMs;
     public int SelectedSkillId { get; set; } = SkillId.BasicAttack;
 
-    public bool TryBeginSwing(bool holding, bool dragging, int? targetId, out int swingTarget)
+    public bool TryBeginSwing(bool holding, int? targetId, out int swingTarget)
     {
         swingTarget = 0;
         if (!holding)
@@ -18,7 +18,7 @@ public sealed class AttackHold
             return false;
         }
 
-        if (!CanSwing(dragging, targetId))
+        if (!CanSwing(targetId))
         {
             return false;
         }
@@ -29,9 +29,9 @@ public sealed class AttackHold
         return true;
     }
 
-    private bool CanSwing(bool dragging, int? targetId)
+    private bool CanSwing(int? targetId)
     {
-        return !dragging && targetId.HasValue && Time.unscaledTime >= _nextAttackTime && RepeatAllowed();
+        return targetId.HasValue && Time.unscaledTime >= _nextAttackTime && RepeatAllowed();
     }
 
     private bool RepeatAllowed()

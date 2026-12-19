@@ -18,7 +18,7 @@
 - Floating damage numbers above the target when the local player deals or takes a hit
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
-- Follow camera that always tracks the character. F10 toggles right-drag rotate and wheel zoom
+- Follow camera that always tracks the character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom
 - Local Game Server chat
 - Headless stress clients
 
@@ -30,7 +30,7 @@
 - `Server/ContinentOfCY.Persistence`: EF Core and PostgreSQL
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
-- `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera
+- `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera. F10 enables middle-drag rotate and wheel zoom
 - `Client/Assets/Scripts/World/AttackHold.cs`: client attack pacing while the right button is held
 - `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for right click and hover
 - `Shared/ContinentOfCY.Shared/Combat/`: skill ids, cooldown floor, and hold-repeat rules

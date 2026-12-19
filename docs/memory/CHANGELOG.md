@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Camera rotate and zoom now start off each session, and F10 enables middle-drag rotate plus wheel zoom. Right click stays the attack button, so a saved orbit-on preference and right-drag rotate no longer steal targeting. `FollowCamera` ignores the old `cy.camera.orbit` preference, and hold-to-attack no longer cancels on mouse drag.
 - Right-click targeting now covers the enemy body plus the health bar and name plate above it. The old body-only ray missed those overhead pixels and dropped hold-to-attack until the player clicked again. `EntityPickVolume` adds the taller pick box, `TargetPicker` chooses the closest living non-local hit, and dead entities disable that volume. Hold-to-attack also keeps swinging through small mouse movement unless camera orbit is on and the right button is dragged.
 - Damage popups now keep rising while they fade instead of dropping back down. `FloatingCombatMotion` uses an upward drift.
 - Damage you deal now appears above the enemy, and damage you take appears above your character. Nearby fights between other players stay silent. `Client/Assets/Scripts/Combat/` pools TextMeshPro popups on a Screen Space Overlay canvas, styles live in `Client/Assets/Resources/CombatText/`, and Miss is a ready label path for later accuracy and item work.

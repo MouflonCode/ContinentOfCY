@@ -65,7 +65,7 @@ public sealed class HudView : MonoBehaviour
             return;
         }
 
-        GUI.Label(new Rect(10, 10, 320, 22), _cameraOrbit ? "Camera rotate/zoom: on (F10)" : "Camera rotate/zoom: off (F10)");
+        GUI.Label(new Rect(10, 10, 420, 22), _cameraOrbit ? "Camera rotate/zoom: on, middle-drag (F10)" : "Camera rotate/zoom: off (F10)");
         GUI.Label(new Rect(10, 80, 220, 22), "HP: " + _hp + " / " + _maxHp);
         DrawNamePlateControls();
         GUI.Box(ChatRect(), "Chat");

@@ -136,7 +136,7 @@ public sealed class ClickInput : MonoBehaviour
 
     private void TryAttack()
     {
-        if (!_attack.TryBeginSwing(IsHoldingAttack(), IsCameraDragging(), FindTarget(), out var targetId))
+        if (!_attack.TryBeginSwing(IsHoldingAttack(), FindTarget(), out var targetId))
         {
             return;
         }
@@ -158,10 +158,5 @@ public sealed class ClickInput : MonoBehaviour
     private bool IsHoldingAttack()
     {
         return FollowCamera != null && FollowCamera.RightButtonHeld;
-    }
-
-    private bool IsCameraDragging()
-    {
-        return FollowCamera != null && FollowCamera.RightDragActive;
     }
 }
