@@ -4,9 +4,9 @@
 
 - Login and Game Server processes
 - Shared binary protocol
-- Character create and enter world, with catalog swatches and a live 3D appearance preview
+- Character create and enter world, with catalog swatches, hair style, and a live 3D appearance preview
 - Client disconnect on close, and one live account session per Game Server
-- Player appearance from Gender, Skin, EyeColor, and HairColor on spawn, rendered on a character visual child
+- Player appearance from Gender, Skin, EyeColor, HairColor, and HairStyle on spawn, rendered on a character visual child
 - Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
 - Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
@@ -42,8 +42,10 @@
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child
-- `Client/Assets/Scripts/World/PlaceholderAppearanceRenderer.cs`, `AppearanceCatalogSO.cs`, and `CharacterAppearanceMapper.cs`: appearance bytes to placeholder body, eyes, and hair
-- `Client/Assets/Scripts/App/CharacterCreatePreview.cs` and `CharacterCreateForm.cs`: live create preview and catalog swatches
+- `Client/Assets/Scripts/World/PlaceholderAppearanceRenderer.cs`, `PlaceholderHairWigs.cs`, `AppearanceCatalogSO.cs`, and `CharacterAppearanceMapper.cs`: appearance bytes to placeholder bald body, eye pair, and wig styles
+- `Client/Assets/Scripts/App/CharacterCreatePreview.cs` and `CharacterCreateForm.cs`: face-on live create preview, wrapping catalog swatches, and hair style toolbar
+- `Shared/ContinentOfCY.Shared/Appearance/AppearanceLimits.cs`: shared Gender, Skin, EyeColor, HairColor, and HairStyle clamp limits
+- `Client/Assets/Scripts/World/SkinPalette.cs`: packs Fair-Deep skin depth and undertone into the Skin byte
 - `Client/Assets/Scripts/World/EquipmentLoadout.cs`, `CharacterSocketRig.cs`, and `ItemVisualCatalogSO.cs`: presentation loadout and slot sockets
 - `Client/Assets/Scripts/World/PlaceholderCharacterAnimPlayer.cs` and `CharacterAnimCatalogSO.cs`: skill AnimationKey playback seam
 - `Client/Assets/Scripts/App/PresentationTester.cs`: Play Mode appearance, loadout, stance, and animation-key checks

@@ -4,23 +4,33 @@ public static class CharacterAppearanceMapper
 {
     public static CharacterAppearanceData From(EntitySpawn spawn)
     {
-        return FromBytes(spawn.Gender, spawn.Skin, spawn.EyeColor, spawn.HairColor);
+        return FromSpawn(spawn);
     }
 
     public static CharacterAppearanceData From(CharacterInfo character)
     {
-        return FromBytes(character.Gender, character.Skin, character.EyeColor, character.HairColor);
+        return FromCharacter(character);
     }
 
-    public static CharacterAppearanceData FromBytes(byte gender, byte skin, byte eyeColor, byte hairColor)
+    private static CharacterAppearanceData FromSpawn(EntitySpawn spawn)
     {
-        return new CharacterAppearanceData
-        {
-            Gender = gender,
-            Skin = skin,
-            EyeColor = eyeColor,
-            HairColor = hairColor,
-            HairStyleIndex = 0
-        };
+        var data = new CharacterAppearanceData();
+        data.Gender = spawn.Gender;
+        data.Skin = spawn.Skin;
+        data.EyeColor = spawn.EyeColor;
+        data.HairColor = spawn.HairColor;
+        data.HairStyle = spawn.HairStyle;
+        return data;
+    }
+
+    private static CharacterAppearanceData FromCharacter(CharacterInfo character)
+    {
+        var data = new CharacterAppearanceData();
+        data.Gender = character.Gender;
+        data.Skin = character.Skin;
+        data.EyeColor = character.EyeColor;
+        data.HairColor = character.HairColor;
+        data.HairStyle = character.HairStyle;
+        return data;
     }
 }

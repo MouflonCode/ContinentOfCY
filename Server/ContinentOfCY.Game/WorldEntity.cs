@@ -29,6 +29,7 @@ public sealed class WorldEntity
     public byte Skin { get; set; }
     public byte EyeColor { get; set; }
     public byte HairColor { get; set; }
+    public byte HairStyle { get; set; }
     public int CharacterId { get; set; }
     public long NextAttackMs { get; set; }
     public int AttackSpeedBonusMs { get; set; }

@@ -50,7 +50,7 @@ public sealed class LoginView : MonoBehaviour
 
     private Rect BoxRect()
     {
-        return _stage == Stage.Characters ? new Rect(20, 20, 720, 520) : new Rect(20, 20, 360, 420);
+        return _stage == Stage.Characters ? new Rect(20, 20, 760, 720) : new Rect(20, 20, 360, 420);
     }
 
     private void DrawAuth()
@@ -103,7 +103,7 @@ public sealed class LoginView : MonoBehaviour
     private void DrawRosterButton(CharacterInfo character, int y)
     {
         var label = character.Id == _selectedCharacterId ? "[" + character.Name + "]" : character.Name;
-        if (!GUI.Button(new Rect(40, y, 300, 28), label))
+        if (!GUI.Button(new Rect(40, y, 360, 28), label))
         {
             return;
         }
@@ -119,10 +119,10 @@ public sealed class LoginView : MonoBehaviour
 
     private void DrawPreview()
     {
-        GUI.Box(new Rect(430, 90, 280, 360), "Preview");
+        GUI.Box(new Rect(430, 90, 320, 500), "Preview");
         if (_preview != null && _preview.Texture != null)
         {
-            GUI.DrawTexture(new Rect(442, 118, 256, 320), _preview.Texture, ScaleMode.ScaleToFit, false);
+            GUI.DrawTexture(new Rect(442, 118, 296, 456), _preview.Texture, ScaleMode.ScaleToFit, false);
         }
     }
 
@@ -133,7 +133,7 @@ public sealed class LoginView : MonoBehaviour
             return;
         }
 
-        if (GUI.Button(new Rect(430, 460, 280, 28), "Enter World"))
+        if (GUI.Button(new Rect(430, 644, 320, 28), "Enter World"))
         {
             CharacterChosen?.Invoke(_selectedCharacterId);
         }

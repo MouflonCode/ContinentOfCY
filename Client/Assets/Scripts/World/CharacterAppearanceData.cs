@@ -4,7 +4,7 @@ public struct CharacterAppearanceData
     public byte Skin;
     public byte EyeColor;
     public byte HairColor;
-    public byte HairStyleIndex;
+    public byte HairStyle;
 
     public CharacterAppearanceData WithGender(byte gender)
     {
@@ -32,7 +32,13 @@ public struct CharacterAppearanceData
             return this;
         }
 
-        HairColor = Next(HairColor, maxInclusive);
+        if (field == 3)
+        {
+            HairColor = Next(HairColor, maxInclusive);
+            return this;
+        }
+
+        HairStyle = Next(HairStyle, maxInclusive);
         return this;
     }
 

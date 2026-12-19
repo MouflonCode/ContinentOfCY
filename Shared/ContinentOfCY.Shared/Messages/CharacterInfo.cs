@@ -10,6 +10,7 @@ namespace ContinentOfCY.Shared.Messages
         public byte Skin { get; set; }
         public byte EyeColor { get; set; }
         public byte HairColor { get; set; }
+        public byte HairStyle { get; set; }
         public int Level { get; set; }
         public float X { get; set; }
         public float Z { get; set; }
@@ -22,6 +23,7 @@ namespace ContinentOfCY.Shared.Messages
             writer.WriteByte(Skin);
             writer.WriteByte(EyeColor);
             writer.WriteByte(HairColor);
+            writer.WriteByte(HairStyle);
             writer.WriteInt(Level);
             writer.WriteFloat(X);
             writer.WriteFloat(Z);
@@ -37,6 +39,7 @@ namespace ContinentOfCY.Shared.Messages
                 Skin = reader.ReadByte(),
                 EyeColor = reader.ReadByte(),
                 HairColor = reader.ReadByte(),
+                HairStyle = reader.ReadByte(),
                 Level = reader.ReadInt(),
                 X = reader.ReadFloat(),
                 Z = reader.ReadFloat()

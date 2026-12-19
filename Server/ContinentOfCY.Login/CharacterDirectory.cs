@@ -30,6 +30,8 @@ public sealed class CharacterDirectory
             return Fail("Character name must be 3-16 characters.");
         }
 
+        AppearanceClamp.Apply(request);
+
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
         var exists = await db.Characters.AnyAsync(x => x.Name == request.Name, cancellationToken);
         if (exists)
@@ -74,6 +76,7 @@ public sealed class CharacterDirectory
             Skin = entity.Skin,
             EyeColor = entity.EyeColor,
             HairColor = entity.HairColor,
+            HairStyle = entity.HairStyle,
             Level = entity.Level,
             X = entity.X,
             Z = entity.Z
@@ -90,6 +93,7 @@ public sealed class CharacterDirectory
             Skin = request.Skin,
             EyeColor = request.EyeColor,
             HairColor = request.HairColor,
+            HairStyle = request.HairStyle,
             X = 0,
             Z = 0
         };

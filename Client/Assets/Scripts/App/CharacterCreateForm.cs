@@ -4,6 +4,8 @@ using UnityEngine;
 
 public sealed class CharacterCreateForm
 {
+    private const int FormWidth = 360;
+
     public event Action<CreateCharacterRequest> CreateRequested;
     public event Action<CharacterAppearanceData> AppearanceChanged;
     public string Name = "Hero";
@@ -12,10 +14,11 @@ public sealed class CharacterCreateForm
 
     public void Draw(GuiOrigin origin)
     {
-        Name = GUI.TextField(new Rect(origin.X, origin.Y, 300, 24), Name);
+        Name = GUI.TextField(new Rect(origin.X, origin.Y, FormWidth, 24), Name);
         DrawGender(origin.Down(30));
-        DrawChips(origin.Down(60));
-        if (GUI.Button(new Rect(origin.X, origin.Y + 160, 300, 28), "Create Character"))
+        var y = DrawChips(origin.Down(60));
+        DrawHairStyle(new GuiOrigin(origin.X, y));
+        if (GUI.Button(new Rect(origin.X, y + 32, FormWidth, 28), "Create Character"))
         {
             CreateRequested?.Invoke(BuildRequest());
         }
@@ -29,7 +32,7 @@ public sealed class CharacterCreateForm
 
     private void DrawGender(GuiOrigin origin)
     {
-        var gender = GUI.Toolbar(new Rect(origin.X, origin.Y, 300, 24), Appearance.Gender, new[] { "Male", "Female" });
+        var gender = GUI.Toolbar(new Rect(origin.X, origin.Y, FormWidth, 24), Appearance.Gender, new[] { "Male", "Female" });
         if (gender == Appearance.Gender)
         {
             return;
@@ -39,38 +42,81 @@ public sealed class CharacterCreateForm
         AppearanceChanged?.Invoke(Appearance);
     }
 
-    private void DrawChips(GuiOrigin origin)
+    private int DrawChips(GuiOrigin origin)
     {
         var catalog = Catalog();
         var pick = new ChipPick();
-        pick.Skin = AppearanceChipRow.Draw(SkinQuery(origin, catalog));
-        pick.Eyes = AppearanceChipRow.Draw(EyeQuery(origin.Down(28), catalog));
-        pick.Hair = AppearanceChipRow.Draw(HairQuery(origin.Down(56), catalog));
+        var cursor = origin;
+        pick.Skin = DrawSkin(catalog, cursor);
+        cursor = cursor.Down(SkinHeight(catalog));
+        pick.Eyes = DrawSwatches(EyeQuery(catalog, cursor));
+        cursor = cursor.Down(AppearanceChipRow.Height(catalog.EyeNames.Length, FormWidth));
+        pick.Hair = DrawSwatches(HairQuery(catalog, cursor));
+        cursor = cursor.Down(AppearanceChipRow.Height(catalog.HairNames.Length, FormWidth));
         ApplyChipChanges(pick);
+        return cursor.Y;
     }
 
-    private AppearanceChipQuery SkinQuery(GuiOrigin origin, AppearanceCatalogSO catalog)
+    private int DrawSkin(AppearanceCatalogSO catalog, GuiOrigin origin)
     {
-        var query = BaseQuery(origin, "Skin", Appearance.Skin);
-        query.Names = catalog.SkinNames;
-        query.Colors = catalog.SkinSwatches;
+        var depth = DrawSwatches(DepthQuery(catalog, origin));
+        var toneOrigin = origin.Down(AppearanceChipRow.Height(catalog.SkinDepthNames.Length, FormWidth));
+        var tone = DrawSwatches(ToneQuery(toneOrigin, depth));
+        return SkinPalette.Pack(depth, tone);
+    }
+
+    private static int SkinHeight(AppearanceCatalogSO catalog)
+    {
+        return AppearanceChipRow.Height(catalog.SkinDepthNames.Length, FormWidth)
+            + AppearanceChipRow.Height(SkinPalette.UndertoneCount, FormWidth);
+    }
+
+    private AppearanceChipQuery DepthQuery(AppearanceCatalogSO catalog, GuiOrigin origin)
+    {
+        var query = BaseQuery(origin, "Skin", SkinPalette.Depth(Appearance.Skin));
+        return NamedQuery(catalog.SkinDepthNames, catalog.SkinDepthSwatches, query);
+    }
+
+    private AppearanceChipQuery ToneQuery(GuiOrigin origin, int depth)
+    {
+        var query = BaseQuery(origin, "Tone", SkinPalette.Undertone(Appearance.Skin));
+        return NamedQuery(SkinPalette.UndertoneNames(depth), SkinPalette.UndertoneSwatches(depth), query);
+    }
+
+    private AppearanceChipQuery EyeQuery(AppearanceCatalogSO catalog, GuiOrigin origin)
+    {
+        return NamedQuery(catalog.EyeNames, catalog.EyeSwatches, BaseQuery(origin, "Eyes", Appearance.EyeColor));
+    }
+
+    private AppearanceChipQuery HairQuery(AppearanceCatalogSO catalog, GuiOrigin origin)
+    {
+        return NamedQuery(catalog.HairNames, catalog.HairSwatches, BaseQuery(origin, "Hair", Appearance.HairColor));
+    }
+
+    private static AppearanceChipQuery NamedQuery(string[] names, Color[] colors, AppearanceChipQuery query)
+    {
+        query.Names = names;
+        query.Colors = colors;
         return query;
     }
 
-    private AppearanceChipQuery EyeQuery(GuiOrigin origin, AppearanceCatalogSO catalog)
+    private static int DrawSwatches(AppearanceChipQuery query)
     {
-        var query = BaseQuery(origin, "Eyes", Appearance.EyeColor);
-        query.Names = catalog.EyeNames;
-        query.Colors = catalog.EyeSwatches;
-        return query;
+        return AppearanceChipRow.Draw(query);
     }
 
-    private AppearanceChipQuery HairQuery(GuiOrigin origin, AppearanceCatalogSO catalog)
+    private void DrawHairStyle(GuiOrigin origin)
     {
-        var query = BaseQuery(origin, "Hair", Appearance.HairColor);
-        query.Names = catalog.HairNames;
-        query.Colors = catalog.HairSwatches;
-        return query;
+        var catalog = Catalog();
+        var names = catalog.HairStyleNames;
+        var style = GUI.Toolbar(new Rect(origin.X, origin.Y, FormWidth, 24), Appearance.HairStyle, names);
+        if (style == Appearance.HairStyle)
+        {
+            return;
+        }
+
+        Appearance.HairStyle = (byte)style;
+        AppearanceChanged?.Invoke(Appearance);
     }
 
     private static AppearanceChipQuery BaseQuery(GuiOrigin origin, string label, int selected)
@@ -78,6 +124,7 @@ public sealed class CharacterCreateForm
         var query = new AppearanceChipQuery();
         query.X = origin.X;
         query.Y = origin.Y;
+        query.Width = FormWidth;
         query.Label = label;
         query.Selected = selected;
         return query;
@@ -119,7 +166,8 @@ public sealed class CharacterCreateForm
             Gender = Appearance.Gender,
             Skin = Appearance.Skin,
             EyeColor = Appearance.EyeColor,
-            HairColor = Appearance.HairColor
+            HairColor = Appearance.HairColor,
+            HairStyle = Appearance.HairStyle
         };
     }
 }

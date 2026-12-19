@@ -7,16 +7,21 @@ public static class CharacterSchema
 {
     public static async Task UpgradeAsync(GameDbContext db, CancellationToken cancellationToken)
     {
+        await UpgradeServerScopeAsync(db, cancellationToken);
+        await EnsureNameIndexAsync(db, cancellationToken);
+        await EnsureHairStyleAsync(db, cancellationToken);
+    }
+
+    private static async Task UpgradeServerScopeAsync(GameDbContext db, CancellationToken cancellationToken)
+    {
         if (!await HasGameServerIdAsync(db, cancellationToken))
         {
-            await EnsureNameIndexAsync(db, cancellationToken);
             return;
         }
 
         await RenameDuplicateNamesAsync(db, cancellationToken);
         await DropServerScopedNameIndexAsync(db, cancellationToken);
         await DropGameServerIdAsync(db, cancellationToken);
-        await EnsureNameIndexAsync(db, cancellationToken);
     }
 
     private static async Task<bool> HasGameServerIdAsync(GameDbContext db, CancellationToken cancellationToken)
@@ -82,5 +87,12 @@ public static class CharacterSchema
         catch (PostgresException ex) when (ex.SqlState == "42P07")
         {
         }
+    }
+
+    private static Task EnsureHairStyleAsync(GameDbContext db, CancellationToken cancellationToken)
+    {
+        return db.Database.ExecuteSqlRawAsync(
+            """ALTER TABLE "Characters" ADD COLUMN IF NOT EXISTS "HairStyle" smallint NOT NULL DEFAULT 0;""",
+            cancellationToken);
     }
 }

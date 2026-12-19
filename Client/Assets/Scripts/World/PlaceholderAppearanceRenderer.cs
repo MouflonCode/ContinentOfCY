@@ -19,7 +19,7 @@ public sealed class PlaceholderAppearanceRenderer : MonoBehaviour, ICharacterApp
     {
         EnsureParts();
         _data = data;
-        _parts.ApplyProportions(data.Gender);
+        _parts.ApplyLook(data);
         Tint();
         _parts.SetVisible(_mask);
     }
@@ -39,10 +39,13 @@ public sealed class PlaceholderAppearanceRenderer : MonoBehaviour, ICharacterApp
     private void Tint()
     {
         var catalog = Catalog();
+        var eyes = catalog.Eyes(_data);
         AppearanceTint.Apply(_parts.Body.GetComponent<Renderer>(), catalog.Skin(_data));
-        AppearanceTint.Apply(_parts.LeftEye.GetComponent<Renderer>(), catalog.Eyes(_data));
-        AppearanceTint.Apply(_parts.RightEye.GetComponent<Renderer>(), catalog.Eyes(_data));
-        AppearanceTint.Apply(_parts.Hair.GetComponent<Renderer>(), catalog.Hair(_data));
+        AppearanceTint.Apply(_parts.LeftEye.GetComponent<Renderer>(), eyes.Left);
+        AppearanceTint.Apply(_parts.RightEye.GetComponent<Renderer>(), eyes.Right);
+        AppearanceTint.Apply(_parts.LeftPupil.GetComponent<Renderer>(), PlaceholderAppearanceParts.PupilColor);
+        AppearanceTint.Apply(_parts.RightPupil.GetComponent<Renderer>(), PlaceholderAppearanceParts.PupilColor);
+        _parts.Hair.Tint(catalog.Hair(_data));
     }
 
     private void EnsureParts()

@@ -241,7 +241,8 @@ public sealed class GameWorld
             Gender = character.Gender,
             Skin = character.Skin,
             EyeColor = character.EyeColor,
-            HairColor = character.HairColor
+            HairColor = character.HairColor,
+            HairStyle = character.HairStyle
         };
     }
 

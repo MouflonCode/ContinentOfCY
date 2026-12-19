@@ -17,7 +17,7 @@ Continent Of CY is a Mu Online 97D-inspired MMORPG. Players hold the ground to m
 
 1. Log in.
 2. Choose a Game Server.
-3. Create or select a character. Create shows catalog swatches and a live 3D preview. Selecting a roster character previews that saved look.
+3. Create or select a character. Create shows gender, skin, eye, hair color, and hair style options with a live 3D preview. Selecting a roster character previews that saved look.
 4. Enter the test map.
 5. Move, attack, and chat.
 

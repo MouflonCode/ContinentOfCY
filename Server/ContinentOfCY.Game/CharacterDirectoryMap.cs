@@ -15,6 +15,7 @@ public static class CharacterDirectoryMap
             Skin = entity.Skin,
             EyeColor = entity.EyeColor,
             HairColor = entity.HairColor,
+            HairStyle = entity.HairStyle,
             Level = entity.Level,
             X = entity.X,
             Z = entity.Z

@@ -8,7 +8,7 @@ public sealed class PresentationTester : MonoBehaviour
     public LoginView Login;
     public CombatPresenter Combat;
     public HudView Hud;
-    private string _status = "F2-F5 appearance, F6 loadout, F7 clear, F9 last anim key";
+    private string _status = "F2-F5 appearance, F8 hair style, F6 loadout, F7 clear, F9 last anim key";
 
     private void Update()
     {
@@ -41,7 +41,7 @@ public sealed class PresentationTester : MonoBehaviour
             return;
         }
 
-        GUI.Label(new Rect(20, Screen.height - 28, 700, 22), "Create preview follows Gender, Skin, Eyes, Hair. Select a roster name to preview that saved look.");
+        GUI.Label(new Rect(20, Screen.height - 28, 780, 22), "Create preview follows Gender, Skin, Eyes, Hair, and Hair Style. Select a roster name to preview that saved look.");
     }
 
     private void DrawButtons()
@@ -73,6 +73,7 @@ public sealed class PresentationTester : MonoBehaviour
         if (Pressed(Keyboard.current.f3Key)) CycleAppearance(1);
         if (Pressed(Keyboard.current.f4Key)) CycleAppearance(2);
         if (Pressed(Keyboard.current.f5Key)) CycleAppearance(3);
+        if (Pressed(Keyboard.current.f8Key)) CycleAppearance(4);
     }
 
     private void ReadGearKeys()
@@ -99,9 +100,10 @@ public sealed class PresentationTester : MonoBehaviour
             return;
         }
 
-        var next = data.Cycle(field, (byte)AppearanceCatalogSO.LoadOrCreate().MaxIndex());
+        var catalog = AppearanceCatalogSO.LoadOrCreate();
+        var next = data.Cycle(field, MaxFor(catalog, field));
         World.Look.ApplyAppearance(World.LocalPlayerId, next);
-        _status = "Local look G" + next.Gender + " S" + next.Skin + " E" + next.EyeColor + " H" + next.HairColor;
+        _status = "Local look G" + next.Gender + " S" + next.Skin + " E" + next.EyeColor + " H" + next.HairColor + " T" + next.HairStyle;
     }
 
     private void ApplyPlaceholderLoadout()
@@ -130,6 +132,31 @@ public sealed class PresentationTester : MonoBehaviour
     {
         var key = Combat != null ? Combat.LastAnimationKey : string.Empty;
         _status = string.IsNullOrEmpty(key) ? "No skill animation yet." : "Last AnimationKey: " + key;
+    }
+
+    private static byte MaxFor(AppearanceCatalogSO catalog, byte field)
+    {
+        if (field == 1)
+        {
+            return catalog.MaxSkin();
+        }
+
+        if (field == 2)
+        {
+            return catalog.MaxEyes();
+        }
+
+        if (field == 3)
+        {
+            return catalog.MaxHair();
+        }
+
+        if (field == 4)
+        {
+            return catalog.MaxHairStyle();
+        }
+
+        return 1;
     }
 
     private static bool Pressed(UnityEngine.InputSystem.Controls.KeyControl key)

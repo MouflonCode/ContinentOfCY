@@ -65,8 +65,8 @@ public sealed class CharacterCreatePreview : MonoBehaviour
     {
         var cameraObject = new GameObject("CreatePreviewCamera");
         cameraObject.transform.SetParent(transform, false);
-        cameraObject.transform.position = PreviewOrigin + new Vector3(0f, 1.4f, -2.4f);
-        cameraObject.transform.LookAt(PreviewOrigin + Vector3.up * 0.9f);
+        cameraObject.transform.position = PreviewOrigin + new Vector3(0f, 1.35f, 2.4f);
+        cameraObject.transform.LookAt(PreviewOrigin + new Vector3(0f, 0.85f, 0.15f));
         _camera = cameraObject.AddComponent<Camera>();
         _camera.cullingMask = 1 << PreviewLayer;
         _camera.clearFlags = CameraClearFlags.SolidColor;

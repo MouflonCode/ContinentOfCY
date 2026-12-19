@@ -112,7 +112,8 @@ public sealed class BotSession
                 Gender = (byte)(_index % 2),
                 Skin = 1,
                 EyeColor = 1,
-                HairColor = 1
+                HairColor = 1,
+                HairStyle = 0
             }.ToPayload(),
             cancellationToken);
         var created = CreateCharacterResponse.FromPayload((await WaitForAsync(login, Opcode.CreateCharacterResponse, cancellationToken))!.Value.Payload);

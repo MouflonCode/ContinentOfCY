@@ -19,6 +19,7 @@ public static class WorldPackets
             Skin = entity.Skin,
             EyeColor = entity.EyeColor,
             HairColor = entity.HairColor,
+            HairStyle = entity.HairStyle,
             Yaw = entity.Yaw
         };
     }

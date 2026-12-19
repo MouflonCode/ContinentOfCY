@@ -2,40 +2,81 @@ using UnityEngine;
 
 public sealed class PlaceholderAppearanceParts
 {
+    private const float EyeSize = 0.16f;
+    private const float PupilSize = 0.07f;
+    public static readonly Color PupilColor = new Color(0.05f, 0.05f, 0.06f);
+
     public Transform Body;
     public Transform LeftEye;
     public Transform RightEye;
-    public Transform Hair;
+    public Transform LeftPupil;
+    public Transform RightPupil;
+    public PlaceholderHairWigs Hair;
 
     public static PlaceholderAppearanceParts Build(Transform parent)
     {
         var parts = new PlaceholderAppearanceParts();
-        parts.Body = Create(parent, "Body", PrimitiveType.Capsule);
-        parts.LeftEye = Place(Create(parent, "LeftEye", PrimitiveType.Sphere), new Vector3(-0.12f, 0.62f, 0.28f), Vector3.one * 0.12f);
-        parts.RightEye = Place(Create(parent, "RightEye", PrimitiveType.Sphere), new Vector3(0.12f, 0.62f, 0.28f), Vector3.one * 0.12f);
-        parts.Hair = Place(Create(parent, "Hair", PrimitiveType.Sphere), new Vector3(0f, 0.92f, 0f), new Vector3(0.55f, 0.28f, 0.55f));
+        parts.Body = PlaceholderPrimitive.Create(parent, "Body", PrimitiveType.Capsule);
+        parts.LeftEye = CreateEye(parent, "LeftEye");
+        parts.RightEye = CreateEye(parent, "RightEye");
+        parts.LeftPupil = CreatePupil(parent, "LeftPupil");
+        parts.RightPupil = CreatePupil(parent, "RightPupil");
+        parts.Hair = PlaceholderHairWigs.Build(parent);
+        parts.ApplyLook(new CharacterAppearanceData());
         return parts;
     }
 
-    public void ApplyProportions(byte gender)
+    public void ApplyLook(CharacterAppearanceData data)
     {
-        Body.localScale = BodyScale(gender);
-        Hair.localPosition = new Vector3(0f, HairHeight(gender), 0f);
-        LeftEye.localPosition = EyeOffset(gender, -1f);
-        RightEye.localPosition = EyeOffset(gender, 1f);
+        ApplyProportions(data.Gender);
+        Hair.Show(data.HairStyle);
     }
 
     public void SetVisible(VisualMaskFlags mask)
     {
         Body.gameObject.SetActive((mask & VisualMaskFlags.HideTorso) == 0);
         SetEyes((mask & VisualMaskFlags.HideEyes) == 0);
-        Hair.gameObject.SetActive((mask & VisualMaskFlags.HideHair) == 0);
+        Hair.Root.gameObject.SetActive((mask & VisualMaskFlags.HideHair) == 0);
+    }
+
+    private void ApplyProportions(byte gender)
+    {
+        Body.localScale = BodyScale(gender);
+        Hair.Root.localPosition = new Vector3(0f, HairHeight(gender), 0f);
+        PlaceEye(LeftEye, LeftPupil, EyeOffset(gender, -1f));
+        PlaceEye(RightEye, RightPupil, EyeOffset(gender, 1f));
     }
 
     private void SetEyes(bool visible)
     {
         LeftEye.gameObject.SetActive(visible);
         RightEye.gameObject.SetActive(visible);
+        LeftPupil.gameObject.SetActive(visible);
+        RightPupil.gameObject.SetActive(visible);
+    }
+
+    private static void PlaceEye(Transform eye, Transform pupil, Vector3 offset)
+    {
+        eye.localPosition = offset;
+        pupil.localPosition = offset + new Vector3(0f, 0f, EyeSize * 0.38f);
+    }
+
+    private static Transform CreateEye(Transform parent, string name)
+    {
+        return PlaceholderPrimitive.Place(
+            PlaceholderPrimitive.Create(parent, name, PrimitiveType.Sphere),
+            Vector3.zero,
+            Vector3.one * EyeSize);
+    }
+
+    private static Transform CreatePupil(Transform parent, string name)
+    {
+        var pupil = PlaceholderPrimitive.Place(
+            PlaceholderPrimitive.Create(parent, name, PrimitiveType.Sphere),
+            Vector3.zero,
+            Vector3.one * PupilSize);
+        AppearanceTint.Apply(pupil.GetComponent<Renderer>(), PupilColor);
+        return pupil;
     }
 
     private static Vector3 BodyScale(byte gender)
@@ -50,33 +91,9 @@ public sealed class PlaceholderAppearanceParts
 
     private static Vector3 EyeOffset(byte gender, float side)
     {
+        var scale = BodyScale(gender);
         var y = gender == 1 ? 0.56f : 0.62f;
-        return new Vector3(0.12f * side, y, 0.28f);
-    }
-
-    private static Transform Place(Transform part, Vector3 local, Vector3 scale)
-    {
-        part.localPosition = local;
-        part.localScale = scale;
-        return part;
-    }
-
-    private static Transform Create(Transform parent, string name, PrimitiveType type)
-    {
-        var part = GameObject.CreatePrimitive(type);
-        part.name = name;
-        part.transform.SetParent(parent, false);
-        StripCollider(part);
-        AppearanceTint.ApplyLit(part, Color.white);
-        return part.transform;
-    }
-
-    private static void StripCollider(GameObject part)
-    {
-        var collider = part.GetComponent<Collider>();
-        if (collider != null)
-        {
-            RuntimeDestroy.Kill(collider);
-        }
+        var z = 0.50f * scale.z + 0.03f;
+        return new Vector3(0.14f * scale.x * side, y, z);
     }
 }

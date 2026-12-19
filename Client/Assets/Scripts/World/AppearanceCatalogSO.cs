@@ -9,8 +9,11 @@ public sealed class AppearanceCatalogSO : ScriptableObject
     public Color[] EyeSwatches = AppearanceCatalogDefaults.Eyes;
     public Color[] HairSwatches = AppearanceCatalogDefaults.Hair;
     public string[] SkinNames = AppearanceCatalogDefaults.SkinNames;
+    public string[] SkinDepthNames = AppearanceCatalogDefaults.SkinDepthNames;
+    public Color[] SkinDepthSwatches = AppearanceCatalogDefaults.SkinDepths;
     public string[] EyeNames = AppearanceCatalogDefaults.EyeNames;
     public string[] HairNames = AppearanceCatalogDefaults.HairNames;
+    public string[] HairStyleNames = AppearanceCatalogDefaults.HairStyleNames;
 
     public static AppearanceCatalogSO LoadOrCreate()
     {
@@ -26,47 +29,71 @@ public sealed class AppearanceCatalogSO : ScriptableObject
 
     public Color Skin(CharacterAppearanceData data)
     {
-        return Swatch(SkinSwatches, AppearanceCatalogDefaults.Skin, data.Skin);
+        return AppearanceSwatch.ColorAt(SkinSwatches, AppearanceCatalogDefaults.Skin, data.Skin);
     }
 
-    public Color Eyes(CharacterAppearanceData data)
+    public EyePair Eyes(CharacterAppearanceData data)
     {
-        return Swatch(EyeSwatches, AppearanceCatalogDefaults.Eyes, data.EyeColor);
+        var left = AppearanceSwatch.ColorAt(EyeSwatches, AppearanceCatalogDefaults.Eyes, data.EyeColor);
+        if (data.EyeColor != AppearanceCatalogDefaults.HeterochromiaIndex)
+        {
+            return EyePair.Same(left);
+        }
+
+        return new EyePair { Left = left, Right = AppearanceCatalogDefaults.HeterochromiaRight };
     }
 
     public Color Hair(CharacterAppearanceData data)
     {
-        return Swatch(HairSwatches, AppearanceCatalogDefaults.Hair, data.HairColor);
+        return AppearanceSwatch.ColorAt(HairSwatches, AppearanceCatalogDefaults.Hair, data.HairColor);
     }
 
     public string SkinName(CharacterAppearanceData data)
     {
-        return Name(SkinNames, AppearanceCatalogDefaults.SkinNames, data.Skin);
+        return AppearanceSwatch.NameAt(SkinNames, AppearanceCatalogDefaults.SkinNames, data.Skin);
     }
 
     public string EyeName(CharacterAppearanceData data)
     {
-        return Name(EyeNames, AppearanceCatalogDefaults.EyeNames, data.EyeColor);
+        return AppearanceSwatch.NameAt(EyeNames, AppearanceCatalogDefaults.EyeNames, data.EyeColor);
     }
 
     public string HairName(CharacterAppearanceData data)
     {
-        return Name(HairNames, AppearanceCatalogDefaults.HairNames, data.HairColor);
+        return AppearanceSwatch.NameAt(HairNames, AppearanceCatalogDefaults.HairNames, data.HairColor);
     }
 
-    public int MaxIndex()
+    public byte MaxSkin()
     {
-        return AppearanceCatalogDefaults.SwatchCount - 1;
+        return AppearanceSwatch.MaxIndex(AppearanceCatalogDefaults.SkinCount);
+    }
+
+    public byte MaxEyes()
+    {
+        return AppearanceSwatch.MaxIndex(AppearanceCatalogDefaults.EyeCount);
+    }
+
+    public byte MaxHair()
+    {
+        return AppearanceSwatch.MaxIndex(AppearanceCatalogDefaults.HairCount);
+    }
+
+    public byte MaxHairStyle()
+    {
+        return AppearanceSwatch.MaxIndex(AppearanceCatalogDefaults.HairStyleCount);
     }
 
     public void EnsureSwatches()
     {
-        SkinSwatches = Filled(SkinSwatches, AppearanceCatalogDefaults.Skin);
-        EyeSwatches = Filled(EyeSwatches, AppearanceCatalogDefaults.Eyes);
-        HairSwatches = Filled(HairSwatches, AppearanceCatalogDefaults.Hair);
-        SkinNames = Filled(SkinNames, AppearanceCatalogDefaults.SkinNames);
-        EyeNames = Filled(EyeNames, AppearanceCatalogDefaults.EyeNames);
-        HairNames = Filled(HairNames, AppearanceCatalogDefaults.HairNames);
+        SkinSwatches = AppearanceSwatch.Colors(SkinSwatches, AppearanceCatalogDefaults.Skin);
+        EyeSwatches = AppearanceSwatch.Colors(EyeSwatches, AppearanceCatalogDefaults.Eyes);
+        HairSwatches = AppearanceSwatch.Colors(HairSwatches, AppearanceCatalogDefaults.Hair);
+        SkinNames = AppearanceSwatch.Names(SkinNames, AppearanceCatalogDefaults.SkinNames);
+        SkinDepthNames = AppearanceSwatch.Names(SkinDepthNames, AppearanceCatalogDefaults.SkinDepthNames);
+        SkinDepthSwatches = AppearanceSwatch.Colors(SkinDepthSwatches, AppearanceCatalogDefaults.SkinDepths);
+        EyeNames = AppearanceSwatch.Names(EyeNames, AppearanceCatalogDefaults.EyeNames);
+        HairNames = AppearanceSwatch.Names(HairNames, AppearanceCatalogDefaults.HairNames);
+        HairStyleNames = AppearanceSwatch.Names(HairStyleNames, AppearanceCatalogDefaults.HairStyleNames);
     }
 
     private static AppearanceCatalogSO CreateFallback()
@@ -74,37 +101,5 @@ public sealed class AppearanceCatalogSO : ScriptableObject
         var catalog = CreateInstance<AppearanceCatalogSO>();
         catalog.EnsureSwatches();
         return catalog;
-    }
-
-    private static Color Swatch(Color[] values, Color[] fallback, byte index)
-    {
-        var source = Filled(values, fallback);
-        return source[Clamp(index, source.Length)];
-    }
-
-    private static string Name(string[] values, string[] fallback, byte index)
-    {
-        var source = Filled(values, fallback);
-        return source[Clamp(index, source.Length)];
-    }
-
-    private static Color[] Filled(Color[] values, Color[] fallback)
-    {
-        return values != null && values.Length > 0 ? values : fallback;
-    }
-
-    private static string[] Filled(string[] values, string[] fallback)
-    {
-        return values != null && values.Length > 0 ? values : fallback;
-    }
-
-    private static int Clamp(byte index, int length)
-    {
-        if (length <= 0)
-        {
-            return 0;
-        }
-
-        return index < length ? index : length - 1;
     }
 }
