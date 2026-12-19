@@ -28,6 +28,8 @@
 - Follow camera that always tracks the character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom
 - Local Game Server chat
 - Headless stress clients
+- Per-session outbound buffers and one batched flush per Game Server tick
+- Tick stats and a 1 GB packed-bot stress ramp with CPU, Docker RAM, and a written report
 
 ## File map
 
@@ -71,9 +73,13 @@
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, and session detach checks
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, session detach, and outbox flush checks
+- `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers and one timed flush
+- `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing and lag lines
+- `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples
+- `docs/reports/packed-crowd-stress.md`: latest packed-bot findings and problems
 - `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
-- `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility
+- `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility. AOI spawn and despawn enqueue into the session outbox
 - `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46
 - `start-game-server.bat`: starts an extra Game Server from the existing `continentofcy-game` image
 - `Client/Assets/Scripts/World/GroundMarks.cs`: grid and posts that make movement visible on the large test map
@@ -99,3 +105,4 @@
 - `start-servers.bat` starts the same Docker stack. Optional arguments set `GAME1_NAME` and `GAME2_NAME`.
 - `start-game-server.bat NAME PORT` starts another local Game Server from the existing image. The world registers itself and appears in Login.
 - Headless bots: set `BOT_COUNT` and `GAME_SERVER_NAME`, then run `Tools/HeadlessClient`
+- Packed-bot ramp: `run-stress.bat` starts a 1 GB Game Server and reports the healthy concurrent bot count. The latest ramp confirmed 247 packed bots

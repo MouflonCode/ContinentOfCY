@@ -17,9 +17,7 @@ namespace ContinentOfCY.Shared.Protocol
             }
 
             var buffer = new byte[HeaderSize + payload.Length];
-            WriteUShort(buffer, 0, (ushort)payload.Length);
-            WriteUShort(buffer, 2, (ushort)opcode);
-            Buffer.BlockCopy(payload, 0, buffer, HeaderSize, payload.Length);
+            PacketFrames.Write(buffer, 0, opcode, payload);
             return buffer;
         }
 
@@ -52,7 +50,7 @@ namespace ContinentOfCY.Shared.Protocol
             return true;
         }
 
-        private static void WriteUShort(byte[] buffer, int offset, ushort value)
+        internal static void WriteUShort(byte[] buffer, int offset, ushort value)
         {
             buffer[offset] = (byte)(value & 0xFF);
             buffer[offset + 1] = (byte)(value >> 8);

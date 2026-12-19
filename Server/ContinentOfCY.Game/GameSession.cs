@@ -15,4 +15,5 @@ public sealed class GameSession
     public WorldEntity Entity { get; }
     public int AccountId { get; }
     public HashSet<int> Known { get; } = new();
+    public SessionOutbox Outbox { get; } = new();
 }

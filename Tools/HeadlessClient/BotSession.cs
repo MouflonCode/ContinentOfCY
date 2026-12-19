@@ -1,4 +1,3 @@
-using System.Net.Sockets;
 using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Net;
 using ContinentOfCY.Shared.Protocol;
@@ -8,182 +7,96 @@ namespace HeadlessClient;
 public sealed class BotSession
 {
     private readonly BotOptions _options;
-    private readonly int _index;
-    private string _gameServerKey = string.Empty;
+    private readonly BotLogin _login;
+    private readonly BotPlay _play;
+    private readonly TaskCompletionSource<bool> _joined = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public BotSession(BotOptions options, int index)
     {
         _options = options;
-        _index = index;
+        _login = new BotLogin(options, index);
+        _play = new BotPlay(options, index);
     }
+
+    public Task<bool> Joined => _joined.Task;
+    public string? Failure { get; private set; }
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
-        var username = $"bot{_index}";
-        using var login = await ConnectAsync(_options.LoginHost, _options.LoginPort, cancellationToken);
-        var auth = await AuthenticateAsync(login, username, cancellationToken);
-        if (!auth.Success)
-        {
-            Console.WriteLine($"{username} auth failed: {auth.Message}");
-            return;
-        }
-
-        var server = await ChooseServerAsync(login, auth.SessionToken, cancellationToken);
-        if (server == null)
-        {
-            Console.WriteLine($"{username} found no live Game Server");
-            return;
-        }
-
-        _gameServerKey = server.Key;
-        var character = await EnsureCharacterAsync(login, auth.SessionToken, username, cancellationToken);
-        var enter = await EnterAsync(login, auth.SessionToken, character.Id, cancellationToken);
-        if (!enter.Success)
-        {
-            Console.WriteLine($"{username} enter failed: {enter.Message}");
-            return;
-        }
-
-        using var game = await ConnectAsync(enter.Host, enter.Port, cancellationToken);
-        await game.SendAsync(Opcode.JoinWorldRequest, new JoinWorldRequest { EnterToken = enter.EnterToken }.ToPayload(), cancellationToken);
-        var joined = await WaitForAsync(game, Opcode.JoinWorldResponse, cancellationToken);
-        if (joined == null || !JoinWorldResponse.FromPayload(joined.Value.Payload).Success)
-        {
-            Console.WriteLine($"{username} join failed");
-            return;
-        }
-
-        Console.WriteLine($"{username} joined");
-        await PlayAsync(game, cancellationToken);
-    }
-
-    private async Task<AuthResponse> AuthenticateAsync(TcpGameConnection login, string username, CancellationToken cancellationToken)
-    {
-        await login.SendAsync(
-            Opcode.RegisterRequest,
-            new RegisterRequest { Username = username, Password = _options.Password }.ToPayload(),
-            cancellationToken);
-        var register = AuthResponse.FromPayload((await WaitForAsync(login, Opcode.AuthResponse, cancellationToken))!.Value.Payload);
-        if (register.Success)
-        {
-            return register;
-        }
-
-        await login.SendAsync(
-            Opcode.LoginRequest,
-            new LoginRequest { Username = username, Password = _options.Password }.ToPayload(),
-            cancellationToken);
-        return AuthResponse.FromPayload((await WaitForAsync(login, Opcode.AuthResponse, cancellationToken))!.Value.Payload);
-    }
-
-    private async Task<GameServerInfo?> ChooseServerAsync(TcpGameConnection login, string token, CancellationToken cancellationToken)
-    {
-        await login.SendAsync(
-            Opcode.GameServerListRequest,
-            new GameServerListRequest { SessionToken = token }.ToPayload(),
-            cancellationToken);
-        var list = GameServerListResponse.FromPayload((await WaitForAsync(login, Opcode.GameServerListResponse, cancellationToken))!.Value.Payload);
-        return list.Servers.FirstOrDefault(x => x.Name == _options.GameServerName) ?? list.Servers.FirstOrDefault();
-    }
-
-    private async Task<CharacterInfo> EnsureCharacterAsync(
-        TcpGameConnection login,
-        string token,
-        string username,
-        CancellationToken cancellationToken)
-    {
-        await login.SendAsync(
-            Opcode.CharacterListRequest,
-            new CharacterListRequest { SessionToken = token, GameServerKey = _gameServerKey }.ToPayload(),
-            cancellationToken);
-        var list = CharacterListResponse.FromPayload((await WaitForAsync(login, Opcode.CharacterListResponse, cancellationToken))!.Value.Payload);
-        if (list.Characters.Count > 0)
-        {
-            return list.Characters[0];
-        }
-
-        await login.SendAsync(
-            Opcode.CreateCharacterRequest,
-            new CreateCharacterRequest
-            {
-                SessionToken = token,
-                GameServerKey = _gameServerKey,
-                Name = username,
-                Gender = (byte)(_index % 2),
-                Skin = 1,
-                EyeColor = 1,
-                HairColor = 1,
-                HairStyle = 0
-            }.ToPayload(),
-            cancellationToken);
-        var created = CreateCharacterResponse.FromPayload((await WaitForAsync(login, Opcode.CreateCharacterResponse, cancellationToken))!.Value.Payload);
-        return created.Character;
-    }
-
-    private async Task<EnterWorldResponse> EnterAsync(
-        TcpGameConnection login,
-        string token,
-        int characterId,
-        CancellationToken cancellationToken)
-    {
-        await login.SendAsync(
-            Opcode.EnterWorldRequest,
-            new EnterWorldRequest
-            {
-                SessionToken = token,
-                GameServerKey = _gameServerKey,
-                CharacterId = characterId
-            }.ToPayload(),
-            cancellationToken);
-        return EnterWorldResponse.FromPayload((await WaitForAsync(login, Opcode.EnterWorldResponse, cancellationToken))!.Value.Payload);
-    }
-
-    private async Task PlayAsync(TcpGameConnection game, CancellationToken cancellationToken)
-    {
-        var random = new Random(_index);
-        while (!cancellationToken.IsCancellationRequested)
-        {
-            var x = (float)(random.NextDouble() * 10 - 5);
-            var z = (float)(random.NextDouble() * 10 - 5);
-            await game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = x, Z = z }.ToPayload(), cancellationToken);
-            await game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = 1_000_000, SkillId = 0 }.ToPayload(), cancellationToken);
-            await game.SendAsync(Opcode.ChatSend, new ChatSend { Text = $"bot {_index} online" }.ToPayload(), cancellationToken);
-            await DrainAsync(game, cancellationToken);
-            await Task.Delay(1000, cancellationToken);
-        }
-    }
-
-    private static async Task DrainAsync(TcpGameConnection game, CancellationToken cancellationToken)
-    {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(50);
         try
         {
-            while (await game.ReceiveAsync(timeout.Token) != null)
-            {
-            }
+            await PlayWorldAsync(cancellationToken);
         }
-        catch (OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            Fail(ex.Message);
+        }
+        finally
+        {
+            _joined.TrySetResult(false);
         }
     }
 
-    private static async Task<TcpGameConnection> ConnectAsync(string host, int port, CancellationToken cancellationToken)
+    private async Task PlayWorldAsync(CancellationToken cancellationToken)
     {
-        var client = new TcpClient();
-        await client.ConnectAsync(host, port, cancellationToken);
-        return new TcpGameConnection(client);
+        var enter = await _login.EnterAsync(cancellationToken);
+        if (enter == null)
+        {
+            Fail("login or enter world failed");
+            return;
+        }
+
+        using var game = await BotTransport.ConnectAsync(enter.Host, enter.Port, cancellationToken);
+        if (!await JoinAsync(game, enter.EnterToken, cancellationToken))
+        {
+            return;
+        }
+
+        Note($"{_login.Username} joined");
+        _joined.TrySetResult(true);
+        await LiveAsync(game, cancellationToken);
     }
 
-    private static async Task<PacketFrame?> WaitForAsync(TcpGameConnection connection, Opcode opcode, CancellationToken cancellationToken)
+    private async Task<bool> JoinAsync(TcpGameConnection game, string token, CancellationToken cancellationToken)
     {
-        while (true)
+        await game.SendAsync(Opcode.JoinWorldRequest, new JoinWorldRequest { EnterToken = token }.ToPayload(), cancellationToken);
+        var joined = await BotTransport.WaitForAsync(game, Opcode.JoinWorldResponse, cancellationToken);
+        if (joined != null && JoinWorldResponse.FromPayload(joined.Value.Payload).Success)
         {
-            var frame = await connection.ReceiveAsync(cancellationToken);
-            if (frame == null || frame.Value.Opcode == opcode)
-            {
-                return frame;
-            }
+            return true;
+        }
+
+        Fail("join failed");
+        return false;
+    }
+
+    private async Task LiveAsync(TcpGameConnection game, CancellationToken cancellationToken)
+    {
+        using var live = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var drain = BotDrain.RunAsync(game, live.Token);
+        try
+        {
+            await _play.RunAsync(game, live.Token);
+        }
+        finally
+        {
+            live.Cancel();
+            await drain;
+        }
+    }
+
+    private void Fail(string message)
+    {
+        Failure = message;
+        Note($"{_login.Username} {message}");
+        _joined.TrySetResult(false);
+    }
+
+    private void Note(string message)
+    {
+        if (!_options.Quiet)
+        {
+            Console.WriteLine(message);
         }
     }
 }

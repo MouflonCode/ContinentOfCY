@@ -5,52 +5,49 @@ namespace ContinentOfCY.Game;
 public sealed class GameBroadcaster
 {
     private readonly GameWorld _world;
-    private readonly List<GameSession> _sessions = new();
 
     public GameBroadcaster(GameWorld world)
     {
         _world = world;
     }
 
-    public async Task SendKnownAsync(WorldEntity origin, OutboundPacket packet, CancellationToken cancellationToken)
+    public void EnqueueKnown(List<GameSession> sessions, int originId, Opcode opcode, PacketWriter payload)
     {
-        _world.CopySessions(_sessions);
-        foreach (var session in _sessions)
+        foreach (var session in sessions)
         {
-            if (!Knows(session, origin.Id))
+            if (Knows(session, originId))
             {
-                continue;
+                SessionSend.Enqueue(session, opcode, payload);
             }
-
-            await session.Connection.SendAsync(packet.Opcode, packet.Payload, cancellationToken);
         }
     }
 
-    public async Task SendObserversAsync(
-        WorldEntity first,
-        WorldEntity second,
-        OutboundPacket packet,
-        CancellationToken cancellationToken)
+    public void EnqueueObservers(
+        List<GameSession> sessions,
+        EntityPair pair,
+        Opcode opcode,
+        PacketWriter payload)
     {
-        _world.CopySessions(_sessions);
-        foreach (var session in _sessions)
+        foreach (var session in sessions)
         {
-            if (!Knows(session, first.Id) && !Knows(session, second.Id))
+            if (Knows(session, pair.FirstId) || Knows(session, pair.SecondId))
             {
-                continue;
+                SessionSend.Enqueue(session, opcode, payload);
             }
-
-            await session.Connection.SendAsync(packet.Opcode, packet.Payload, cancellationToken);
         }
     }
 
     public async Task SendAllAsync(OutboundPacket packet, CancellationToken cancellationToken)
     {
-        _world.CopySessions(_sessions);
-        foreach (var session in _sessions)
+        var sessions = new List<GameSession>();
+        var flushes = new List<Task>();
+        _world.CopySessions(sessions);
+        foreach (var session in sessions)
         {
-            await session.Connection.SendAsync(packet.Opcode, packet.Payload, cancellationToken);
+            SessionSend.Enqueue(session, packet.Opcode, packet.Payload);
         }
+
+        await SessionSend.FlushAllAsync(sessions, flushes, cancellationToken);
     }
 
     public static bool Knows(GameSession session, int entityId)

@@ -18,9 +18,8 @@ namespace ContinentOfCY.Shared.Messages
         public byte HairStyle { get; set; }
         public float Yaw { get; set; }
 
-        public byte[] ToPayload()
+        public void Write(PacketWriter writer)
         {
-            using var writer = new PacketWriter();
             writer.WriteInt(EntityId);
             writer.WriteByte(Kind);
             writer.WriteString(Name);
@@ -34,6 +33,12 @@ namespace ContinentOfCY.Shared.Messages
             writer.WriteByte(HairColor);
             writer.WriteByte(HairStyle);
             writer.WriteFloat(Yaw);
+        }
+
+        public byte[] ToPayload()
+        {
+            using var writer = new PacketWriter();
+            Write(writer);
             return writer.ToPayload();
         }
 

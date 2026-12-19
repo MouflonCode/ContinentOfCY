@@ -36,10 +36,12 @@ var heartbeat = new GameServerHeartbeat(
     new GameServerRegistry(connectionString),
     world,
     new GameServerIdentity { Key = key, Name = name, Host = advertiseHost, Port = port });
+var reporter = new TickReporter(loop.Ticks, TickStatsSettings.FromEnv());
 
 using var cts = new CancellationTokenSource();
 _ = loop.RunAsync(cts.Token);
 _ = heartbeat.RunAsync(cts.Token);
+_ = reporter.RunAsync(cts.Token);
 await host.RunAsync(cts.Token);
 
 static GameWorld CreateWorld()

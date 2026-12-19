@@ -25,13 +25,23 @@ namespace ContinentOfCY.Shared.Net
 
         public bool Connected => _client.Connected;
 
-        public async Task SendAsync(Opcode opcode, byte[] payload, CancellationToken cancellationToken)
+        public Task SendAsync(Opcode opcode, byte[] payload, CancellationToken cancellationToken)
         {
             var frame = PacketCodec.Encode(opcode, payload);
+            return SendBufferAsync(frame, frame.Length, cancellationToken);
+        }
+
+        public async Task SendBufferAsync(byte[] buffer, int count, CancellationToken cancellationToken)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+
             await _sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                await _stream.WriteAsync(frame, 0, frame.Length, cancellationToken).ConfigureAwait(false);
+                await _stream.WriteAsync(buffer, 0, count, cancellationToken).ConfigureAwait(false);
             }
             finally
             {

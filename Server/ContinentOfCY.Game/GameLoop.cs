@@ -17,6 +17,9 @@ public sealed class GameLoop
     private readonly List<WorldEntity> _entities = new();
     private readonly List<WorldEntity> _movers = new();
     private readonly HashSet<int> _movingIds = new();
+    private readonly List<GameSession> _sessions = new();
+    private readonly List<Task> _flushes = new();
+    private readonly PayloadScratch _payloads = new();
 
     public GameLoop(
         GameWorld world,
@@ -32,6 +35,8 @@ public sealed class GameLoop
         _aoi = aoi;
     }
 
+    public TickStats Ticks { get; } = new();
+
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         var clock = Stopwatch.StartNew();
@@ -45,20 +50,41 @@ public sealed class GameLoop
     private async Task<TimeSpan> TickAsync(Stopwatch clock, TimeSpan previous, CancellationToken cancellationToken)
     {
         var started = clock.Elapsed;
+        try
+        {
+            await RunTickAsync(started, previous, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Console.WriteLine($"Game tick failed: {ex.Message}");
+        }
+
+        RecordTick(clock, started);
+        await WaitRemainingAsync(clock, started, cancellationToken);
+        return started;
+    }
+
+    private async Task RunTickAsync(TimeSpan started, TimeSpan previous, CancellationToken cancellationToken)
+    {
         var nowMs = Environment.TickCount64;
         var deltaSeconds = DeltaSeconds(started, previous);
         _worldMovers.Tick(nowMs, deltaSeconds);
         MoveEntities(deltaSeconds);
         _worldMovers.TickProjectiles(nowMs);
         _presence.Tick(nowMs);
-        await _aoi.SyncAsync(cancellationToken);
-        await SendShotsAsync(cancellationToken);
-        await SendHitsAsync(cancellationToken);
-        await SendMovesAsync(cancellationToken);
-        await SendStopsAsync(cancellationToken);
+        EnqueueOutbound();
         RememberMoving();
-        await WaitRemainingAsync(clock, started, cancellationToken);
-        return started;
+        await SessionSend.FlushAllAsync(_sessions, _flushes, cancellationToken);
+    }
+
+    private void EnqueueOutbound()
+    {
+        _world.CopySessions(_sessions);
+        _aoi.Sync(_sessions);
+        EnqueueShots();
+        EnqueueHits();
+        EnqueueMoves();
+        EnqueueStops();
     }
 
     private void MoveEntities(float deltaSeconds)
@@ -86,43 +112,42 @@ public sealed class GameLoop
         }
     }
 
-    private async Task SendShotsAsync(CancellationToken cancellationToken)
+    private void EnqueueShots()
     {
         foreach (var shot in _worldMovers.Shots)
         {
-            await SendShotAsync(shot, cancellationToken);
+            EnqueueShot(shot);
         }
     }
 
-    private Task SendShotAsync(ProjectileEvent shot, CancellationToken cancellationToken)
+    private void EnqueueShot(ProjectileEvent shot)
     {
-        return SendPairAsync(new PairBroadcast(shot.AttackerId, shot.TargetId, Opcode.ProjectileEvent, shot.ToPayload()), cancellationToken);
+        EnqueuePair(shot.AttackerId, shot.TargetId, Opcode.ProjectileEvent, _payloads.WriteShot(shot));
     }
 
-    private async Task SendHitsAsync(CancellationToken cancellationToken)
+    private void EnqueueHits()
     {
         foreach (var combat in _worldMovers.Hits)
         {
-            await SendHitAsync(combat, cancellationToken);
+            EnqueueHit(combat);
         }
     }
 
-    private Task SendHitAsync(CombatEvent combat, CancellationToken cancellationToken)
+    private void EnqueueHit(CombatEvent combat)
     {
-        return SendPairAsync(new PairBroadcast(combat.AttackerId, combat.TargetId, Opcode.CombatEvent, combat.ToPayload()), cancellationToken);
+        EnqueuePair(combat.AttackerId, combat.TargetId, Opcode.CombatEvent, _payloads.WriteCombat(combat));
     }
 
-    private async Task SendPairAsync(PairBroadcast pair, CancellationToken cancellationToken)
+    private void EnqueuePair(int attackerId, int targetId, Opcode opcode, PacketWriter payload)
     {
-        var attacker = _world.Find(pair.AttackerId);
-        var target = _world.Find(pair.TargetId);
+        var attacker = _world.Find(attackerId);
+        var target = _world.Find(targetId);
         if (attacker == null || target == null)
         {
             return;
         }
 
-        var packet = new OutboundPacket(pair.Opcode, pair.Payload);
-        await _broadcaster.SendObserversAsync(attacker, target, packet, cancellationToken);
+        _broadcaster.EnqueueObservers(_sessions, new EntityPair(attacker.Id, target.Id), opcode, payload);
     }
 
     private void AimMover(WorldEntity entity)
@@ -144,23 +169,23 @@ public sealed class GameLoop
         }
     }
 
-    private async Task SendMovesAsync(CancellationToken cancellationToken)
+    private void EnqueueMoves()
     {
         foreach (var entity in _movers)
         {
-            await SendMoveAsync(entity, cancellationToken);
+            EnqueueMove(entity);
         }
     }
 
-    private async Task SendStopsAsync(CancellationToken cancellationToken)
+    private void EnqueueStops()
     {
         foreach (var id in _movingIds)
         {
-            await SendStopIfNeededAsync(id, cancellationToken);
+            EnqueueStopIfNeeded(id);
         }
     }
 
-    private async Task SendStopIfNeededAsync(int entityId, CancellationToken cancellationToken)
+    private void EnqueueStopIfNeeded(int entityId)
     {
         if (StillMoving(entityId))
         {
@@ -173,7 +198,7 @@ public sealed class GameLoop
             return;
         }
 
-        await SendMoveAsync(entity, cancellationToken);
+        EnqueueMove(entity);
     }
 
     private bool StillMoving(int entityId)
@@ -198,12 +223,10 @@ public sealed class GameLoop
         }
     }
 
-    private Task SendMoveAsync(WorldEntity entity, CancellationToken cancellationToken)
+    private void EnqueueMove(WorldEntity entity)
     {
-        var move = new EntityMove { EntityId = entity.Id, X = entity.X, Z = entity.Z, Yaw = entity.Yaw };
         entity.SentYaw = entity.Yaw;
-        var packet = new OutboundPacket(Opcode.EntityMove, move.ToPayload());
-        return _broadcaster.SendKnownAsync(entity, packet, cancellationToken);
+        _broadcaster.EnqueueKnown(_sessions, entity.Id, Opcode.EntityMove, _payloads.WriteMove(entity));
     }
 
     private static bool Turned(WorldEntity entity)
@@ -225,6 +248,11 @@ public sealed class GameLoop
         }
 
         return Math.Min(delta, MaxDeltaSeconds);
+    }
+
+    private void RecordTick(Stopwatch clock, TimeSpan started)
+    {
+        Ticks.Record((clock.Elapsed - started).TotalMilliseconds, _world.OnlinePlayers);
     }
 
     private static async Task WaitRemainingAsync(Stopwatch clock, TimeSpan started, CancellationToken cancellationToken)

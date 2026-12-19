@@ -1,4 +1,3 @@
-using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Protocol;
 
 namespace ContinentOfCY.Game;
@@ -6,79 +5,100 @@ namespace ContinentOfCY.Game;
 public sealed class AoiService
 {
     private readonly GameWorld _world;
-    private readonly List<GameSession> _sessions = new();
-    private readonly List<int> _nearby = new();
-    private readonly List<int> _known = new();
+    private readonly AoiLists _tick = new();
+    private readonly object _gate = new();
 
     public AoiService(GameWorld world)
     {
         _world = world;
     }
 
-    public async Task SyncAsync(CancellationToken cancellationToken)
+    public void Sync(List<GameSession> sessions)
     {
-        _world.CopySessions(_sessions);
-        foreach (var session in _sessions)
+        lock (_gate)
         {
-            await SyncSessionAsync(session, cancellationToken);
+            foreach (var session in sessions)
+            {
+                SyncSession(session, _tick);
+            }
         }
-    }
-
-    public Task SendVisibleWorldAsync(GameSession session, CancellationToken cancellationToken)
-    {
-        return SyncSessionAsync(session, cancellationToken);
     }
 
     public async Task NotifyJoinAsync(GameSession joined, CancellationToken cancellationToken)
     {
-        _world.CopySessions(_sessions);
-        foreach (var session in _sessions)
+        var lists = OffTickLists();
+        foreach (var session in lists.Sessions)
         {
-            await OfferAsync(session, joined.Entity, cancellationToken);
+            Offer(session, joined.Entity, lists.Payloads);
         }
+
+        await SessionSend.FlushAllAsync(lists.Sessions, lists.Flushes, cancellationToken);
     }
 
     public async Task NotifyLeaveAsync(GameSession left, CancellationToken cancellationToken)
     {
-        _world.CopySessions(_sessions);
-        foreach (var session in _sessions)
+        var lists = OffTickLists();
+        foreach (var session in lists.Sessions)
         {
-            await DropAsync(session, left.Entity.Id, cancellationToken);
+            Drop(session, left.Entity.Id, lists.Payloads);
+        }
+
+        await SessionSend.FlushAllAsync(lists.Sessions, lists.Flushes, cancellationToken);
+    }
+
+    public void EnqueueVisibleWorld(GameSession session)
+    {
+        lock (_gate)
+        {
+            SyncSession(session, _tick);
         }
     }
 
-    private async Task SyncSessionAsync(GameSession session, CancellationToken cancellationToken)
+    private AoiLists OffTickLists()
     {
-        await EnterNearbyAsync(session, cancellationToken);
-        await LeaveFarAsync(session, cancellationToken);
+        var lists = new AoiLists();
+        _world.CopySessions(lists.Sessions);
+        return lists;
     }
 
-    private async Task EnterNearbyAsync(GameSession session, CancellationToken cancellationToken)
+    private void SyncSession(GameSession session, AoiLists lists)
     {
-        _world.QueryNearby(session.Entity, Interest.LeaveRadius, _nearby);
-        foreach (var id in _nearby)
+        EnterNearby(session, lists);
+        LeaveFar(session, lists);
+    }
+
+    private void EnterNearby(GameSession session, AoiLists lists)
+    {
+        lists.ClearQueries();
+        _world.QueryNearby(session.Entity, Interest.LeaveRadius, lists.Nearby);
+        foreach (var id in lists.Nearby)
         {
-            var entity = _world.Find(id);
-            if (entity != null)
-            {
-                await OfferAsync(session, entity, cancellationToken);
-            }
+            OfferNearby(session, id, lists.Payloads);
         }
     }
 
-    private async Task LeaveFarAsync(GameSession session, CancellationToken cancellationToken)
+    private void OfferNearby(GameSession session, int id, PayloadScratch payloads)
     {
-        CopyKnown(session, _known);
-        foreach (var id in _known)
+        var entity = _world.Find(id);
+        if (entity != null)
+        {
+            Offer(session, entity, payloads);
+        }
+    }
+
+    private void LeaveFar(GameSession session, AoiLists lists)
+    {
+        CopyKnown(session, lists.Known);
+        foreach (var id in lists.Known)
         {
             if (!AoiView.ShouldKeep(session, _world.Find(id)))
             {
-                await DropAsync(session, id, cancellationToken);
+                Drop(session, id, lists.Payloads);
             }
         }
     }
 
-    private async Task OfferAsync(GameSession session, WorldEntity entity, CancellationToken cancellationToken)
+    private static void Offer(GameSession session, WorldEntity entity, PayloadScratch payloads)
     {
         if (!AoiView.ShouldSpawn(session, entity))
         {
@@ -86,18 +106,17 @@ public sealed class AoiService
         }
 
         Remember(session, entity.Id);
-        await session.Connection.SendAsync(Opcode.EntitySpawn, WorldPackets.ToSpawn(entity).ToPayload(), cancellationToken);
+        SessionSend.Enqueue(session, Opcode.EntitySpawn, payloads.WriteSpawn(entity));
     }
 
-    private async Task DropAsync(GameSession session, int entityId, CancellationToken cancellationToken)
+    private static void Drop(GameSession session, int entityId, PayloadScratch payloads)
     {
         if (session.Entity.Id == entityId || !Forget(session, entityId))
         {
             return;
         }
 
-        var despawn = new EntityDespawn { EntityId = entityId };
-        await session.Connection.SendAsync(Opcode.EntityDespawn, despawn.ToPayload(), cancellationToken);
+        SessionSend.Enqueue(session, Opcode.EntityDespawn, payloads.WriteDespawn(entityId));
     }
 
     private static void Remember(GameSession session, int entityId)

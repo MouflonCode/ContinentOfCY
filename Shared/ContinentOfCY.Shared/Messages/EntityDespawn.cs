@@ -6,10 +6,15 @@ namespace ContinentOfCY.Shared.Messages
     {
         public int EntityId { get; set; }
 
+        public void Write(PacketWriter writer)
+        {
+            writer.WriteInt(EntityId);
+        }
+
         public byte[] ToPayload()
         {
             using var writer = new PacketWriter();
-            writer.WriteInt(EntityId);
+            Write(writer);
             return writer.ToPayload();
         }
 

@@ -9,13 +9,18 @@ namespace ContinentOfCY.Shared.Messages
         public float Z { get; set; }
         public float Yaw { get; set; }
 
-        public byte[] ToPayload()
+        public void Write(PacketWriter writer)
         {
-            using var writer = new PacketWriter();
             writer.WriteInt(EntityId);
             writer.WriteFloat(X);
             writer.WriteFloat(Z);
             writer.WriteFloat(Yaw);
+        }
+
+        public byte[] ToPayload()
+        {
+            using var writer = new PacketWriter();
+            Write(writer);
             return writer.ToPayload();
         }
 

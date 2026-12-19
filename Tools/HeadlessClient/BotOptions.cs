@@ -7,4 +7,7 @@ public sealed class BotOptions
     public int BotCount { get; set; } = 1;
     public string GameServerName { get; set; } = "Lorencia-1";
     public string Password { get; set; } = "botpass";
+    public string UsernamePrefix { get; set; } = "bot";
+    public bool Chat { get; set; } = true;
+    public bool Quiet { get; set; }
 }

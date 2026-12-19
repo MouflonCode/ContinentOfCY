@@ -78,8 +78,9 @@ public sealed class GameClientHandler
         var session = new GameSession(connection, entity, ticket.AccountId);
         _world.Attach(session);
         var ok = _gate.JoinReply.Ok(ticket.Character, entity);
-        await connection.SendAsync(Opcode.JoinWorldResponse, ok.ToPayload(), cancellationToken);
-        await _gate.Aoi.SendVisibleWorldAsync(session, cancellationToken);
+        SessionSend.Enqueue(session, Opcode.JoinWorldResponse, ok.ToPayload());
+        _gate.Aoi.EnqueueVisibleWorld(session);
+        await SessionSend.FlushAsync(session, cancellationToken);
         await _gate.Aoi.NotifyJoinAsync(session, cancellationToken);
         return session;
     }

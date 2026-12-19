@@ -13,9 +13,11 @@ internal sealed class LoopbackLink : IDisposable
     {
         _client = client;
         _server = server;
+        Client = new TcpGameConnection(client);
         Connection = new TcpGameConnection(server);
     }
 
+    public TcpGameConnection Client { get; }
     public TcpGameConnection Connection { get; }
 
     public static LoopbackLink Open()
@@ -33,8 +35,7 @@ internal sealed class LoopbackLink : IDisposable
 
     public void Dispose()
     {
+        Client.Dispose();
         Connection.Dispose();
-        _client.Dispose();
-        _server.Dispose();
     }
 }

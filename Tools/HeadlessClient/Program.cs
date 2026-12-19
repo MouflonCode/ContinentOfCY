@@ -5,7 +5,10 @@ var options = new BotOptions
     LoginHost = Environment.GetEnvironmentVariable("LOGIN_HOST") ?? "127.0.0.1",
     LoginPort = int.TryParse(Environment.GetEnvironmentVariable("LOGIN_PORT"), out var loginPort) ? loginPort : 7100,
     BotCount = int.TryParse(Environment.GetEnvironmentVariable("BOT_COUNT"), out var bots) ? bots : 4,
-    GameServerName = Environment.GetEnvironmentVariable("GAME_SERVER_NAME") ?? "Lorencia-1"
+    GameServerName = Environment.GetEnvironmentVariable("GAME_SERVER_NAME") ?? "Lorencia-1",
+    UsernamePrefix = Environment.GetEnvironmentVariable("BOT_PREFIX") ?? "bot",
+    Chat = Environment.GetEnvironmentVariable("BOT_CHAT") != "0",
+    Quiet = Environment.GetEnvironmentVariable("BOT_QUIET") == "1"
 };
 
 using var cts = new CancellationTokenSource();

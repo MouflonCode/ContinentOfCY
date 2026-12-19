@@ -1,0 +1,6 @@
+services:
+  game1:
+    mem_limit: 1g
+    memswap_limit: 1g
+    environment:
+      TICK_STATS: "1"

@@ -9,13 +9,18 @@ namespace ContinentOfCY.Shared.Messages
         public int SkillId { get; set; }
         public int TravelMs { get; set; }
 
-        public byte[] ToPayload()
+        public void Write(PacketWriter writer)
         {
-            using var writer = new PacketWriter();
             writer.WriteInt(AttackerId);
             writer.WriteInt(TargetId);
             writer.WriteInt(SkillId);
             writer.WriteInt(TravelMs);
+        }
+
+        public byte[] ToPayload()
+        {
+            using var writer = new PacketWriter();
+            Write(writer);
             return writer.ToPayload();
         }
 
