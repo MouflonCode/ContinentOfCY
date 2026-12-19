@@ -1,25 +1,23 @@
 using System;
+using ContinentOfCY.Shared.Combat;
 using UnityEngine;
 
 public sealed class ClickInput : MonoBehaviour
 {
     public event Action<Vector3> MoveRequested;
     public event Action StopRequested;
-    public event Action<int> AttackRequested;
+    public event Action<int, int> AttackRequested;
     public WorldView World;
     public Camera WorldCamera;
     public FollowCamera FollowCamera;
     public HudView Hud;
     public MoveStick MoveStick;
     public bool EnabledInput;
-    public int AttackCooldownMs
-    {
-        get => _attack.CooldownMs;
-        set => _attack.CooldownMs = value;
-    }
+    public int AttackCooldownMs { get; set; } = CombatTiming.DefaultAttackCooldownMs;
 
-    private readonly AttackHold _attack = new AttackHold();
     private readonly MoveHold _move = new MoveHold();
+    private readonly CombatLock _lock = new CombatLock();
+    private float _nextChasePredict;
 
     private void Update()
     {
@@ -31,6 +29,12 @@ public sealed class ClickInput : MonoBehaviour
         TrackHover();
         TryMove();
         TryAttack();
+        PredictChase();
+    }
+
+    public void ClearLock()
+    {
+        _lock.Clear();
     }
 
     private bool CanReadInput()
@@ -59,6 +63,7 @@ public sealed class ClickInput : MonoBehaviour
 
         if (sendMove)
         {
+            _lock.Clear();
             MoveRequested?.Invoke(point);
         }
     }
@@ -109,7 +114,7 @@ public sealed class ClickInput : MonoBehaviour
             return false;
         }
 
-        if (Blocked(screen))
+        if (Blocked(screen) || FindTarget().HasValue)
         {
             return false;
         }
@@ -136,12 +141,58 @@ public sealed class ClickInput : MonoBehaviour
 
     private void TryAttack()
     {
-        if (!_attack.TryBeginSwing(IsHoldingAttack(), FindTarget(), out var targetId))
+        if (!TryAttackPress(out var skillId) || Blocked(PointerScreen()))
         {
             return;
         }
 
-        AttackRequested?.Invoke(targetId);
+        var targetId = FindTarget();
+        if (!targetId.HasValue)
+        {
+            return;
+        }
+
+        _lock.Begin(targetId.Value, skillId);
+        AttackRequested?.Invoke(targetId.Value, skillId);
+    }
+
+    private bool TryAttackPress(out int skillId)
+    {
+        skillId = 0;
+        if (LeftPressedOnWorld())
+        {
+            var stance = Hud != null ? Hud.Stance : WeaponStance.Unarmed;
+            skillId = StandardAttack.SkillFor(stance);
+            return true;
+        }
+
+        if (RightPressedOnWorld())
+        {
+            skillId = Hud != null ? Hud.SelectedSkillId : CharacterSkills.DefaultSelected();
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool LeftPressedOnWorld()
+    {
+        return PointerSample.TryRead(out var screen, out _, out var pressed)
+            && pressed
+            && !Blocked(screen);
+    }
+
+    private bool RightPressedOnWorld()
+    {
+        return FollowCamera != null
+            && FollowCamera.RightButtonPressed
+            && PointerSample.TryRead(out var screen, out _, out _)
+            && !Blocked(screen);
+    }
+
+    private Vector2 PointerScreen()
+    {
+        return PointerSample.TryRead(out var screen, out _, out _) ? screen : Vector2.zero;
     }
 
     private int? FindTarget()
@@ -155,8 +206,14 @@ public sealed class ClickInput : MonoBehaviour
         return World.FindTarget(ray);
     }
 
-    private bool IsHoldingAttack()
+    private void PredictChase()
     {
-        return FollowCamera != null && FollowCamera.RightButtonHeld;
+        if (!_lock.Active || Time.unscaledTime < _nextChasePredict)
+        {
+            return;
+        }
+
+        _nextChasePredict = Time.unscaledTime + 0.08f;
+        World.PredictLocalChase(_lock);
     }
 }

@@ -23,12 +23,13 @@ public sealed class CombatSettings
 
     public int CooldownMs(WorldEntity attacker, int skillId)
     {
-        if (!SkillCatalog.IsKnown(skillId))
+        if (!SkillCatalog.TryGet(skillId, out var skill))
         {
             return MinAttackCooldownMs;
         }
 
-        return CombatTiming.EffectiveCooldownMs(AttackCooldownMs, MinAttackCooldownMs, attacker.AttackSpeedBonusMs);
+        var cooldown = skill.CooldownMs > 0 ? skill.CooldownMs : AttackCooldownMs;
+        return CombatTiming.EffectiveCooldownMs(cooldown, MinAttackCooldownMs, attacker.AttackSpeedBonusMs);
     }
 
     public int JoinCooldownMs(WorldEntity attacker)

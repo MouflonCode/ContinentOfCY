@@ -30,4 +30,5 @@ public sealed class WorldEntity
     public int CharacterId { get; set; }
     public long NextAttackMs { get; set; }
     public int AttackSpeedBonusMs { get; set; }
+    public byte WeaponStance { get; set; }
 }

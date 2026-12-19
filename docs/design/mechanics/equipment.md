@@ -19,4 +19,5 @@
 
 ## Slice status
 
-Documented only.
+Full equipment is documented only. The combat slice uses a temporary HUD stance toggle for Unarmed, Melee, and Bow so standard attack can be tested before items exist. Later equipped weapons replace that toggle. Magic skills still need no weapon.
+

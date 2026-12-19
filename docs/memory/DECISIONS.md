@@ -11,7 +11,11 @@
 - Docker is required for Shared and Server build/run.
 - Code Health minimum is 9.5.
 - Vertical slice uses placeholder art with a URP Lit material so player builds do not strip the default primitive shader.
-- The client camera always follows the local character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom. Right click remains the skill/attack button. Holding it over an enemy repeats a melee skill on cooldown. Targeting covers the body plus the health bar and name plate above it.
+- The client camera always follows the local character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom. Left click locks standard attack. Right click locks the selected skill. Targeting covers the body plus the health bar and name plate above it.
+- Combat is a data-driven base. Shared skill definitions own kind, delivery, range, damage, cooldown, weapon requirement, animation key, and VFX key. The Game Server locks, chases, and dispatches by delivery. The client presents animation and VFX from those keys.
+- One click locks a living enemy. The Game Server walks the player into skill range and repeats on cooldown until the target dies, the player moves, or the player locks another enemy.
+- Melee delivery hits immediately. Projectile delivery, including bow standard attack, Dummy Shot, and Dummy Bolt, launches a homing shot and applies damage on arrival.
+- Magic skills need no weapon. Until equipment exists, a HUD stance toggle selects Unarmed, Melee, or Bow for standard attack.
 - Attack cooldowns are Game Server authoritative and configurable with `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`. Attack speed cannot swing faster than the minimum cooldown.
 - Movement presentation is client-smoothed: local hold-to-move is predicted immediately along the shared walk-grid path, remote entities interpolate between authoritative snapshots, and the Game Server remains the source of truth.
 - Players walk only while move is held. Left mouse, ground touch, or the mobile Move stick sends destinations; release sends `StopMove`. The Game Server pathfinds those destinations on the same walk grid as roaming enemies.

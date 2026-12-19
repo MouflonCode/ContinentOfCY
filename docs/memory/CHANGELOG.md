@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Combat is now an extendable lock-and-chase base. Left click locks standard attack, right click locks the selected skill, the Game Server walks the player into range, melee hits immediately, and projectiles damage on arrival. The skill catalog lives in `Shared/ContinentOfCY.Shared/Combat/`, lock and chase live in `PlayerCombatService`, projectile travel lives in `ProjectileService`, and the client skill bar plus placeholder VFX live in `SkillBarView` and `CombatPresenter`. Dummy Slash, Dummy Shot, and Dummy Bolt ship on the bar, magic needs no weapon, and a temporary Unarmed / Melee / Bow toggle stands in for equipment.
 - Camera rotate and zoom now start off each session, and F10 enables middle-drag rotate plus wheel zoom. Right click stays the attack button, so a saved orbit-on preference and right-drag rotate no longer steal targeting. `FollowCamera` ignores the old `cy.camera.orbit` preference, and hold-to-attack no longer cancels on mouse drag.
 - Right-click targeting now covers the enemy body plus the health bar and name plate above it. The old body-only ray missed those overhead pixels and dropped hold-to-attack until the player clicked again. `EntityPickVolume` adds the taller pick box, `TargetPicker` chooses the closest living non-local hit, and dead entities disable that volume. Hold-to-attack also keeps swinging through small mouse movement unless camera orbit is on and the right button is dragged.
 - Damage popups now keep rising while they fade instead of dropping back down. `FloatingCombatMotion` uses an upward drift.

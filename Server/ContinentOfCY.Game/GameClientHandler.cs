@@ -9,14 +9,14 @@ public sealed class GameClientHandler
     private readonly GameWorld _world;
     private readonly WorldGate _gate;
     private readonly JoinService _join;
-    private readonly AttackService _attacks;
+    private readonly PlayerCombatService _combat;
 
-    public GameClientHandler(GameWorld world, WorldGate gate, JoinService join, AttackService attacks)
+    public GameClientHandler(GameWorld world, WorldGate gate, JoinService join, PlayerCombatService combat)
     {
         _world = world;
         _gate = gate;
         _join = join;
-        _attacks = attacks;
+        _combat = combat;
     }
 
     public async Task RunAsync(TcpGameConnection connection, CancellationToken cancellationToken)
@@ -103,10 +103,13 @@ public sealed class GameClientHandler
                 ApplyMove(session, MoveIntent.FromPayload(frame.Payload));
                 break;
             case Opcode.StopMove:
-                _world.Moves.Halt(session.Entity);
+                HaltMove(session);
                 break;
             case Opcode.AttackIntent:
-                await AttackAsync(session, AttackIntent.FromPayload(frame.Payload), cancellationToken);
+                Attack(session, AttackIntent.FromPayload(frame.Payload));
+                break;
+            case Opcode.WeaponStanceIntent:
+                SetStance(session, WeaponStanceIntent.FromPayload(frame.Payload));
                 break;
             case Opcode.ChatSend:
                 await ChatAsync(session, ChatSend.FromPayload(frame.Payload), cancellationToken);
@@ -116,20 +119,24 @@ public sealed class GameClientHandler
 
     private void ApplyMove(GameSession session, MoveIntent move)
     {
+        _combat.Cancel(session.Entity);
         _world.Moves.Aim(session.Entity, move);
     }
 
-    private async Task AttackAsync(GameSession session, AttackIntent intent, CancellationToken cancellationToken)
+    private void HaltMove(GameSession session)
     {
-        var combat = _attacks.TryAttack(session.Entity, intent, Environment.TickCount64);
-        if (combat == null)
-        {
-            return;
-        }
+        _combat.Cancel(session.Entity);
+        _world.Moves.Halt(session.Entity);
+    }
 
-        var target = _world.Find(combat.TargetId) ?? session.Entity;
-        var packet = new OutboundPacket(Opcode.CombatEvent, combat.ToPayload());
-        await _gate.Broadcaster.SendObserversAsync(session.Entity, target, packet, cancellationToken);
+    private void Attack(GameSession session, AttackIntent intent)
+    {
+        _combat.TryLock(session.Entity, intent);
+    }
+
+    private void SetStance(GameSession session, WeaponStanceIntent intent)
+    {
+        _combat.SetStance(session.Entity, intent.Stance);
     }
 
     private async Task ChatAsync(GameSession session, ChatSend chat, CancellationToken cancellationToken)

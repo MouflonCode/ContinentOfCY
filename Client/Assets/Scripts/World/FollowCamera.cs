@@ -22,6 +22,7 @@ public sealed class FollowCamera : MonoBehaviour
     public bool OrbitEnabled { get; private set; }
     public float Yaw => _yaw;
     public bool RightButtonHeld { get; private set; }
+    public bool RightButtonPressed { get; private set; }
 
     private float _yaw;
     private float _pitch = DefaultPitch;
@@ -31,6 +32,7 @@ public sealed class FollowCamera : MonoBehaviour
     private void Update()
     {
         RightButtonHeld = false;
+        RightButtonPressed = false;
         if (!CanReadInput())
         {
             return;
@@ -82,6 +84,7 @@ public sealed class FollowCamera : MonoBehaviour
     private void ReadRightButton()
     {
         RightButtonHeld = Mouse.current.rightButton.isPressed;
+        RightButtonPressed = Mouse.current.rightButton.wasPressedThisFrame;
     }
 
     private void ReadOrbitDrag()

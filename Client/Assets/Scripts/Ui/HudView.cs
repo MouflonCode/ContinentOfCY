@@ -5,17 +5,36 @@ using UnityEngine.InputSystem;
 public sealed class HudView : MonoBehaviour
 {
     public event Action<string> ChatSubmitted;
+    public event Action<int> SkillChosen;
+    public event Action<byte> StanceChosen;
+    private readonly SkillBarView _skillBar = new SkillBarView();
     private string _chat = string.Empty;
     private string _log = string.Empty;
     private bool _visible;
     private bool _cameraOrbit;
     private int _hp = 100;
     private int _maxHp = 100;
+    private bool _bound;
+    public int SelectedSkillId => _skillBar.SelectedSkillId;
+    public byte Stance => _skillBar.Stance;
 
     public void Show()
     {
         NamePlateSettings.Load();
+        BindBar();
         _visible = true;
+    }
+
+    private void BindBar()
+    {
+        if (_bound)
+        {
+            return;
+        }
+
+        _skillBar.SkillChosen += skillId => SkillChosen?.Invoke(skillId);
+        _skillBar.StanceChosen += stance => StanceChosen?.Invoke(stance);
+        _bound = true;
     }
 
     private void Update()
@@ -44,7 +63,7 @@ public sealed class HudView : MonoBehaviour
         }
 
         var gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
-        return ChatRect().Contains(gui) || ControlRect().Contains(gui) || HpRect().Contains(gui);
+        return ChatRect().Contains(gui) || ControlRect().Contains(gui) || HpRect().Contains(gui) || _skillBar.Blocks(gui);
     }
 
     public void AddLine(string line)
@@ -68,6 +87,7 @@ public sealed class HudView : MonoBehaviour
         GUI.Label(new Rect(10, 10, 420, 22), _cameraOrbit ? "Camera rotate/zoom: on, middle-drag (F10)" : "Camera rotate/zoom: off (F10)");
         GUI.Label(new Rect(10, 80, 220, 22), "HP: " + _hp + " / " + _maxHp);
         DrawNamePlateControls();
+        _skillBar.Draw();
         GUI.Box(ChatRect(), "Chat");
         GUI.Label(new Rect(20, Screen.height - 140, 400, 90), _log);
         _chat = GUI.TextField(new Rect(20, Screen.height - 45, 300, 24), _chat);

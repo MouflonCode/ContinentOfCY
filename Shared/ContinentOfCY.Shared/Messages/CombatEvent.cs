@@ -8,6 +8,7 @@ namespace ContinentOfCY.Shared.Messages
         public int TargetId { get; set; }
         public int Damage { get; set; }
         public int TargetHp { get; set; }
+        public int SkillId { get; set; }
 
         public byte[] ToPayload()
         {
@@ -16,6 +17,7 @@ namespace ContinentOfCY.Shared.Messages
             writer.WriteInt(TargetId);
             writer.WriteInt(Damage);
             writer.WriteInt(TargetHp);
+            writer.WriteInt(SkillId);
             return writer.ToPayload();
         }
 
@@ -27,7 +29,8 @@ namespace ContinentOfCY.Shared.Messages
                 AttackerId = reader.ReadInt(),
                 TargetId = reader.ReadInt(),
                 Damage = reader.ReadInt(),
-                TargetHp = reader.ReadInt()
+                TargetHp = reader.ReadInt(),
+                SkillId = reader.ReadInt()
             };
         }
     }

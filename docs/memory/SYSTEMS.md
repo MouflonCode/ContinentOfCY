@@ -7,7 +7,9 @@
 - Character create and enter world
 - Account-wide character roster usable on every Game Server
 - Hold-to-move with shared walk-grid pathfinding, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick.
-- Right-click basic attack, including hold-to-repeat on a configurable cooldown. Targeting covers the body, health bar, and name plate.
+- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, melee hits, and delayed projectile damage. Targeting covers the body, health bar, and name plate.
+- Skill bar with Dummy Slash, Dummy Shot, and Dummy Bolt, plus a temporary Unarmed / Melee / Bow stance toggle.
+- Placeholder combat presentation: animation pulse, melee flash, arrow, and magic bolt.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
@@ -31,11 +33,14 @@
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera. F10 enables middle-drag rotate and wheel zoom
-- `Client/Assets/Scripts/World/AttackHold.cs`: client attack pacing while the right button is held
-- `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for right click and hover
-- `Shared/ContinentOfCY.Shared/Combat/`: skill ids, cooldown floor, and hold-repeat rules
+- `Client/Assets/Scripts/World/ClickInput.cs`: left-click standard attack, right-click selected skill, and local chase prediction
+- `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
+- `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
+- `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for click and hover
+- `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, and range helpers
 - `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
-- `Server/ContinentOfCY.Game/AttackService.cs`: authoritative swing and cooldown checks
+- `Server/ContinentOfCY.Game/PlayerCombatService.cs`: combat lock, chase-to-range, and skill fire
+- `Server/ContinentOfCY.Game/CombatFire.cs` and `ProjectileService.cs`: melee delivery, projectile launch, and delayed hit
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
 - `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn
 - `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`

@@ -46,8 +46,10 @@ public sealed class GameLoop
         var nowMs = Environment.TickCount64;
         _worldMovers.Tick(nowMs);
         MoveEntities(DeltaSeconds(started, previous));
+        _worldMovers.TickProjectiles(nowMs);
         _presence.Tick(nowMs);
         await _aoi.SyncAsync(cancellationToken);
+        await SendShotsAsync(cancellationToken);
         await SendHitsAsync(cancellationToken);
         await SendMovesAsync(cancellationToken);
         await WaitRemainingAsync(clock, started, cancellationToken);
@@ -76,6 +78,19 @@ public sealed class GameLoop
         _movers.Add(entity);
     }
 
+    private async Task SendShotsAsync(CancellationToken cancellationToken)
+    {
+        foreach (var shot in _worldMovers.Shots)
+        {
+            await SendShotAsync(shot, cancellationToken);
+        }
+    }
+
+    private Task SendShotAsync(ProjectileEvent shot, CancellationToken cancellationToken)
+    {
+        return SendPairAsync(new PairBroadcast(shot.AttackerId, shot.TargetId, Opcode.ProjectileEvent, shot.ToPayload()), cancellationToken);
+    }
+
     private async Task SendHitsAsync(CancellationToken cancellationToken)
     {
         foreach (var combat in _worldMovers.Hits)
@@ -84,16 +99,21 @@ public sealed class GameLoop
         }
     }
 
-    private async Task SendHitAsync(CombatEvent combat, CancellationToken cancellationToken)
+    private Task SendHitAsync(CombatEvent combat, CancellationToken cancellationToken)
     {
-        var attacker = _world.Find(combat.AttackerId);
-        var target = _world.Find(combat.TargetId);
+        return SendPairAsync(new PairBroadcast(combat.AttackerId, combat.TargetId, Opcode.CombatEvent, combat.ToPayload()), cancellationToken);
+    }
+
+    private async Task SendPairAsync(PairBroadcast pair, CancellationToken cancellationToken)
+    {
+        var attacker = _world.Find(pair.AttackerId);
+        var target = _world.Find(pair.TargetId);
         if (attacker == null || target == null)
         {
             return;
         }
 
-        var packet = new OutboundPacket(Opcode.CombatEvent, combat.ToPayload());
+        var packet = new OutboundPacket(pair.Opcode, pair.Payload);
         await _broadcaster.SendObserversAsync(attacker, target, packet, cancellationToken);
     }
 

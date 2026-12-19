@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ContinentOfCY.Shared.Combat;
 using ContinentOfCY.Shared.Messages;
 using UnityEngine;
 
@@ -49,7 +50,73 @@ public sealed class WorldView : MonoBehaviour
         AttachHealth(body, spawn);
         AttachName(body, spawn);
         body.AddComponent<EntityPresence>().Bind(spawn.Hp, ColorFor(spawn));
+        AttachWeapon(body, spawn);
         _entities[spawn.EntityId] = body;
+    }
+
+    public void SetWeaponStance(int entityId, byte stance)
+    {
+        if (!_entities.TryGetValue(entityId, out var body))
+        {
+            return;
+        }
+
+        var look = body.GetComponent<WeaponLook>();
+        if (look != null)
+        {
+            look.Show(stance);
+        }
+    }
+
+    public void PredictLocalChase(CombatLock combatLock)
+    {
+        if (!CanChase(combatLock, out var self, out var target))
+        {
+            PredictLocalStop();
+            return;
+        }
+
+        ChaseOrStop(self, target, combatLock);
+    }
+
+    private bool CanChase(CombatLock combatLock, out Transform self, out Transform target)
+    {
+        self = null;
+        target = null;
+        if (!combatLock.Active || !TryGetLocalBody(out self))
+        {
+            return false;
+        }
+
+        return TryGetBody(combatLock.TargetId, out target);
+    }
+
+    private void ChaseOrStop(Transform self, Transform target, CombatLock combatLock)
+    {
+        if (!SkillCatalog.TryGet(combatLock.SkillId, out var skill) || Horizontal(self.position, target.position) <= skill.Range)
+        {
+            PredictLocalStop();
+            return;
+        }
+
+        PredictLocalMove(target.position);
+    }
+
+    private static void AttachWeapon(GameObject body, EntitySpawn spawn)
+    {
+        if (spawn.Kind == EntityKind.Monster)
+        {
+            return;
+        }
+
+        body.AddComponent<WeaponLook>().Show(WeaponStance.Unarmed);
+    }
+
+    private static float Horizontal(Vector3 a, Vector3 b)
+    {
+        var dx = a.x - b.x;
+        var dz = a.z - b.z;
+        return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
     private void AttachHealth(GameObject body, EntitySpawn spawn)

@@ -24,6 +24,8 @@ namespace ContinentOfCY.Shared.Protocol
         CombatEvent = 20,
         ChatBroadcast = 21,
         Heartbeat = 22,
-        StopMove = 23
+        StopMove = 23,
+        WeaponStanceIntent = 24,
+        ProjectileEvent = 25
     }
 }

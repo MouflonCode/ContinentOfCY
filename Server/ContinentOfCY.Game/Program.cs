@@ -21,10 +21,13 @@ var playerMoves = new PlayerMoveService(world, new PathFinder(grid));
 var aggro = new AggroService(world, roam, combat);
 var presence = new PresenceService(world, PresenceSettings.FromEnv(), roam, aggro);
 var aoi = new AoiService(world);
-var attacks = new AttackService(world, combat, presence, aggro);
+var projectiles = new ProjectileService(world, presence, aggro);
+var fire = new CombatFire(combat, presence, aggro, projectiles);
+var playerCombat = new PlayerCombatService(world, world.Locks, fire);
 var gate = new WorldGate(broadcaster, aoi, new JoinReply(combat));
-var handler = new GameClientHandler(world, gate, join, attacks);
-var loop = new GameLoop(world, broadcaster, presence, new WorldMovers(aggro, roam, playerMoves), aoi);
+var handler = new GameClientHandler(world, gate, join, playerCombat);
+var movers = new WorldMovers(aggro, roam, playerMoves, playerCombat, projectiles);
+var loop = new GameLoop(world, broadcaster, presence, movers, aoi);
 var host = new GameHost(handler, port, name);
 var heartbeat = new GameServerHeartbeat(
     new GameServerRegistry(connectionString),

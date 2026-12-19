@@ -9,6 +9,7 @@ public sealed class GamePacketRouter
     public event Action<int> Despawned;
     public event Action<EntityMove> Moved;
     public event Action<CombatEvent> Combat;
+    public event Action<ProjectileEvent> Projectile;
     public event Action<ChatBroadcast> Chat;
 
     public void Handle(PacketFrame frame)
@@ -29,6 +30,9 @@ public sealed class GamePacketRouter
                 break;
             case Opcode.CombatEvent:
                 Combat?.Invoke(CombatEvent.FromPayload(frame.Payload));
+                break;
+            case Opcode.ProjectileEvent:
+                Projectile?.Invoke(ProjectileEvent.FromPayload(frame.Payload));
                 break;
             case Opcode.ChatBroadcast:
                 Chat?.Invoke(ChatBroadcast.FromPayload(frame.Payload));

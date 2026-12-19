@@ -12,6 +12,7 @@ public sealed class GameWorld
     private readonly object _gate = new();
 
     public PlayerMoveBook Moves { get; } = new();
+    public CombatLockBook Locks { get; } = new();
     public float MaxAggroRadius { get; private set; }
 
     public GameWorld(SpawnCatalog catalog)
@@ -26,6 +27,7 @@ public sealed class GameWorld
             var entity = CreatePlayer(character);
             _entities[entity.Id] = entity;
             Moves.Add(entity);
+            Locks.Add(entity);
             _hash.Upsert(entity);
             return entity;
         }
@@ -47,6 +49,7 @@ public sealed class GameWorld
             {
                 _hash.Remove(leaving);
                 Moves.Remove(leaving);
+                Locks.Remove(leaving);
             }
 
             _sessions.Remove(entityId);

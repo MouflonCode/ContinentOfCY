@@ -14,6 +14,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private ClickInput _input;
     private FollowCamera _camera;
     private MoveStick _stick;
+    private CombatPresenter _combat;
     private CyConnection _login;
     private CyConnection _game;
     private readonly LoginPacketRouter _loginRouter = new LoginPacketRouter();
@@ -39,6 +40,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _camera = gameObject.AddComponent<FollowCamera>();
         _stick = gameObject.AddComponent<MoveStick>();
         gameObject.AddComponent<FloatingCombatTextManager>();
+        _combat = gameObject.AddComponent<CombatPresenter>();
         CreateWorldObjects();
     }
 
@@ -49,6 +51,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _loginView.CharacterCreateRequested += OnCharacterCreate;
         _loginView.CharacterChosen += OnCharacterChosen;
         _hud.ChatSubmitted += OnChatSubmitted;
+        _hud.StanceChosen += OnStanceChosen;
         _input.MoveRequested += OnMoveRequested;
         _input.StopRequested += OnStopRequested;
         _input.AttackRequested += OnAttackRequested;
@@ -57,6 +60,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _input.FollowCamera = _camera;
         _input.Hud = _hud;
         _input.MoveStick = _stick;
+        _combat.World = _world;
         _camera.World = _world;
         _camera.WorldCamera = Camera.main;
         _camera.OrbitChanged += _hud.SetCameraOrbit;
@@ -75,6 +79,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _gameRouter.Despawned += id => _world.Despawn(id);
         _gameRouter.Moved += move => _world.Move(move);
         _gameRouter.Combat += HandleCombat;
+        _gameRouter.Projectile += HandleProjectile;
         _gameRouter.Chat += chat => _hud.AddLine($"{chat.Sender}: {chat.Text}");
     }
 
@@ -133,6 +138,7 @@ public sealed class GameBootstrap : MonoBehaviour
             return;
         }
 
+        _input.ClearLock();
         _world.PredictLocalMove(point);
         await _game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = point.x, Z = point.z }.ToPayload());
     }
@@ -144,17 +150,35 @@ public sealed class GameBootstrap : MonoBehaviour
             return;
         }
 
+        _input.ClearLock();
         _world.PredictLocalStop();
         await _game.SendAsync(Opcode.StopMove, new StopMove().ToPayload());
     }
 
-    private async void OnAttackRequested(int targetId)
+    private async void OnAttackRequested(int targetId, int skillId)
     {
+        if (_game == null)
+        {
+            return;
+        }
+
+        _world.NamePlates.SetTarget(targetId);
+        var resolved = StandardAttack.Resolve(skillId, _hud.Stance);
+        await _game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = targetId, SkillId = resolved }.ToPayload());
+    }
+
+    private async void OnStanceChosen(byte stance)
+    {
+        _world.SetWeaponStance(_world.LocalPlayerId, stance);
         if (_game != null)
         {
-            _world.NamePlates.SetTarget(targetId);
-            await _game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = targetId, SkillId = SkillId.BasicAttack }.ToPayload());
+            await _game.SendAsync(Opcode.WeaponStanceIntent, new WeaponStanceIntent { Stance = stance }.ToPayload());
         }
+    }
+
+    private void HandleProjectile(ProjectileEvent shot)
+    {
+        _combat.PlayShot(shot);
     }
 
     private async void OnChatSubmitted(string text)
@@ -242,6 +266,7 @@ public sealed class GameBootstrap : MonoBehaviour
         ShowLocalHp(combat);
         ShowCombatText(combat);
         _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
+        _combat.PlayHit(combat);
     }
 
     private void ShowCombatText(CombatEvent combat)

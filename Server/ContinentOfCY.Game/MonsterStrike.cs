@@ -41,7 +41,8 @@ public static class MonsterStrike
             AttackerId = monster.Id,
             TargetId = target.Id,
             Damage = damage,
-            TargetHp = target.Hp
+            TargetHp = target.Hp,
+            SkillId = SkillId.BasicAttack
         };
     }
 }

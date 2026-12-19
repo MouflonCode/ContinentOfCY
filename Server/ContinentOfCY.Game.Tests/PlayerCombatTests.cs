@@ -1,0 +1,121 @@
+using ContinentOfCY.Shared.Combat;
+using ContinentOfCY.Shared.Messages;
+using Xunit;
+
+namespace ContinentOfCY.Game.Tests;
+
+public sealed class PlayerCombatTests
+{
+    [Fact]
+    public void MeleeLockChasesThenHits()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(8f, 0f);
+        scene.Lock(player, SkillId.BasicAttack);
+        scene.Advance(40);
+        Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.BasicAttack && hit.Damage == 12);
+        Assert.True(CombatResolver.Within(player, scene.Dummy, SkillCatalog.MeleeRange));
+    }
+
+    [Fact]
+    public void BowLockFiresFromRange()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(8f, 0f);
+        scene.Combat.SetStance(player, WeaponStance.Bow);
+        scene.Lock(player, SkillId.BasicAttack);
+        scene.Tick();
+        Assert.Single(scene.Shots);
+        Assert.Equal(SkillId.StandardRanged, scene.Shots[0].SkillId);
+        Assert.Empty(scene.Hits);
+    }
+
+    [Fact]
+    public void ProjectileDamageLandsAfterTravel()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(8f, 0f);
+        scene.Combat.SetStance(player, WeaponStance.Bow);
+        scene.Lock(player, SkillId.BasicAttack);
+        scene.Tick();
+        Assert.Empty(scene.Hits);
+        scene.Advance(20);
+        Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.StandardRanged && hit.Damage == 10);
+    }
+
+    [Fact]
+    public void MoveCancelsLock()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(2f, 0f);
+        scene.Lock(player, SkillId.BasicAttack);
+        scene.Combat.Cancel(player);
+        scene.Advance(5);
+        Assert.Empty(scene.Hits);
+        Assert.Equal(80, scene.Dummy.Hp);
+    }
+
+    [Fact]
+    public void StanceSelectsStandardAttack()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(2f, 0f);
+        scene.Lock(player, SkillId.BasicAttack);
+        scene.Tick();
+        Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.BasicAttack);
+
+        var ranged = new CombatWorld();
+        var bowman = ranged.AddPlayer(8f, 0f);
+        ranged.Combat.SetStance(bowman, WeaponStance.Bow);
+        ranged.Lock(bowman, SkillId.BasicAttack);
+        ranged.Tick();
+        Assert.Single(ranged.Shots);
+        Assert.Equal(SkillId.StandardRanged, ranged.Shots[0].SkillId);
+    }
+
+    [Fact]
+    public void DummySlashClosesAndHits()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(8f, 0f);
+        scene.Lock(player, SkillId.DummySlash);
+        scene.Advance(40);
+        Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.DummySlash && hit.Damage == 18);
+    }
+
+    [Fact]
+    public void DummyShotFiresThenHits()
+    {
+        AssertProjectileSkill(SkillId.DummyShot, 16);
+    }
+
+    [Fact]
+    public void DummyBoltWorksUnarmed()
+    {
+        AssertProjectileSkill(SkillId.DummyBolt, 14);
+    }
+
+    private static void AssertProjectileSkill(int skillId, int damage)
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(8f, 0f);
+        scene.Lock(player, skillId);
+        scene.Tick();
+        Assert.Single(scene.Shots);
+        Assert.Equal(skillId, scene.Shots[0].SkillId);
+        scene.Advance(20);
+        Assert.Contains(scene.Hits, hit => hit.SkillId == skillId && hit.Damage == damage);
+    }
+
+    [Fact]
+    public void CooldownRejectsEarlySwing()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(2f, 0f);
+        scene.Lock(player, SkillId.BasicAttack);
+        scene.Tick();
+        Assert.Single(scene.Hits);
+        scene.Tick();
+        Assert.Single(scene.Hits);
+    }
+}
