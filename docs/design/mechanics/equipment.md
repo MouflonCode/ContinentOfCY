@@ -19,5 +19,5 @@
 
 ## Slice status
 
-Full equipment is documented only. The combat slice uses a temporary HUD stance toggle for Unarmed, Melee, and Bow so standard attack can be tested before items exist. Later equipped weapons replace that toggle. Magic skills still need no weapon.
+Presentation slots now exist on the client: Head, Armor, Gloves, Boots, MainHand, and OffHand. Shields use OffHand. `EquipmentLoadout` stores visual item ids and combined `VisualMaskFlags`. `CharacterSocketRig` attaches placeholder visuals and can hide hair when Head sets HideHair. A two-handed MainHand item blocks the OffHand visual. The HUD Unarmed / Melee / Bow toggle writes placeholder MainHand ids into that same loadout. Later equipped weapons replace the toggle by writing real item ids. `WorldView.ApplyLoadout` is the entry point for later Game Server equipment state. Bags, item stats, plus levels, class locks, and equip packets are still later work. Magic skills still need no weapon.
 

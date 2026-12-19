@@ -12,6 +12,8 @@ public sealed class WorldView : MonoBehaviour
     private readonly List<Vector3> _predictedPath = new List<Vector3>();
     public int LocalPlayerId { get; private set; }
     public NamePlateTracker NamePlates => _namePlates;
+    private WorldLookView _look;
+    public WorldLookView Look => _look ?? (_look = new WorldLookView(_entities));
 
     public void SetLocalPlayer(int id)
     {
@@ -26,13 +28,18 @@ public sealed class WorldView : MonoBehaviour
     public bool TryGetBody(int entityId, out Transform body)
     {
         body = null;
-        if (!_entities.TryGetValue(entityId, out var entity))
+        if (!TryGetEntity(entityId, out var entity))
         {
             return false;
         }
 
         body = entity.transform;
         return true;
+    }
+
+    public bool TryGetVisual(int entityId, out Transform visual)
+    {
+        return Look.TryGetVisual(entityId, out visual);
     }
 
     public void Spawn(EntitySpawn spawn)
@@ -43,30 +50,7 @@ public sealed class WorldView : MonoBehaviour
             return;
         }
 
-        var body = GameObject.CreatePrimitive(spawn.Kind == EntityKind.Monster ? PrimitiveType.Cube : PrimitiveType.Capsule);
-        body.name = spawn.Name;
-        PlaceholderLook.Apply(body, ColorFor(spawn));
-        body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z), spawn.Yaw);
-        body.AddComponent<EntityPickVolume>().Bind(spawn.EntityId);
-        AttachHealth(body, spawn);
-        AttachName(body, spawn);
-        body.AddComponent<EntityPresence>().Bind(spawn.Hp, ColorFor(spawn));
-        AttachWeapon(body, spawn);
-        _entities[spawn.EntityId] = body;
-    }
-
-    public void SetWeaponStance(int entityId, byte stance)
-    {
-        if (!_entities.TryGetValue(entityId, out var body))
-        {
-            return;
-        }
-
-        var look = body.GetComponent<WeaponLook>();
-        if (look != null)
-        {
-            look.Show(stance);
-        }
+        _entities[spawn.EntityId] = WorldEntityFactory.Create(spawn);
     }
 
     public void PredictLocalChase(CombatLock combatLock)
@@ -152,31 +136,9 @@ public sealed class WorldView : MonoBehaviour
         PredictLocalChasePath(_predictedPath);
     }
 
-    private static void AttachWeapon(GameObject body, EntitySpawn spawn)
-    {
-        if (spawn.Kind == EntityKind.Monster)
-        {
-            return;
-        }
-
-        body.AddComponent<WeaponLook>().Show(WeaponStance.Unarmed);
-    }
-
-    private void AttachHealth(GameObject body, EntitySpawn spawn)
-    {
-        body.AddComponent<EntityHealthBar>().Bind(spawn.Hp, spawn.MaxHp);
-    }
-
-    private void AttachName(GameObject body, EntitySpawn spawn)
-    {
-        var plate = body.AddComponent<EntityNamePlate>();
-        plate.Bind(spawn.EntityId, spawn.Name, NamePlateRules.AlwaysVisible(spawn.Kind), true);
-        plate.SetAlive(spawn.Hp > 0);
-    }
-
     public void Despawn(int entityId)
     {
-        if (!_entities.TryGetValue(entityId, out var body))
+        if (!TryGetEntity(entityId, out var body))
         {
             return;
         }
@@ -292,7 +254,7 @@ public sealed class WorldView : MonoBehaviour
     private bool TryGetMotion(int entityId, out EntityMotion motion)
     {
         motion = null;
-        if (!_entities.TryGetValue(entityId, out var body))
+        if (!TryGetEntity(entityId, out var body))
         {
             return false;
         }
@@ -303,7 +265,7 @@ public sealed class WorldView : MonoBehaviour
 
     public void UpdateHp(int entityId, int hp)
     {
-        if (!_entities.TryGetValue(entityId, out var body))
+        if (!TryGetEntity(entityId, out var body))
         {
             return;
         }
@@ -345,6 +307,10 @@ public sealed class WorldView : MonoBehaviour
         }
 
         UpdateHp(spawn.EntityId, spawn.Hp);
+        if (TryGetEntity(spawn.EntityId, out var body))
+        {
+            WorldEntityFactory.Refresh(body, spawn);
+        }
     }
 
     public int? FindTarget(Ray ray)
@@ -352,13 +318,8 @@ public sealed class WorldView : MonoBehaviour
         return TargetPicker.Find(ray, LocalPlayerId);
     }
 
-    private static Color ColorFor(EntitySpawn spawn)
+    private bool TryGetEntity(int entityId, out GameObject entity)
     {
-        if (spawn.Kind == EntityKind.Monster)
-        {
-            return new Color(0.6f, 0.15f, 0.15f);
-        }
-
-        return Color.HSVToRGB(spawn.HairColor / 8f, 0.45f, 0.55f + spawn.Skin * 0.1f);
+        return _entities.TryGetValue(entityId, out entity);
     }
 }

@@ -5,7 +5,7 @@
 - **Login Server**: authenticates accounts, returns the live Game Server list from Postgres heartbeats, and issues a short-lived enter token.
 - **Game Server**: owns one world instance, player sessions, movement, facing, player and monster pathfinding, combat locks, chase-to-range with line of sight, melee, projectile, and line delivery, attack cooldowns, enemy spawn config, monster roaming, monster aggro and chase, Area of Interest, monster death and respawn, and local chat.
 - **PostgreSQL**: accounts, account-wide characters, persisted position, and live Game Server registration.
-- **Unity Client**: player-facing client.
+- **Unity Client**: player-facing client. World entities spawn as an empty root plus a visual child. The client presents appearance, placeholder gear, and skill animation keys. The Game Server stays authoritative.
 - **Headless Client**: console bots that speak the same Shared protocol.
 
 ## Networking

@@ -10,9 +10,6 @@ public sealed class EntityPresence : MonoBehaviour
     private const float SpawnStartScale = 0.2f;
     private static readonly Color CorpseColor = new Color(0.22f, 0.18f, 0.16f);
 
-    private Renderer _renderer;
-    private Collider _collider;
-    private Color _aliveColor = Color.white;
     private float _elapsed;
     private float _duration;
     private bool _alive = true;
@@ -22,10 +19,8 @@ public sealed class EntityPresence : MonoBehaviour
 
     public bool Alive => _alive;
 
-    public void Bind(int hp, Color aliveColor)
+    public void Bind(int hp)
     {
-        _aliveColor = aliveColor;
-        CacheParts();
         if (hp > 0)
         {
             PlaySpawn();
@@ -117,6 +112,10 @@ public sealed class EntityPresence : MonoBehaviour
     {
         _animating = false;
         ApplyPose(_to);
+        if (_alive)
+        {
+            EntityLookRestore.Restore(transform);
+        }
     }
 
     private float Progress()
@@ -131,17 +130,17 @@ public sealed class EntityPresence : MonoBehaviour
 
     private Pose CurrentPose()
     {
-        return MakePose(transform.position, transform.rotation, transform.localScale, CurrentColor());
+        return MakePose(transform.position, transform.rotation, transform.localScale, Color.white);
     }
 
     private Pose AlivePose()
     {
-        return MakePose(Ground(AliveHeight), Quaternion.identity, Vector3.one, _aliveColor);
+        return MakePose(Ground(AliveHeight), Quaternion.identity, Vector3.one, Color.white);
     }
 
     private Pose SpawnStart()
     {
-        return MakePose(Ground(SpawnStartHeight), Quaternion.identity, Vector3.one * SpawnStartScale, _aliveColor);
+        return MakePose(Ground(SpawnStartHeight), Quaternion.identity, Vector3.one * SpawnStartScale, Color.white);
     }
 
     private Pose CorpsePose()
@@ -171,49 +170,20 @@ public sealed class EntityPresence : MonoBehaviour
 
     private void ApplyColor(Color color)
     {
-        CacheParts();
-        _renderer.material.color = color;
-        _renderer.material.SetColor("_BaseColor", color);
-    }
+        if (_alive && color == Color.white)
+        {
+            return;
+        }
 
-    private Color CurrentColor()
-    {
-        CacheParts();
-        return _renderer.material.HasProperty("_BaseColor")
-            ? _renderer.material.GetColor("_BaseColor")
-            : _renderer.material.color;
+        EntityLookRestore.Tint(transform, color);
     }
 
     private void SetTargetable(bool targetable)
-    {
-        CacheParts();
-        if (_collider != null)
-        {
-            _collider.enabled = targetable;
-        }
-
-        SetPickable(targetable);
-    }
-
-    private void SetPickable(bool targetable)
     {
         var pick = GetComponent<EntityPickVolume>();
         if (pick != null)
         {
             pick.SetTargetable(targetable);
-        }
-    }
-
-    private void CacheParts()
-    {
-        if (_renderer == null)
-        {
-            _renderer = GetComponent<Renderer>();
-        }
-
-        if (_collider == null)
-        {
-            _collider = GetComponent<Collider>();
         }
     }
 

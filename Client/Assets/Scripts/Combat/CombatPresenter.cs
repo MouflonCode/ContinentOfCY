@@ -7,6 +7,7 @@ public sealed class CombatPresenter : MonoBehaviour
 {
     public WorldView World;
     private readonly CombatAnimHook _anim = new CombatAnimHook();
+    public string LastAnimationKey => _anim.LastKey;
     private readonly List<CombatProjectile> _pool = new List<CombatProjectile>();
     private readonly List<CombatBeam> _beams = new List<CombatBeam>();
 
@@ -40,9 +41,9 @@ public sealed class CombatPresenter : MonoBehaviour
 
     private void PlayActor(int attackerId, SkillDef skill)
     {
-        if (World != null && World.TryGetBody(attackerId, out var body))
+        if (World != null && World.TryGetVisual(attackerId, out var visual))
         {
-            _anim.Play(body, skill.AnimationKey);
+            _anim.Play(visual, skill.AnimationKey);
         }
     }
 

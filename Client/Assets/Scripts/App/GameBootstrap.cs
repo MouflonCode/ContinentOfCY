@@ -15,6 +15,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private FollowCamera _camera;
     private MoveStick _stick;
     private CombatPresenter _combat;
+    private PresentationTester _tester;
     private CyConnection _login;
     private CyConnection _game;
     private readonly LoginPacketRouter _loginRouter = new LoginPacketRouter();
@@ -41,6 +42,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _stick = gameObject.AddComponent<MoveStick>();
         gameObject.AddComponent<FloatingCombatTextManager>();
         _combat = gameObject.AddComponent<CombatPresenter>();
+        _tester = gameObject.AddComponent<PresentationTester>();
         CreateWorldObjects();
     }
 
@@ -61,6 +63,10 @@ public sealed class GameBootstrap : MonoBehaviour
         _input.Hud = _hud;
         _input.MoveStick = _stick;
         _combat.World = _world;
+        _tester.World = _world;
+        _tester.Login = _loginView;
+        _tester.Combat = _combat;
+        _tester.Hud = _hud;
         _camera.World = _world;
         _camera.WorldCamera = Camera.main;
         _camera.OrbitChanged += _hud.SetCameraOrbit;
@@ -169,7 +175,7 @@ public sealed class GameBootstrap : MonoBehaviour
 
     private async void OnStanceChosen(byte stance)
     {
-        _world.SetWeaponStance(_world.LocalPlayerId, stance);
+        _world.Look.SetWeaponStance(_world.LocalPlayerId, stance);
         if (_game != null)
         {
             await _game.SendAsync(Opcode.WeaponStanceIntent, new WeaponStanceIntent { Stance = stance }.ToPayload());

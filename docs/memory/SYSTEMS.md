@@ -4,12 +4,15 @@
 
 - Login and Game Server processes
 - Shared binary protocol
-- Character create and enter world
+- Character create and enter world, with catalog swatches and a live 3D appearance preview
+- Player appearance from Gender, Skin, EyeColor, and HairColor on spawn, rendered on a character visual child
+- Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
+- Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
 - Hold-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
 - Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire.
 - Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
-- Placeholder combat presentation: animation pulse, melee flash, arrow, magic bolt, and line beam.
+- Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
@@ -37,6 +40,13 @@
 - `Client/Assets/Scripts/World/ClickInput.cs`: left-click standard attack, right-click selected skill, and local chase prediction
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
+- `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child
+- `Client/Assets/Scripts/World/PlaceholderAppearanceRenderer.cs`, `AppearanceCatalogSO.cs`, and `CharacterAppearanceMapper.cs`: appearance bytes to placeholder body, eyes, and hair
+- `Client/Assets/Scripts/App/CharacterCreatePreview.cs` and `CharacterCreateForm.cs`: live create preview and catalog swatches
+- `Client/Assets/Scripts/World/EquipmentLoadout.cs`, `CharacterSocketRig.cs`, and `ItemVisualCatalogSO.cs`: presentation loadout and slot sockets
+- `Client/Assets/Scripts/World/PlaceholderCharacterAnimPlayer.cs` and `CharacterAnimCatalogSO.cs`: skill AnimationKey playback seam
+- `Client/Assets/Scripts/App/PresentationTester.cs`: Play Mode appearance, loadout, stance, and animation-key checks
+- `Shared/ContinentOfCY.Shared/Equipment/`: reusable equipment slot ids and placeholder visual item ids
 - `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for click and hover
 - `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, range helpers, facing cone and turn, sight checks, firing-stand search, and line-cast helpers
 - `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
@@ -73,6 +83,7 @@
 - `Client/Assets/Scripts/World/NamePlateSettings.cs`: remembered name plate style and size
 - `Client/Assets/Scripts/World/NamePlateTracker.cs`: hover, target, and combat name visibility
 - `Client/Assets/Resources/PlaceholderLit.mat`: URP Lit material for placeholder ground and characters
+- `Client/Assets/Resources/AppearanceCatalog.asset`, `ItemVisualCatalog.asset`, and `CharacterAnimCatalog.asset`: Inspector-expandable presentation catalogs
 - `Client/Assets/Resources/PlaceholderTransparent.mat`: transparent URP Lit material for name plate backs
 - `Client/Assets/Plugins/Shared/ContinentOfCY.Shared.dll`: Unity copy of Shared
 

@@ -32,10 +32,11 @@ The character starts with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam on
 
 ## Presentation
 
-- The client looks up the skill animation key. This slice plays a short placeholder pulse.
+- The client looks up the skill animation key and plays it on the character visual child. `CombatAnimHook` passes that key to `ICharacterAnimPlayer`. The placeholder player still pulses, with a small scale difference per key, and records the distinct AnimationKey.
+- `CharacterAnimCatalogSO` maps each AnimationKey to a future clip or Animator state name. Missing clips fall back to the placeholder pulse. A later rigged character can swap in `AnimatorCharacterAnimPlayer` without changing SkillCatalog, CombatPresenter, sockets, or appearance data.
 - The client looks up the skill VFX key. Melee flashes the target. Arrows and magic bolts fly as pooled placeholders over the projectile travel time. Line skills draw a placeholder beam along the same shortened segment.
-- Later clips and prefabs replace those mappings.
+- Later clips and prefabs replace those mappings. Pulse and later Animator playback stay on the visual child so name plates and health bars do not scale.
 
 ## Slice status
 
-Implemented as the combat base with dummy skills, a skill bar, placeholder animation pulse, placeholder projectile VFX, a dummy line beam, and turn-to-target facing for targeted melee, ranged attacks, and spells.
+Implemented as the combat base with dummy skills, a skill bar, placeholder animation pulse on the character visual, placeholder projectile VFX, a dummy line beam, and turn-to-target facing for targeted melee, ranged attacks, and spells. Authored skill clips are still later work.

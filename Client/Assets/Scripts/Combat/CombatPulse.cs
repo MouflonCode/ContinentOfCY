@@ -9,6 +9,11 @@ public sealed class CombatPulse : MonoBehaviour
 
     public void Play()
     {
+        Play(string.Empty);
+    }
+
+    public void Play(string animationKey)
+    {
         if (!_armed)
         {
             _baseScale = transform.localScale;
@@ -16,7 +21,7 @@ public sealed class CombatPulse : MonoBehaviour
         }
 
         _until = Time.time + Duration;
-        transform.localScale = _baseScale * 1.08f;
+        transform.localScale = _baseScale * ScaleFor(animationKey);
     }
 
     private void Update()
@@ -27,5 +32,25 @@ public sealed class CombatPulse : MonoBehaviour
         }
 
         transform.localScale = _baseScale;
+    }
+
+    private static float ScaleFor(string animationKey)
+    {
+        if (animationKey == "skill.beam")
+        {
+            return 1.12f;
+        }
+
+        if (animationKey == "skill.bolt")
+        {
+            return 1.1f;
+        }
+
+        if (animationKey == "attack.bow" || animationKey == "skill.shot")
+        {
+            return 1.05f;
+        }
+
+        return 1.08f;
     }
 }

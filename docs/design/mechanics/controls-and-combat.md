@@ -20,7 +20,7 @@ Keep Mu 97D-style hold-to-move, and split combat into standard attack and select
 - One click locks the target. The character keeps attacking on cooldown until the target dies, the player clicks the ground or uses the Move stick, or the player clicks a different enemy.
 - A target includes the body plus the health bar and name plate above it, so hovering that overhead area still counts as being over the enemy.
 - The skill bar selects Dummy Slash, Dummy Shot, Dummy Bolt, or Dummy Beam. Magic skills need no weapon. See [Skills](skills.md). Walls and line of sight are described in [Obstacles and line of sight](obstacles-and-los.md).
-- A HUD stance toggle switches Unarmed, Melee, and Bow until real equipment exists.
+- A HUD stance toggle switches Unarmed, Melee, and Bow until real equipment exists. The toggle writes placeholder MainHand visual ids into the presentation loadout.
 - Camera rotate and zoom start off each session. F10 turns that mode on. While it is on, middle-drag rotates the camera and the wheel zooms.
 - Each attack skill has a cooldown. Basic attack defaults to 800 ms.
 - Attack speed can shorten that cooldown later, but every swing still waits at least the minimum cooldown. The default floor is 250 ms.

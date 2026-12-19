@@ -2,19 +2,34 @@ using UnityEngine;
 
 public sealed class CombatAnimHook
 {
-    public void Play(Transform body, string animationKey)
+    public string LastKey { get; private set; } = string.Empty;
+
+    public void Play(Transform visual, string animationKey)
     {
-        if (body == null || string.IsNullOrEmpty(animationKey))
+        if (visual == null || string.IsNullOrEmpty(animationKey))
         {
             return;
         }
 
-        var pulse = body.GetComponent<CombatPulse>();
-        if (pulse == null)
+        LastKey = animationKey;
+        var player = visual.GetComponent<ICharacterAnimPlayer>();
+        if (player != null)
         {
-            pulse = body.gameObject.AddComponent<CombatPulse>();
+            player.Play(animationKey);
+            return;
         }
 
-        pulse.Play();
+        PlayPulse(visual, animationKey);
+    }
+
+    private static void PlayPulse(Transform visual, string animationKey)
+    {
+        var pulse = visual.GetComponent<CombatPulse>();
+        if (pulse == null)
+        {
+            pulse = visual.gameObject.AddComponent<CombatPulse>();
+        }
+
+        pulse.Play(animationKey);
     }
 }
