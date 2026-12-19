@@ -19,4 +19,5 @@
 - Login stays thin and owns the account-wide character roster.
 - Each Game Server is one process and one world.
 - More players are handled by starting more Game Server containers.
-- Game Servers use async sockets, pooled buffers, a fixed tick, nearby broadcasts, and batched persistence.
+- Game Servers use async sockets, pooled buffers, a 20 Hz fixed tick, nearby broadcasts, and batched persistence.
+- The Unity client predicts the local character after a move click and interpolates other entities between server snapshots. The Game Server stays authoritative.

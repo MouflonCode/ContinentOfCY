@@ -4,7 +4,7 @@ Continent Of CY is a Mu Online 97D-inspired MMORPG. Players click the ground to 
 
 ## Principles
 
-- Controls stay Mu-like: point to move, right-click to use the selected skill, and the camera always follows the character. F10 toggles right-drag rotate and wheel zoom.
+- Controls stay Mu-like: point to move, right-click to use the selected skill, and the camera always follows the character. F10 toggles right-drag rotate and wheel zoom. Movement is shown smoothly: the local character predicts the click, and other entities interpolate between Game Server snapshots.
 - After the early game, power comes from talents and equipment more than raw stats.
 - Players start on one customizable character and choose a class at level 10.
 - Characters belong to the account and can enter any Game Server.

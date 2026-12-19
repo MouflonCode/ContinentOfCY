@@ -121,10 +121,13 @@ public sealed class GameBootstrap : MonoBehaviour
 
     private async void OnMoveRequested(Vector3 point)
     {
-        if (_game != null)
+        if (_game == null)
         {
-            await _game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = point.x, Z = point.z }.ToPayload());
+            return;
         }
+
+        _world.PredictLocalMove(point);
+        await _game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = point.x, Z = point.z }.ToPayload());
     }
 
     private async void OnAttackRequested(int targetId)

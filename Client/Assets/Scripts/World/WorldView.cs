@@ -28,14 +28,14 @@ public sealed class WorldView : MonoBehaviour
     {
         if (_entities.ContainsKey(spawn.EntityId))
         {
-            UpdateHp(spawn.EntityId, spawn.Hp);
+            Refresh(spawn);
             return;
         }
 
         var body = GameObject.CreatePrimitive(spawn.Kind == EntityKind.Monster ? PrimitiveType.Cube : PrimitiveType.Capsule);
         body.name = spawn.Name;
-        body.transform.position = new Vector3(spawn.X, 1f, spawn.Z);
         PlaceholderLook.Apply(body, ColorFor(spawn));
+        body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z));
         _entities[spawn.EntityId] = body;
     }
 
@@ -50,19 +50,85 @@ public sealed class WorldView : MonoBehaviour
         _entities.Remove(entityId);
     }
 
+    public void PredictLocalMove(Vector3 destination)
+    {
+        if (TryGetMotion(LocalPlayerId, out var motion))
+        {
+            motion.PredictTo(destination);
+        }
+    }
+
     public void Move(EntityMove move)
     {
-        if (_entities.TryGetValue(move.EntityId, out var body))
+        if (TryGetMotion(move.EntityId, out var motion))
         {
-            body.transform.position = new Vector3(move.X, 1f, move.Z);
+            ApplyMove(motion, move);
         }
+    }
+
+    private void ApplyMove(EntityMotion motion, EntityMove move)
+    {
+        var position = new Vector3(move.X, 1f, move.Z);
+        if (move.EntityId == LocalPlayerId)
+        {
+            motion.ApplyLocal(position);
+            return;
+        }
+
+        motion.ApplyRemote(position);
+    }
+
+    private void Update()
+    {
+        var deltaTime = Time.deltaTime;
+        foreach (var body in _entities.Values)
+        {
+            TickMotion(body, deltaTime);
+        }
+    }
+
+    private static void TickMotion(GameObject body, float deltaTime)
+    {
+        var motion = body.GetComponent<EntityMotion>();
+        if (motion != null)
+        {
+            motion.Tick(deltaTime);
+        }
+    }
+
+    private bool TryGetMotion(int entityId, out EntityMotion motion)
+    {
+        motion = null;
+        if (!_entities.TryGetValue(entityId, out var body))
+        {
+            return false;
+        }
+
+        motion = body.GetComponent<EntityMotion>();
+        return motion != null;
     }
 
     public void UpdateHp(int entityId, int hp)
     {
-        if (_entities.TryGetValue(entityId, out var body) && hp <= 0)
+        if (!_entities.TryGetValue(entityId, out var body))
         {
-            body.transform.localScale = new Vector3(1f, 0.3f, 1f);
+            return;
+        }
+
+        body.transform.localScale = hp <= 0 ? new Vector3(1f, 0.3f, 1f) : Vector3.one;
+    }
+
+    private void Refresh(EntitySpawn spawn)
+    {
+        UpdateHp(spawn.EntityId, spawn.Hp);
+        if (spawn.EntityId == LocalPlayerId)
+        {
+            return;
+        }
+
+        if (TryGetMotion(spawn.EntityId, out var motion))
+        {
+            motion.Snap(new Vector3(spawn.X, 1f, spawn.Z));
         }
     }
 

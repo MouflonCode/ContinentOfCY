@@ -6,7 +6,7 @@
 - Shared binary protocol
 - Character create and enter world
 - Account-wide character roster usable on every Game Server
-- Click-to-move
+- Click-to-move with local prediction and remote interpolation
 - Right-click basic attack
 - Follow camera that always tracks the character. F10 toggles right-drag rotate and wheel zoom
 - Local Game Server chat
@@ -21,6 +21,7 @@
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera
+- `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
 - `Client/Assets/Resources/PlaceholderLit.mat`: URP Lit material for placeholder ground and characters
 - `Client/Assets/Plugins/Shared/ContinentOfCY.Shared.dll`: Unity copy of Shared
 

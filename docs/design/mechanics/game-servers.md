@@ -10,4 +10,4 @@
 
 ## Slice status
 
-Implemented with Lorencia-1 and Lorencia-2.
+Implemented with Lorencia-1 and Lorencia-2. Each Game Server simulates movement on a 20 Hz tick and broadcasts authoritative positions.

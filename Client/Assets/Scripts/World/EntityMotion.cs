@@ -1,0 +1,195 @@
+using UnityEngine;
+
+public sealed class EntityMotion : MonoBehaviour
+{
+    private const float Speed = 6f;
+    private const float Height = 1f;
+    private const float ArriveDistance = 0.05f;
+    private const float IdleIgnoreDistance = 0.45f;
+    private const float SnapDistance = 2.5f;
+    private const float TurnSpeed = 14f;
+    private const float MinBlendSeconds = 0.04f;
+    private const float MaxBlendSeconds = 0.12f;
+    private const float DefaultBlendSeconds = 0.05f;
+
+    private Vector3 _blendFrom;
+    private Vector3 _blendTo;
+    private Vector3 _destination;
+    private Vector3 _serverPosition;
+    private float _blendElapsed;
+    private float _blendDuration = DefaultBlendSeconds;
+    private float _lastServerTime;
+    private bool _predicting;
+    private bool _hasDestination;
+
+    public void Snap(Vector3 position)
+    {
+        var grounded = Ground(position);
+        transform.position = grounded;
+        _blendFrom = grounded;
+        _blendTo = grounded;
+        _serverPosition = grounded;
+        _blendElapsed = _blendDuration;
+        _predicting = false;
+        _hasDestination = false;
+    }
+
+    public void ApplyRemote(Vector3 position)
+    {
+        BeginBlend(Ground(position));
+    }
+
+    public void ApplyLocal(Vector3 position)
+    {
+        _serverPosition = Ground(position);
+        if (_hasDestination)
+        {
+            CorrectIfFar(_serverPosition);
+            return;
+        }
+
+        CorrectIdle(_serverPosition);
+    }
+
+    public void PredictTo(Vector3 destination)
+    {
+        _destination = Ground(destination);
+        _hasDestination = true;
+        _predicting = true;
+    }
+
+    public void Tick(float deltaTime)
+    {
+        if (_predicting)
+        {
+            PredictStep(deltaTime);
+            return;
+        }
+
+        BlendStep(deltaTime);
+    }
+
+    private void CorrectIfFar(Vector3 target)
+    {
+        if (HorizontalDistance(transform.position, target) <= SnapDistance)
+        {
+            return;
+        }
+
+        transform.position = target;
+    }
+
+    private void CorrectIdle(Vector3 target)
+    {
+        var error = HorizontalDistance(transform.position, target);
+        if (error <= IdleIgnoreDistance)
+        {
+            return;
+        }
+
+        if (error > SnapDistance)
+        {
+            Snap(target);
+            return;
+        }
+
+        BeginBlend(target);
+    }
+
+    private void BeginBlend(Vector3 target)
+    {
+        _serverPosition = target;
+        _blendFrom = transform.position;
+        _blendTo = target;
+        _blendDuration = NextBlendDuration();
+        _blendElapsed = 0f;
+        _lastServerTime = Time.time;
+    }
+
+    private float NextBlendDuration()
+    {
+        if (_lastServerTime <= 0f)
+        {
+            return DefaultBlendSeconds;
+        }
+
+        return Mathf.Clamp(Time.time - _lastServerTime, MinBlendSeconds, MaxBlendSeconds);
+    }
+
+    private void PredictStep(float deltaTime)
+    {
+        if (!_hasDestination)
+        {
+            _predicting = false;
+            return;
+        }
+
+        MoveToward(_destination, deltaTime);
+        if (HorizontalDistance(transform.position, _destination) > ArriveDistance)
+        {
+            return;
+        }
+
+        transform.position = _destination;
+        if (HorizontalDistance(_serverPosition, _destination) <= ArriveDistance)
+        {
+            _predicting = false;
+            _hasDestination = false;
+        }
+    }
+
+    private void BlendStep(float deltaTime)
+    {
+        if (_blendElapsed >= _blendDuration)
+        {
+            return;
+        }
+
+        _blendElapsed += deltaTime;
+        var t = Mathf.Clamp01(_blendElapsed / _blendDuration);
+        var next = Vector3.Lerp(_blendFrom, _blendTo, t);
+        Face(next - transform.position, deltaTime);
+        transform.position = next;
+    }
+
+    private void MoveToward(Vector3 destination, float deltaTime)
+    {
+        var offset = destination - transform.position;
+        offset.y = 0f;
+        var distance = offset.magnitude;
+        if (distance <= ArriveDistance)
+        {
+            return;
+        }
+
+        var step = Mathf.Min(distance, Speed * deltaTime);
+        var next = transform.position + offset / distance * step;
+        Face(offset, deltaTime);
+        transform.position = next;
+    }
+
+    private void Face(Vector3 direction, float deltaTime)
+    {
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        var look = Quaternion.LookRotation(direction.normalized, Vector3.up);
+        var blend = 1f - Mathf.Exp(-TurnSpeed * deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, blend);
+    }
+
+    private static Vector3 Ground(Vector3 position)
+    {
+        return new Vector3(position.x, Height, position.z);
+    }
+
+    private static float HorizontalDistance(Vector3 a, Vector3 b)
+    {
+        var dx = a.x - b.x;
+        var dz = a.z - b.z;
+        return Mathf.Sqrt(dx * dx + dz * dz);
+    }
+}

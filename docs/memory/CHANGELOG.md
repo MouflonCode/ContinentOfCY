@@ -2,6 +2,8 @@
 
 ## 2026-12-19
 
+- Local movement no longer rubberbands after arriving or attacking. The client keeps predicting until the Game Server confirms arrival, ignores small late local snapshots, and remote interpolation holds at the latest snapshot instead of overshooting. Dummy respawn also restores the placeholder scale.
+- Movement is now smooth on the client. `Client/Assets/Scripts/World/EntityMotion.cs` interpolates remote entities between Game Server snapshots and predicts the local character immediately after a click. The Game Server tick in `Server/ContinentOfCY.Game/GameLoop.cs` now runs at 20 Hz and uses elapsed time so movement speed stays stable.
 - Camera follow now stays on while the character moves. F10 toggles right-drag rotate and wheel zoom instead of unlocking the camera.
 - Player builds now assign a URP Lit material from `Client/Assets/Resources/PlaceholderLit.mat` to the ground and placeholder characters. Runtime primitives were using the built-in default shader, which stripped to magenta and hid the character.
 - Added a Mu-style follow camera in `Client/Assets/Scripts/World/FollowCamera.cs`. The camera tracks the local character, right-drag rotates, the wheel zooms, and F10 toggles follow. A short right click still attacks so combat stays on the same button.
