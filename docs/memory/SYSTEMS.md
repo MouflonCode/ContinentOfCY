@@ -8,6 +8,7 @@
 - Account-wide character roster usable on every Game Server
 - Click-to-move with local prediction and remote interpolation
 - Right-click basic attack
+- World health bars above enemies and other targets
 - Follow camera that always tracks the character. F10 toggles right-drag rotate and wheel zoom
 - Local Game Server chat
 - Headless stress clients
@@ -22,6 +23,7 @@
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera
 - `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
+- `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
 - `Client/Assets/Resources/PlaceholderLit.mat`: URP Lit material for placeholder ground and characters
 - `Client/Assets/Plugins/Shared/ContinentOfCY.Shared.dll`: Unity copy of Shared
 

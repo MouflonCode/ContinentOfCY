@@ -15,7 +15,8 @@ Keep Mu 97D-style controls.
 - When that mode is on, hold the right mouse button and drag to rotate the camera around the character, and use the mouse wheel to zoom in and out.
 - The vertical slice ships one selected skill: basic attack.
 - The Game Server is authoritative for movement and damage.
+- Enemies and other targets show a health bar above the body. The bar drops as the target takes damage and disappears when the target dies.
 
 ## Slice status
 
-Implemented with placeholder characters and one dummy monster. Left click moves on the ground, with local prediction and remote interpolation. A short right click attacks the clicked entity. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.
+Implemented with placeholder characters and one dummy monster. Left click moves on the ground, with local prediction and remote interpolation. A short right click attacks the clicked entity. The dummy and other non-local entities show a health bar that drops with damage and hides on death. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.

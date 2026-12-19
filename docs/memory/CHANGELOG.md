@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Enemies and other targets now show a world health bar above the body. `Client/Assets/Scripts/World/EntityHealthBar.cs` fills from spawn HP and shrinks on combat events. The bar hides when the target dies and returns when the dummy respawns.
 - Local movement no longer rubberbands after arriving or attacking. The client keeps predicting until the Game Server confirms arrival, ignores small late local snapshots, and remote interpolation holds at the latest snapshot instead of overshooting. Dummy respawn also restores the placeholder scale.
 - Movement is now smooth on the client. `Client/Assets/Scripts/World/EntityMotion.cs` interpolates remote entities between Game Server snapshots and predicts the local character immediately after a click. The Game Server tick in `Server/ContinentOfCY.Game/GameLoop.cs` now runs at 20 Hz and uses elapsed time so movement speed stays stable.
 - Camera follow now stays on while the character moves. F10 toggles right-drag rotate and wheel zoom instead of unlocking the camera.

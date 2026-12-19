@@ -36,7 +36,18 @@ public sealed class WorldView : MonoBehaviour
         body.name = spawn.Name;
         PlaceholderLook.Apply(body, ColorFor(spawn));
         body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z));
+        AttachHealth(body, spawn);
         _entities[spawn.EntityId] = body;
+    }
+
+    private void AttachHealth(GameObject body, EntitySpawn spawn)
+    {
+        if (spawn.EntityId == LocalPlayerId)
+        {
+            return;
+        }
+
+        body.AddComponent<EntityHealthBar>().Bind(spawn.Hp, spawn.MaxHp);
     }
 
     public void Despawn(int entityId)
@@ -116,6 +127,11 @@ public sealed class WorldView : MonoBehaviour
         }
 
         body.transform.localScale = hp <= 0 ? new Vector3(1f, 0.3f, 1f) : Vector3.one;
+        var bar = body.GetComponent<EntityHealthBar>();
+        if (bar != null)
+        {
+            bar.SetHp(hp);
+        }
     }
 
     private void Refresh(EntitySpawn spawn)
@@ -141,13 +157,18 @@ public sealed class WorldView : MonoBehaviour
 
         foreach (var pair in _entities)
         {
-            if (pair.Value == hit.collider.gameObject)
+            if (OwnsHit(pair.Value, hit.collider.gameObject))
             {
                 return pair.Key;
             }
         }
 
         return null;
+    }
+
+    private static bool OwnsHit(GameObject body, GameObject hit)
+    {
+        return hit == body || hit.transform.IsChildOf(body.transform);
     }
 
     private static Color ColorFor(EntitySpawn spawn)
