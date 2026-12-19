@@ -2,6 +2,8 @@
 
 ## 2026-12-19
 
+- Damage popups now keep rising while they fade instead of dropping back down. `FloatingCombatMotion` uses an upward drift.
+- Damage you deal now appears above the enemy, and damage you take appears above your character. Nearby fights between other players stay silent. `Client/Assets/Scripts/Combat/` pools TextMeshPro popups on a Screen Space Overlay canvas, styles live in `Client/Assets/Resources/CombatText/`, and Miss is a ready label path for later accuracy and item work.
 - Monster aggro radius, leash radius, home radius, and walk speed are now spawn-file attributes. Defaults are 6, 12, 16, and 3.5 so a nearby pack is slower than the player and can be fought or fled. Missing values fill from `EnemyDefaults`, and each player aggro query uses the world's largest aggro radius before each monster applies its own range.
 - Monsters now aggro a nearby player, chase, and attack, then de-aggro and walk home when the player flees. Acquisition starts from players and the spatial hash, only busy monsters stay on the chase list, and chase uses direct steering on the open test map so thousands of monsters stay cheap. Aggro lives in `AggroService`, spawn files give dummies a real base attack, and the HUD shows local HP.
 - Long diagonal hold-to-move no longer rubberbands. The old 512-node A* budget failed on far off-axis walks, so the client and Game Server disagreed and snapped back and forth. Path search now prefers the straighter equal-cost step, the node budget is 4096, a failed player search retries, and a local snap catches the predicted path up to the nearest remaining waypoint.

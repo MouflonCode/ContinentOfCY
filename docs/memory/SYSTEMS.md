@@ -15,6 +15,7 @@
 - Spatial-hash Area of Interest with enter and leave spawn/despawn
 - Generated Game Server keys, Postgres registration, and heartbeats so Login lists only live worlds
 - World health bars above enemies, other players, and the local character
+- Floating damage numbers above the target when the local player deals or takes a hit
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
 - Follow camera that always tracks the character. F10 toggles right-drag rotate and wheel zoom
@@ -54,6 +55,8 @@
 - `Client/Assets/Scripts/World/GroundMarks.cs`: grid and posts that make movement visible on the large test map
 - `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
 - `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
+- `Client/Assets/Scripts/Combat/`: pooled floating combat text, damage styles, and the Miss-ready event path
+- `Client/Assets/Resources/CombatText/`: damage style assets and catalog
 - `Client/Assets/Scripts/World/EntityPresence.cs`: placeholder death fall and spawn rise
 - `Client/Assets/Scripts/World/EntityNamePlate.cs`: billboard name plate above entities
 - `Client/Assets/Scripts/World/NamePlateVisual.cs`: Mu, card, and classic name plate drawing

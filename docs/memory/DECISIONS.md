@@ -27,4 +27,5 @@
 - Each player sees only entities inside Area of Interest. Enter radius is 40, leave radius is 46. A spatial hash keeps visibility and broadcasts proportional to nearby entities.
 - Player and NPC name plates stay visible. Monster names appear on hover, while targeted, or briefly after combat, and hide at 0 HP.
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate. Players can cycle Mu, Card, and Classic, and choose S/M/L size. The choice is remembered on the client.
+- Floating combat text shows damage the local player deals above the enemy and damage the local player takes above the character. Nearby fights between other players stay silent. Popups rise and fade upward. Miss text is client-ready and waits until combat can miss.
 - Until later milestones, class lock, talents, item plus levels, and friends exist as design docs only.

@@ -38,6 +38,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _input = gameObject.AddComponent<ClickInput>();
         _camera = gameObject.AddComponent<FollowCamera>();
         _stick = gameObject.AddComponent<MoveStick>();
+        gameObject.AddComponent<FloatingCombatTextManager>();
         CreateWorldObjects();
     }
 
@@ -239,7 +240,23 @@ public sealed class GameBootstrap : MonoBehaviour
         _world.UpdateHp(combat.TargetId, combat.TargetHp);
         _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
         ShowLocalHp(combat);
+        ShowCombatText(combat);
         _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
+    }
+
+    private void ShowCombatText(CombatEvent combat)
+    {
+        if (!_world.TryGetBody(combat.TargetId, out var target))
+        {
+            return;
+        }
+
+        if (!CombatTextMapper.TryMap(combat, _world.LocalPlayerId, target, out var request))
+        {
+            return;
+        }
+
+        CombatTextEvents.Raise(request);
     }
 
     private void ShowLocalHp(CombatEvent combat)

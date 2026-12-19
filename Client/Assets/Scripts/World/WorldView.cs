@@ -18,8 +18,13 @@ public sealed class WorldView : MonoBehaviour
 
     public bool TryGetLocalBody(out Transform body)
     {
+        return TryGetBody(LocalPlayerId, out body);
+    }
+
+    public bool TryGetBody(int entityId, out Transform body)
+    {
         body = null;
-        if (!_entities.TryGetValue(LocalPlayerId, out var entity))
+        if (!_entities.TryGetValue(entityId, out var entity))
         {
             return false;
         }

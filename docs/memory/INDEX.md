@@ -16,4 +16,4 @@ Read this file before changing the project.
 
 ## Current milestone
 
-Playable vertical slice: login, Game Server select from live registrations, character create, enlarged test map, hold-to-move with pathfinding, right-click attack with hold-to-repeat cooldown, target health bars, name plates, visible dummy death and respawn, per-server enemy spawn config, idle enemy roaming with pathfinding, monster aggro chase and leash, Area of Interest visibility, follow camera, local chat, headless bots.
+Playable vertical slice: login, Game Server select from live registrations, character create, enlarged test map, hold-to-move with pathfinding, right-click attack with hold-to-repeat cooldown, target health bars, floating damage numbers, name plates, visible dummy death and respawn, per-server enemy spawn config, idle enemy roaming with pathfinding, monster aggro chase and leash, Area of Interest visibility, follow camera, local chat, headless bots.
