@@ -16,4 +16,4 @@ Read this file before changing the project.
 
 ## Current milestone
 
-Playable vertical slice: login, Game Server select, character create, test map, click-to-move, right-click attack, target health bars, name plates, follow camera, local chat, headless bots.
+Playable vertical slice: login, Game Server select, character create, test map, click-to-move, right-click attack with hold-to-repeat cooldown, target health bars, name plates, follow camera, local chat, headless bots.

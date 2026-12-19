@@ -4,8 +4,8 @@ public static class NamePlateThemes
 {
     public static readonly NamePlateTheme[] All =
     {
-        Modern(),
-        Minimal(),
+        Mu(),
+        Card(),
         Classic()
     };
 
@@ -14,34 +14,37 @@ public static class NamePlateThemes
         return All[Mathf.Clamp(index, 0, All.Length - 1)];
     }
 
-    private static NamePlateTheme Modern()
+    private static NamePlateTheme Mu()
     {
         return new NamePlateTheme
         {
-            Name = "Modern",
+            Name = "Mu",
             ShowBack = true,
-            ShowShadow = true,
-            ShowAccent = true,
-            BackColor = new Color(0.06f, 0.07f, 0.09f),
-            PlayerText = new Color(0.95f, 0.97f, 1f),
-            MonsterText = new Color(1f, 0.84f, 0.38f),
-            PlayerAccent = new Color(0.45f, 0.78f, 1f),
-            MonsterAccent = new Color(1f, 0.55f, 0.22f),
-            CharacterSize = 0.11f
+            ShowShadow = false,
+            ShowOutline = false,
+            ShowAccent = false,
+            BackColor = new Color(0.03f, 0.04f, 0.06f, 0.48f),
+            PlayerText = new Color(0.31f, 0.78f, 0.91f),
+            MonsterText = new Color(1f, 0.86f, 0.28f),
+            CharacterSize = 0.045f
         };
     }
 
-    private static NamePlateTheme Minimal()
+    private static NamePlateTheme Card()
     {
         return new NamePlateTheme
         {
-            Name = "Minimal",
-            ShowBack = false,
+            Name = "Card",
+            ShowBack = true,
             ShowShadow = true,
-            ShowAccent = false,
-            PlayerText = Color.white,
-            MonsterText = new Color(1f, 0.9f, 0.55f),
-            CharacterSize = 0.1f
+            ShowOutline = false,
+            ShowAccent = true,
+            BackColor = new Color(0.06f, 0.07f, 0.09f, 0.52f),
+            PlayerText = new Color(0.95f, 0.97f, 1f),
+            MonsterText = new Color(1f, 0.84f, 0.38f),
+            PlayerAccent = new Color(0.45f, 0.78f, 1f, 0.85f),
+            MonsterAccent = new Color(1f, 0.55f, 0.22f, 0.85f),
+            CharacterSize = 0.048f
         };
     }
 
@@ -50,12 +53,14 @@ public static class NamePlateThemes
         return new NamePlateTheme
         {
             Name = "Classic",
-            ShowBack = false,
+            ShowBack = true,
             ShowShadow = false,
+            ShowOutline = false,
             ShowAccent = false,
+            BackColor = new Color(0.03f, 0.04f, 0.06f, 0.48f),
             PlayerText = Color.white,
             MonsterText = new Color(1f, 0.86f, 0.28f),
-            CharacterSize = 0.12f
+            CharacterSize = 0.05f
         };
     }
 }

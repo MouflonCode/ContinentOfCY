@@ -7,10 +7,10 @@
 - Character create and enter world
 - Account-wide character roster usable on every Game Server
 - Click-to-move with local prediction and remote interpolation
-- Right-click basic attack
+- Right-click basic attack, including hold-to-repeat on a configurable cooldown
 - World health bars above enemies and other targets
 - Name plates: players and NPCs always, monsters on hover, target, or combat
-- Name plate style and size customization, remembered on the client
+- Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
 - Follow camera that always tracks the character. F10 toggles right-drag rotate and wheel zoom
 - Local Game Server chat
 - Headless stress clients
@@ -24,13 +24,18 @@
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera
+- `Client/Assets/Scripts/World/AttackHold.cs`: client attack pacing while the right button is held
+- `Shared/ContinentOfCY.Shared/Combat/`: skill ids, cooldown floor, and hold-repeat rules
+- `Server/ContinentOfCY.Game/AttackService.cs`: authoritative swing and cooldown checks
+- `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
 - `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
 - `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
 - `Client/Assets/Scripts/World/EntityNamePlate.cs`: billboard name plate above entities
-- `Client/Assets/Scripts/World/NamePlateVisual.cs`: modern, minimal, and classic name plate drawing
+- `Client/Assets/Scripts/World/NamePlateVisual.cs`: Mu, card, and classic name plate drawing
 - `Client/Assets/Scripts/World/NamePlateSettings.cs`: remembered name plate style and size
 - `Client/Assets/Scripts/World/NamePlateTracker.cs`: hover, target, and combat name visibility
 - `Client/Assets/Resources/PlaceholderLit.mat`: URP Lit material for placeholder ground and characters
+- `Client/Assets/Resources/PlaceholderTransparent.mat`: transparent URP Lit material for name plate backs
 - `Client/Assets/Plugins/Shared/ContinentOfCY.Shared.dll`: Unity copy of Shared
 
 ## Runtime

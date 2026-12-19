@@ -5,6 +5,7 @@ public sealed class NamePlateTheme
     public string Name { get; set; } = string.Empty;
     public bool ShowBack { get; set; }
     public bool ShowShadow { get; set; }
+    public bool ShowOutline { get; set; }
     public bool ShowAccent { get; set; }
     public Color BackColor { get; set; }
     public Color PlayerText { get; set; }

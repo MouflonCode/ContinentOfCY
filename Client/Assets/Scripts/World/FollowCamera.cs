@@ -23,6 +23,8 @@ public sealed class FollowCamera : MonoBehaviour
     public event Action<bool> OrbitChanged;
     public bool OrbitEnabled { get; private set; }
     public bool RightClickReleasedWithoutDrag { get; private set; }
+    public bool RightButtonHeld { get; private set; }
+    public bool RightDragActive { get; private set; }
 
     private float _yaw;
     private float _pitch = DefaultPitch;
@@ -39,6 +41,8 @@ public sealed class FollowCamera : MonoBehaviour
     private void Update()
     {
         RightClickReleasedWithoutDrag = false;
+        RightButtonHeld = false;
+        RightDragActive = false;
         if (!CanReadInput())
         {
             return;
@@ -111,6 +115,9 @@ public sealed class FollowCamera : MonoBehaviour
             RightClickReleasedWithoutDrag = !_rightDragged;
             _rightDragged = false;
         }
+
+        RightButtonHeld = mouse.rightButton.isPressed;
+        RightDragActive = RightButtonHeld && _rightDragged;
     }
 
     private void BeginRightPress(Vector2 position)

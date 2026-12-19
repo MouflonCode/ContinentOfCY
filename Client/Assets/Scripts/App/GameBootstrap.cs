@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using ContinentOfCY.Shared.Combat;
 using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Protocol;
 using UnityEngine;
@@ -135,7 +136,7 @@ public sealed class GameBootstrap : MonoBehaviour
         if (_game != null)
         {
             _world.NamePlates.SetTarget(targetId);
-            await _game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = targetId }.ToPayload());
+            await _game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = targetId, SkillId = SkillId.BasicAttack }.ToPayload());
         }
     }
 
@@ -200,6 +201,7 @@ public sealed class GameBootstrap : MonoBehaviour
 
         _world.SetLocalPlayer(response.Character.Id);
         _world.Spawn(LocalSpawn(response.Character));
+        _input.AttackCooldownMs = JoinCooldownMs(response);
         _loginView.Hide();
         _hud.Show();
         _input.EnabledInput = true;
@@ -212,6 +214,11 @@ public sealed class GameBootstrap : MonoBehaviour
         _world.UpdateHp(combat.TargetId, combat.TargetHp);
         _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
         _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
+    }
+
+    private static int JoinCooldownMs(JoinWorldResponse response)
+    {
+        return response.AttackCooldownMs > 0 ? response.AttackCooldownMs : CombatTiming.DefaultAttackCooldownMs;
     }
 
     private static EntitySpawn LocalSpawn(CharacterInfo character)

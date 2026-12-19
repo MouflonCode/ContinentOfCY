@@ -9,12 +9,21 @@ public sealed class GameClientHandler
     private readonly GameWorld _world;
     private readonly GameBroadcaster _broadcaster;
     private readonly JoinService _join;
+    private readonly AttackService _attacks;
+    private readonly CombatSettings _combat;
 
-    public GameClientHandler(GameWorld world, GameBroadcaster broadcaster, JoinService join)
+    public GameClientHandler(
+        GameWorld world,
+        GameBroadcaster broadcaster,
+        JoinService join,
+        AttackService attacks,
+        CombatSettings combat)
     {
         _world = world;
         _broadcaster = broadcaster;
         _join = join;
+        _attacks = attacks;
+        _combat = combat;
     }
 
     public async Task RunAsync(TcpGameConnection connection, CancellationToken cancellationToken)
@@ -55,7 +64,7 @@ public sealed class GameClientHandler
         var entity = _world.AddPlayer(character);
         var session = new GameSession(connection, entity);
         _world.Attach(session);
-        var ok = new JoinWorldResponse { Success = true, Message = "OK", Character = character };
+        var ok = JoinOk(character, entity);
         await connection.SendAsync(Opcode.JoinWorldResponse, ok.ToPayload(), cancellationToken);
         await SendVisibleWorldAsync(session, cancellationToken);
         await _broadcaster.SendNearbyAsync(entity, Opcode.EntitySpawn, WorldPackets.ToSpawn(entity).ToPayload(), cancellationToken);
@@ -95,25 +104,43 @@ public sealed class GameClientHandler
 
     private async Task AttackAsync(GameSession session, AttackIntent intent, CancellationToken cancellationToken)
     {
-        var target = _world.Find(intent.TargetId);
-        if (target == null || !CombatResolver.TryHit(session.Entity, target, out var damage))
+        var combat = _attacks.TryAttack(session.Entity, intent, Environment.TickCount64);
+        if (combat == null)
         {
             return;
         }
 
-        var combat = new CombatEvent
-        {
-            AttackerId = session.Entity.Id,
-            TargetId = target.Id,
-            Damage = damage,
-            TargetHp = target.Hp
-        };
         await _broadcaster.SendNearbyAsync(session.Entity, Opcode.CombatEvent, combat.ToPayload(), cancellationToken);
-        if (target.Hp == 0 && target.Kind == EntityKind.Monster)
+        await RespawnIfNeededAsync(combat.TargetId, cancellationToken);
+    }
+
+    private async Task RespawnIfNeededAsync(int targetId, CancellationToken cancellationToken)
+    {
+        var target = _world.Find(targetId);
+        if (target == null || !NeedsRespawn(target))
         {
-            target.Hp = target.MaxHp;
-            await _broadcaster.SendNearbyAsync(target, Opcode.EntitySpawn, WorldPackets.ToSpawn(target).ToPayload(), cancellationToken);
+            return;
         }
+
+        target.Hp = target.MaxHp;
+        await _broadcaster.SendNearbyAsync(target, Opcode.EntitySpawn, WorldPackets.ToSpawn(target).ToPayload(), cancellationToken);
+    }
+
+    private static bool NeedsRespawn(WorldEntity? target)
+    {
+        return target != null && target.Hp == 0 && target.Kind == EntityKind.Monster;
+    }
+
+    private JoinWorldResponse JoinOk(CharacterInfo character, WorldEntity entity)
+    {
+        return new JoinWorldResponse
+        {
+            Success = true,
+            Message = "OK",
+            Character = character,
+            AttackCooldownMs = _combat.JoinCooldownMs(entity),
+            MinAttackCooldownMs = _combat.MinAttackCooldownMs
+        };
     }
 
     private async Task ChatAsync(GameSession session, ChatSend chat, CancellationToken cancellationToken)

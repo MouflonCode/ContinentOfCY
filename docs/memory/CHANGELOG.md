@@ -2,7 +2,9 @@
 
 ## 2026-12-19
 
-- Name plates now use a modern card style by default, with Minimal and Classic presets plus small, medium, and large sizes. `NamePlateSettings` remembers the choice, F8 cycles style, and the HUD has Style and Size buttons.
+- Attacks now have a configurable cooldown. Holding right click over an enemy repeats basic attack, the Game Server rejects swings that arrive too soon, and `ATTACK_COOLDOWN_MS` plus `MIN_ATTACK_COOLDOWN_MS` set the interval and the attack-speed floor. Shared timing lives in `Shared/ContinentOfCY.Shared/Combat/`, server checks live in `AttackService`, and the client paces holds in `AttackHold`.
+- Name plates now use smaller text and a translucent dark plate behind the name so the label stays readable without dominating the character. `NamePlateThemes` shrinks the default size, and `PlaceholderLook.ApplyTransparent` draws the plate with `Client/Assets/Resources/PlaceholderTransparent.mat`.
+- Name plates now default to a Mu-like floating cyan name with a dark outline, matching the reference look. Card and Classic remain optional styles, and size can still be changed. Existing plates rebuild when the style changes.
 - Name plates now sit above characters. Player and NPC names stay visible. Monster names appear on hover, while targeted, or for a few seconds after combat. `Client/Assets/Scripts/World/EntityNamePlate.cs` draws the billboard text, and `NamePlateTracker` applies the visibility rules.
 - Enemies and other targets now show a world health bar above the body. `Client/Assets/Scripts/World/EntityHealthBar.cs` fills from spawn HP and shrinks on combat events. The bar hides when the target dies and returns when the dummy respawns.
 - Local movement no longer rubberbands after arriving or attacking. The client keeps predicting until the Game Server confirms arrival, ignores small late local snapshots, and remote interpolation holds at the latest snapshot instead of overshooting. Dummy respawn also restores the placeholder scale.

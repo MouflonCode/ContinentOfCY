@@ -118,7 +118,7 @@ public sealed class BotSession
             var x = (float)(random.NextDouble() * 10 - 5);
             var z = (float)(random.NextDouble() * 10 - 5);
             await game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = x, Z = z }.ToPayload(), cancellationToken);
-            await game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = 1_000_000 }.ToPayload(), cancellationToken);
+            await game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = 1_000_000, SkillId = 0 }.ToPayload(), cancellationToken);
             await game.SendAsync(Opcode.ChatSend, new ChatSend { Text = $"bot {_index} online" }.ToPayload(), cancellationToken);
             await DrainAsync(game, cancellationToken);
             await Task.Delay(1000, cancellationToken);

@@ -7,6 +7,7 @@ public sealed class NamePlateVisual
     private Transform _accent;
     private TextMesh _label;
     private TextMesh _shadow;
+    private readonly TextMesh[] _outline = new TextMesh[4];
     private NamePlateTheme _theme;
     private string _name = string.Empty;
     private bool _alwaysVisible;
@@ -24,6 +25,7 @@ public sealed class NamePlateVisual
         Clear();
         CreateLabel();
         CreateShadow();
+        CreateOutline();
         CreateBack();
         CreateAccent();
         _root.localScale = Vector3.one * NamePlateSettings.Scale;
@@ -41,7 +43,23 @@ public sealed class NamePlateVisual
             return;
         }
 
-        _shadow = CreateText("Shadow", new Color(0f, 0f, 0f, 0.7f), new Vector3(0.015f, -0.015f, 0.01f));
+        var offset = _theme.CharacterSize * 0.15f;
+        _shadow = CreateText("Shadow", new Color(0f, 0f, 0f, 0.7f), new Vector3(offset, -offset, 0.01f));
+    }
+
+    private void CreateOutline()
+    {
+        if (!_theme.ShowOutline)
+        {
+            return;
+        }
+
+        var color = new Color(0.02f, 0.05f, 0.08f, 0.95f);
+        var offset = _theme.CharacterSize * 0.12f;
+        _outline[0] = CreateText("OutlineL", color, new Vector3(-offset, 0f, 0.01f));
+        _outline[1] = CreateText("OutlineR", color, new Vector3(offset, 0f, 0.01f));
+        _outline[2] = CreateText("OutlineU", color, new Vector3(0f, offset, 0.01f));
+        _outline[3] = CreateText("OutlineD", color, new Vector3(0f, -offset, 0.01f));
     }
 
     private void CreateBack()
@@ -103,7 +121,7 @@ public sealed class NamePlateVisual
         var plate = GameObject.CreatePrimitive(PrimitiveType.Cube);
         plate.name = objectName;
         StripCollider(plate);
-        PlaceholderLook.Apply(plate, color);
+        PlaceholderLook.ApplyTransparent(plate, color);
         plate.transform.SetParent(_root, false);
         plate.transform.localScale = scale;
         plate.transform.localPosition = localPosition;
@@ -113,13 +131,13 @@ public sealed class NamePlateVisual
     private Vector3 BackScale()
     {
         var size = LabelSize();
-        return new Vector3(size.x + 0.22f, size.y + 0.12f, 0.04f);
+        return new Vector3(size.x + 0.08f, size.y + 0.045f, 0.02f);
     }
 
     private Vector3 AccentScale()
     {
         var size = LabelSize();
-        return new Vector3(size.x + 0.22f, 0.035f, 0.045f);
+        return new Vector3(size.x + 0.08f, 0.018f, 0.022f);
     }
 
     private Vector3 BackPosition()
@@ -163,29 +181,27 @@ public sealed class NamePlateVisual
 
     private void Clear()
     {
-        DestroyChild(_back);
-        DestroyChild(_accent);
-        DestroyLabel(_label);
-        DestroyLabel(_shadow);
+        DestroyRootChildren();
+        ClearOutline();
         _back = null;
         _accent = null;
         _label = null;
         _shadow = null;
     }
 
-    private static void DestroyChild(Transform child)
+    private void DestroyRootChildren()
     {
-        if (child != null)
+        for (var i = _root.childCount - 1; i >= 0; i--)
         {
-            Object.Destroy(child.gameObject);
+            Object.DestroyImmediate(_root.GetChild(i).gameObject);
         }
     }
 
-    private static void DestroyLabel(TextMesh label)
+    private void ClearOutline()
     {
-        if (label != null)
+        for (var i = 0; i < _outline.Length; i++)
         {
-            Object.Destroy(label.gameObject);
+            _outline[i] = null;
         }
     }
 

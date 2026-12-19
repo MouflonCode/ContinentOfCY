@@ -12,7 +12,9 @@ await DatabaseBootstrap.EnsureCreatedAsync(connectionString, CancellationToken.N
 var world = new GameWorld();
 var broadcaster = new GameBroadcaster(world);
 var join = new JoinService(connectionString, gameServerId);
-var handler = new GameClientHandler(world, broadcaster, join);
+var combat = CombatSettings.FromEnv();
+var attacks = new AttackService(world, combat);
+var handler = new GameClientHandler(world, broadcaster, join, attacks, combat);
 var loop = new GameLoop(world, broadcaster);
 var host = new GameHost(handler, port, name);
 

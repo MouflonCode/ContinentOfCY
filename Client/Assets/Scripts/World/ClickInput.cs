@@ -10,6 +10,13 @@ public sealed class ClickInput : MonoBehaviour
     public Camera WorldCamera;
     public FollowCamera FollowCamera;
     public bool EnabledInput;
+    public int AttackCooldownMs
+    {
+        get => _hold.CooldownMs;
+        set => _hold.CooldownMs = value;
+    }
+
+    private readonly AttackHold _hold = new AttackHold();
 
     private void Update()
     {
@@ -25,10 +32,7 @@ public sealed class ClickInput : MonoBehaviour
             TryMove();
         }
 
-        if (FollowCamera != null && FollowCamera.RightClickReleasedWithoutDrag)
-        {
-            TryAttack();
-        }
+        TryAttack();
     }
 
     private bool CanReadInput()
@@ -38,8 +42,7 @@ public sealed class ClickInput : MonoBehaviour
 
     private void TrackHover()
     {
-        var ray = WorldCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        World.NamePlates.SetHovered(World.FindTarget(ray));
+        World.NamePlates.SetHovered(FindTarget());
     }
 
     private void TryMove()
@@ -53,11 +56,27 @@ public sealed class ClickInput : MonoBehaviour
 
     private void TryAttack()
     {
-        var ray = WorldCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-        var target = World.FindTarget(ray);
-        if (target.HasValue)
+        if (!_hold.TryBeginSwing(IsHoldingAttack(), IsCameraDragging(), FindTarget(), out var targetId))
         {
-            AttackRequested?.Invoke(target.Value);
+            return;
         }
+
+        AttackRequested?.Invoke(targetId);
+    }
+
+    private int? FindTarget()
+    {
+        var ray = WorldCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+        return World.FindTarget(ray);
+    }
+
+    private bool IsHoldingAttack()
+    {
+        return FollowCamera != null && FollowCamera.RightButtonHeld;
+    }
+
+    private bool IsCameraDragging()
+    {
+        return FollowCamera != null && FollowCamera.RightDragActive;
     }
 }

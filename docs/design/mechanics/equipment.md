@@ -10,6 +10,7 @@
 ## Power
 
 - Equipment can buff base stats.
+- Later attack-speed bonuses can shorten skill cooldowns, but swings still wait for the configured minimum cooldown.
 - Buffs increase with item level.
 - All items can reach +15.
 - Each plus level increases buffs by a set percent and changes item shine.

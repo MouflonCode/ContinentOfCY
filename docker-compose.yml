@@ -43,6 +43,8 @@ services:
       GAME_PORT: "7201"
       GAME_SERVER_ID: "1"
       GAME_SERVER_NAME: Lorencia-1
+      ATTACK_COOLDOWN_MS: "800"
+      MIN_ATTACK_COOLDOWN_MS: "250"
     ports:
       - "7201:7201"
     depends_on:
@@ -58,6 +60,8 @@ services:
       GAME_PORT: "7202"
       GAME_SERVER_ID: "2"
       GAME_SERVER_NAME: Lorencia-2
+      ATTACK_COOLDOWN_MS: "800"
+      MIN_ATTACK_COOLDOWN_MS: "250"
     ports:
       - "7202:7202"
     depends_on:

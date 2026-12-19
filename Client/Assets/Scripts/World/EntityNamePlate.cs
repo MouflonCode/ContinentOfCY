@@ -2,8 +2,8 @@ using UnityEngine;
 
 public sealed class EntityNamePlate : MonoBehaviour
 {
-    private const float BarOffset = 1.58f;
-    private const float HeadOffset = 1.4f;
+    private const float BarOffset = 1.48f;
+    private const float HeadOffset = 1.22f;
 
     private Transform _root;
     private NamePlateVisual _visual;
@@ -47,6 +47,10 @@ public sealed class EntityNamePlate : MonoBehaviour
     private void OnEnable()
     {
         NamePlateSettings.Changed += Restyle;
+        if (!string.IsNullOrEmpty(_name))
+        {
+            Restyle();
+        }
     }
 
     private void OnDisable()
@@ -103,18 +107,26 @@ public sealed class EntityNamePlate : MonoBehaviour
             return;
         }
 
-        _root = new GameObject("NamePlate").transform;
-        _root.SetParent(transform, false);
+        _root = FindOrCreateRoot();
         _root.localPosition = new Vector3(0f, _aboveHealthBar ? BarOffset : HeadOffset, 0f);
+    }
+
+    private Transform FindOrCreateRoot()
+    {
+        var existing = transform.Find("NamePlate");
+        if (existing != null)
+        {
+            return existing;
+        }
+
+        var created = new GameObject("NamePlate").transform;
+        created.SetParent(transform, false);
+        return created;
     }
 
     private void Restyle()
     {
-        if (_visual == null)
-        {
-            return;
-        }
-
+        EnsureVisuals();
         _visual.Rebuild(_name, _alwaysVisible);
     }
 }

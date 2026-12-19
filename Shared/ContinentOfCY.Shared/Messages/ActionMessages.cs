@@ -25,18 +25,20 @@ namespace ContinentOfCY.Shared.Messages
     public sealed class AttackIntent
     {
         public int TargetId { get; set; }
+        public int SkillId { get; set; }
 
         public byte[] ToPayload()
         {
             using var writer = new PacketWriter();
             writer.WriteInt(TargetId);
+            writer.WriteInt(SkillId);
             return writer.ToPayload();
         }
 
         public static AttackIntent FromPayload(byte[] payload)
         {
             using var reader = new PacketReader(payload);
-            return new AttackIntent { TargetId = reader.ReadInt() };
+            return new AttackIntent { TargetId = reader.ReadInt(), SkillId = reader.ReadInt() };
         }
     }
 

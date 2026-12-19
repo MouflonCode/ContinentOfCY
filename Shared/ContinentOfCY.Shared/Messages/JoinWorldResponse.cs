@@ -7,6 +7,8 @@ namespace ContinentOfCY.Shared.Messages
         public bool Success { get; set; }
         public string Message { get; set; } = string.Empty;
         public CharacterInfo Character { get; set; } = new CharacterInfo();
+        public int AttackCooldownMs { get; set; }
+        public int MinAttackCooldownMs { get; set; }
 
         public byte[] ToPayload()
         {
@@ -14,6 +16,8 @@ namespace ContinentOfCY.Shared.Messages
             writer.WriteBool(Success);
             writer.WriteString(Message);
             Character.Write(writer);
+            writer.WriteInt(AttackCooldownMs);
+            writer.WriteInt(MinAttackCooldownMs);
             return writer.ToPayload();
         }
 
@@ -24,7 +28,9 @@ namespace ContinentOfCY.Shared.Messages
             {
                 Success = reader.ReadBool(),
                 Message = reader.ReadString(),
-                Character = CharacterInfo.Read(reader)
+                Character = CharacterInfo.Read(reader),
+                AttackCooldownMs = reader.ReadInt(),
+                MinAttackCooldownMs = reader.ReadInt()
             };
         }
     }

@@ -9,16 +9,21 @@ Keep Mu 97D-style controls.
 - Left click on the ground moves the character to that point.
 - The local character starts moving as soon as the click is sent. Other visible entities interpolate between Game Server movement snapshots so travel stays smooth.
 - The local character stays on the predicted path until the Game Server confirms arrival. Small late snapshots do not pull it backward.
-- A short right click uses the currently selected skill on the target or toward the cursor.
+- Right click uses the currently selected skill on the target under the cursor.
+- Holding the right mouse button over an enemy keeps using a repeating skill, such as basic melee attack. Area skills fire once per press.
+- If camera orbit is on and the right button is dragged, the camera rotates and the attack hold stops.
+- Each attack skill has a cooldown. Basic attack defaults to 800 ms.
+- Attack speed can shorten that cooldown later, but every swing still waits at least the minimum cooldown. The default floor is 250 ms.
+- Game Servers read `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`. The Game Server rejects swings that arrive before the cooldown ends.
 - The camera always follows the local character when the character moves.
 - F10 toggles camera rotation and zoom. The choice is remembered on the client.
 - When that mode is on, hold the right mouse button and drag to rotate the camera around the character, and use the mouse wheel to zoom in and out.
 - The vertical slice ships one selected skill: basic attack.
-- The Game Server is authoritative for movement and damage.
+- The Game Server is authoritative for movement, damage, and attack cooldowns.
 - Enemies and other targets show a health bar above the body. The bar drops as the target takes damage and disappears when the target dies.
 - Player and NPC names stay visible above the body. Monster names appear while the cursor is over the monster, while it is the current target, or for a few seconds after combat. Names hide when the entity dies.
-- Name plates default to a modern card with a dark back and accent line. F8 or the HUD Style button cycles Modern, Minimal, and Classic. The HUD Size button cycles S, M, and L. The client remembers both choices.
+- Name plates default to a smaller Mu-like cyan name on a translucent dark plate so the text stays readable. F8 or the HUD Style button cycles Mu, Card, and Classic. The HUD Size button cycles S, M, and L. The client remembers both choices.
 
 ## Slice status
 
-Implemented with placeholder characters and one dummy monster. Left click moves on the ground, with local prediction and remote interpolation. A short right click attacks the clicked entity. The dummy and other non-local entities show a health bar that drops with damage and hides on death. Player names stay visible. The dummy name appears on hover, after a right-click target, or after a hit. Name plates use the modern card style by default, and the player can change style and size. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.
+Implemented with placeholder characters and one dummy monster. Left click moves on the ground, with local prediction and remote interpolation. Right click attacks the clicked entity, and holding right click over that entity repeats basic attack on the configured cooldown. The Game Server enforces the cooldown and the minimum swing interval. The dummy and other non-local entities show a health bar that drops with damage and hides on death. Player names stay visible. The dummy name appears on hover, after a right-click target, or after a hit. Name plates use the smaller Mu-like cyan name on a translucent dark plate by default, and the player can change style and size. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.
