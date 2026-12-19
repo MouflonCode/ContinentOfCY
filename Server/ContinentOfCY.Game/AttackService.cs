@@ -8,12 +8,14 @@ public sealed class AttackService
     private readonly GameWorld _world;
     private readonly CombatSettings _settings;
     private readonly PresenceService _presence;
+    private readonly AggroService _aggro;
 
-    public AttackService(GameWorld world, CombatSettings settings, PresenceService presence)
+    public AttackService(GameWorld world, CombatSettings settings, PresenceService presence, AggroService aggro)
     {
         _world = world;
         _settings = settings;
         _presence = presence;
+        _aggro = aggro;
     }
 
     public CombatEvent? TryAttack(WorldEntity attacker, AttackIntent intent, long nowMs)
@@ -30,6 +32,7 @@ public sealed class AttackService
 
         attacker.NextAttackMs = nowMs + _settings.CooldownMs(attacker, intent.SkillId);
         _presence.NoteDeath(target, nowMs);
+        _aggro.NoteHit(target, attacker);
         return HitEvent(attacker, target, damage);
     }
 

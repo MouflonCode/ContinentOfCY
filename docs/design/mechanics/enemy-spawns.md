@@ -15,7 +15,7 @@ Let each Game Server decide where enemies appear and how hard they are, without 
 - The live test map spans `-100` to `100` on X and Z.
 - Live enemy count on a Game Server cannot exceed 4096.
 - A missing `SPAWN_CONFIG` file, a missing `default.json` after fallback, invalid JSON, a missing `test` map, or invalid values fail Game Server startup.
-- Spawned enemies stay passive and roam inside `roamRadius`. See [Enemy roaming](enemy-roaming.md). Player damage stays the current basic attack. Base attack and damage rate are stored for later enemy AI.
+- Idle spawned enemies roam inside `roamRadius`. See [Enemy roaming](enemy-roaming.md). Nearby players pull aggro, and the monster uses `baseAttack` and `damageRate` when it swings. See [Enemy aggro](enemy-aggro.md). Player damage stays the current basic attack.
 - Death, unspawn, and respawn still follow [Spawn and death](spawn-and-death.md). A killed enemy returns at its own spawn position with full configured HP.
 - Game traffic stays binary. Spawn JSON is server config only.
 

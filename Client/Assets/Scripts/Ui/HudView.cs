@@ -9,6 +9,8 @@ public sealed class HudView : MonoBehaviour
     private string _log = string.Empty;
     private bool _visible;
     private bool _cameraOrbit;
+    private int _hp = 100;
+    private int _maxHp = 100;
 
     public void Show()
     {
@@ -42,12 +44,18 @@ public sealed class HudView : MonoBehaviour
         }
 
         var gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
-        return ChatRect().Contains(gui) || ControlRect().Contains(gui);
+        return ChatRect().Contains(gui) || ControlRect().Contains(gui) || HpRect().Contains(gui);
     }
 
     public void AddLine(string line)
     {
         _log += line + "\n";
+    }
+
+    public void SetHp(int hp, int maxHp)
+    {
+        _maxHp = maxHp < 1 ? 1 : maxHp;
+        _hp = hp < 0 ? 0 : hp;
     }
 
     private void OnGUI()
@@ -58,6 +66,7 @@ public sealed class HudView : MonoBehaviour
         }
 
         GUI.Label(new Rect(10, 10, 320, 22), _cameraOrbit ? "Camera rotate/zoom: on (F10)" : "Camera rotate/zoom: off (F10)");
+        GUI.Label(new Rect(10, 80, 220, 22), "HP: " + _hp + " / " + _maxHp);
         DrawNamePlateControls();
         GUI.Box(ChatRect(), "Chat");
         GUI.Label(new Rect(20, Screen.height - 140, 400, 90), _log);
@@ -91,5 +100,10 @@ public sealed class HudView : MonoBehaviour
     private static Rect ControlRect()
     {
         return new Rect(10, 10, 280, 70);
+    }
+
+    private static Rect HpRect()
+    {
+        return new Rect(10, 80, 220, 22);
     }
 }

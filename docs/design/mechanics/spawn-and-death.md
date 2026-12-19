@@ -13,6 +13,7 @@ Make monster death and return visible, and keep that lifecycle reusable for late
 - Spawn points, counts, and enemy attributes come from the Game Server spawn file. See [Enemy spawns](enemy-spawns.md).
 - Default timings are 2000 ms linger and 5000 ms respawn. Game Servers read `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`. Respawn delay cannot be shorter than linger.
 - Dead or unspawned monsters cannot be targeted or damaged.
+- Death, unspawn, and respawn clear monster aggro and chase. After respawn the enemy is idle at its spawn point.
 - A player who enters view while the corpse is lingering sees the body. A player who enters view while the monster is unspawned sees it only after it respawns. Visibility follows [Area of Interest](area-of-interest.md).
 - The client plays a placeholder death: the body falls, darkens, and stops being targetable. After unspawn it disappears. On spawn it rises into place. Later death and spawn animations replace this placeholder without changing the server lifecycle.
 - The dummy uses this same lifecycle so later enemies can reuse spawn, death, unspawn, and respawn.

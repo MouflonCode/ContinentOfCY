@@ -7,6 +7,7 @@ public sealed class GameWorld
     private readonly Dictionary<int, WorldEntity> _entities = new();
     private readonly Dictionary<int, GameSession> _sessions = new();
     private readonly Dictionary<int, RoamState> _roams = new();
+    private readonly Dictionary<int, AggroState> _aggros = new();
     private readonly SpatialHash _hash = new(Interest.Radius);
     private readonly object _gate = new();
 
@@ -126,6 +127,14 @@ public sealed class GameWorld
         }
     }
 
+    public bool TryAggro(int entityId, out AggroState aggro)
+    {
+        lock (_gate)
+        {
+            return _aggros.TryGetValue(entityId, out aggro!);
+        }
+    }
+
     public int OnlinePlayers
     {
         get
@@ -144,6 +153,7 @@ public sealed class GameWorld
             _entities[enemy.Id] = enemy;
             _hash.Upsert(enemy);
             _roams[enemy.Id] = NewRoam(enemy.Id);
+            _aggros[enemy.Id] = new AggroState();
         }
     }
 

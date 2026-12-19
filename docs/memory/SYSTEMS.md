@@ -10,10 +10,11 @@
 - Right-click basic attack, including hold-to-repeat on a configurable cooldown
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, and enemy attributes
-- Passive enemy roaming with staggered thinks and budgeted grid pathfinding
+- Idle enemy roaming with staggered thinks and budgeted grid pathfinding
+- Monster aggro, chase, melee swings, leash, and return to spawn
 - Spatial-hash Area of Interest with enter and leave spawn/despawn
 - Generated Game Server keys, Postgres registration, and heartbeats so Login lists only live worlds
-- World health bars above enemies and other targets
+- World health bars above enemies, other players, and the local character
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
 - Follow camera that always tracks the character. F10 toggles right-drag rotate and wheel zoom
@@ -43,7 +44,9 @@
 - `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid and budgeted A* used by players and roaming enemies
-- `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and passive roam AI
+- `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI
+- `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, and strike checks
 - `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
 - `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility
 - `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46

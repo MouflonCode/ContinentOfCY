@@ -41,7 +41,12 @@ public sealed class RoamService
 
     private int Think(WorldEntity entity, long nowMs, int searches)
     {
-        if (!CanRoam(entity) || !_world.TryRoam(entity.Id, out var roam))
+        if (entity.Kind != EntityKind.Monster)
+        {
+            return 0;
+        }
+
+        if (!TryReadyRoam(entity, out var roam))
         {
             HaltIfIdle(entity);
             return 0;
@@ -74,10 +79,26 @@ public sealed class RoamService
 
     private void HaltIfIdle(WorldEntity entity)
     {
-        if (entity.Kind == EntityKind.Monster)
+        if (entity.Kind == EntityKind.Monster && !IsBusy(entity))
         {
             Halt(entity);
         }
+    }
+
+    private bool TryReadyRoam(WorldEntity entity, out RoamState roam)
+    {
+        roam = null!;
+        if (IsBusy(entity) || !CanRoam(entity))
+        {
+            return false;
+        }
+
+        return _world.TryRoam(entity.Id, out roam);
+    }
+
+    private bool IsBusy(WorldEntity entity)
+    {
+        return _world.TryAggro(entity.Id, out var aggro) && aggro.Busy;
     }
 
     private static bool CanRoam(WorldEntity entity)

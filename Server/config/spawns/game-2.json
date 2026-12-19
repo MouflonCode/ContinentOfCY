@@ -14,8 +14,8 @@
             "name": "Dummy",
             "level": 2,
             "maxHp": 120,
-            "baseAttack": 0,
-            "damageRate": 0
+            "baseAttack": 10,
+            "damageRate": 1
           }
         },
         {
@@ -29,8 +29,8 @@
             "name": "Dummy",
             "level": 2,
             "maxHp": 120,
-            "baseAttack": 0,
-            "damageRate": 0
+            "baseAttack": 10,
+            "damageRate": 1
           }
         },
         {
@@ -44,8 +44,8 @@
             "name": "Dummy",
             "level": 2,
             "maxHp": 120,
-            "baseAttack": 0,
-            "damageRate": 0
+            "baseAttack": 10,
+            "damageRate": 1
           }
         }
       ]

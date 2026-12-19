@@ -48,18 +48,13 @@ public sealed class WorldView : MonoBehaviour
 
     private void AttachHealth(GameObject body, EntitySpawn spawn)
     {
-        if (spawn.EntityId == LocalPlayerId)
-        {
-            return;
-        }
-
         body.AddComponent<EntityHealthBar>().Bind(spawn.Hp, spawn.MaxHp);
     }
 
     private void AttachName(GameObject body, EntitySpawn spawn)
     {
         var plate = body.AddComponent<EntityNamePlate>();
-        plate.Bind(spawn.EntityId, spawn.Name, NamePlateRules.AlwaysVisible(spawn.Kind), spawn.EntityId != LocalPlayerId);
+        plate.Bind(spawn.EntityId, spawn.Name, NamePlateRules.AlwaysVisible(spawn.Kind), true);
         plate.SetAlive(spawn.Hp > 0);
     }
 

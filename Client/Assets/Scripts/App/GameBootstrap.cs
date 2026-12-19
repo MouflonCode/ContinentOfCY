@@ -224,6 +224,7 @@ public sealed class GameBootstrap : MonoBehaviour
 
         _world.SetLocalPlayer(response.Character.Id);
         _world.Spawn(LocalSpawn(response.Character));
+        _hud.SetHp(100, 100);
         _input.AttackCooldownMs = JoinCooldownMs(response);
         _loginView.Hide();
         _hud.Show();
@@ -237,7 +238,18 @@ public sealed class GameBootstrap : MonoBehaviour
     {
         _world.UpdateHp(combat.TargetId, combat.TargetHp);
         _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
+        ShowLocalHp(combat);
         _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
+    }
+
+    private void ShowLocalHp(CombatEvent combat)
+    {
+        if (combat.TargetId != _world.LocalPlayerId)
+        {
+            return;
+        }
+
+        _hud.SetHp(combat.TargetHp, 100);
     }
 
     private static int JoinCooldownMs(JoinWorldResponse response)

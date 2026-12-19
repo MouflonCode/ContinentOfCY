@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Monsters now aggro a nearby player, chase, and attack, then de-aggro and walk home when the player flees. Acquisition starts from players and the spatial hash, only busy monsters stay on the chase list, and chase uses direct steering on the open test map so thousands of monsters stay cheap. Aggro lives in `AggroService`, spawn files give dummies a real base attack, and the HUD shows local HP.
 - Long diagonal hold-to-move no longer rubberbands. The old 512-node A* budget failed on far off-axis walks, so the client and Game Server disagreed and snapped back and forth. Path search now prefers the straighter equal-cost step, the node budget is 4096, a failed player search retries, and a local snap catches the predicted path up to the nearest remaining waypoint.
 - Players now pathfind while move is held and stop on release. Left mouse, ground touch, or the mobile Move stick updates the destination, the Game Server walks the shared grid path, and `StopMove` halts the character. Pathfinding moved to `Shared/ContinentOfCY.Shared/Pathing/` so the client can predict the same route.
 - The enlarged test ground now draws a 10-unit grid plus posts at the origin and at 50 units on each axis. The camera follows the character, so the uniform plane hid movement. Marks live in `Client/Assets/Scripts/World/GroundMarks.cs`.

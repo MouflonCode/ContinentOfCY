@@ -48,6 +48,7 @@ public sealed class GameLoop
         MoveEntities(DeltaSeconds(started, previous));
         _presence.Tick(nowMs);
         await _aoi.SyncAsync(cancellationToken);
+        await SendHitsAsync(cancellationToken);
         await SendMovesAsync(cancellationToken);
         await WaitRemainingAsync(clock, started, cancellationToken);
         return started;
@@ -75,8 +76,34 @@ public sealed class GameLoop
         _movers.Add(entity);
     }
 
+    private async Task SendHitsAsync(CancellationToken cancellationToken)
+    {
+        foreach (var combat in _worldMovers.Hits)
+        {
+            await SendHitAsync(combat, cancellationToken);
+        }
+    }
+
+    private async Task SendHitAsync(CombatEvent combat, CancellationToken cancellationToken)
+    {
+        var attacker = _world.Find(combat.AttackerId);
+        var target = _world.Find(combat.TargetId);
+        if (attacker == null || target == null)
+        {
+            return;
+        }
+
+        var packet = new OutboundPacket(Opcode.CombatEvent, combat.ToPayload());
+        await _broadcaster.SendObserversAsync(attacker, target, packet, cancellationToken);
+    }
+
     private void AimMover(WorldEntity entity)
     {
+        if (_world.TryAggro(entity.Id, out var aggro) && aggro.Busy)
+        {
+            return;
+        }
+
         if (_world.TryRoam(entity.Id, out var roam))
         {
             PathFollower.Aim(entity, roam.Cursor);

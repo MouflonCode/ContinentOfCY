@@ -5,20 +5,22 @@ public sealed class PresenceService
     private readonly GameWorld _world;
     private readonly PresenceSettings _settings;
     private readonly RoamService _roam;
+    private readonly AggroService _aggro;
     private readonly List<WorldEntity> _entities = new();
 
-    public PresenceService(GameWorld world, PresenceSettings settings, RoamService roam)
+    public PresenceService(GameWorld world, PresenceSettings settings, RoamService roam, AggroService aggro)
     {
         _world = world;
         _settings = settings;
         _roam = roam;
+        _aggro = aggro;
     }
 
     public void NoteDeath(WorldEntity target, long nowMs)
     {
         if (PresenceTicker.BeginDeath(target, nowMs))
         {
-            _roam.Halt(target);
+            HaltAi(target);
         }
     }
 
@@ -47,11 +49,17 @@ public sealed class PresenceService
         if (pulse.Spawned)
         {
             _world.Show(pulse.Entity);
-            _roam.Halt(pulse.Entity);
+            HaltAi(pulse.Entity);
             return;
         }
 
         _world.Hide(pulse.Entity);
-        _roam.Halt(pulse.Entity);
+        HaltAi(pulse.Entity);
+    }
+
+    private void HaltAi(WorldEntity entity)
+    {
+        _aggro.Halt(entity);
+        _roam.Halt(entity);
     }
 }
