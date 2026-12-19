@@ -5,7 +5,9 @@ using UnityEngine;
 public sealed class WorldView : MonoBehaviour
 {
     private readonly Dictionary<int, GameObject> _entities = new Dictionary<int, GameObject>();
+    private readonly NamePlateTracker _namePlates = new NamePlateTracker();
     public int LocalPlayerId { get; private set; }
+    public NamePlateTracker NamePlates => _namePlates;
 
     public void SetLocalPlayer(int id)
     {
@@ -37,6 +39,7 @@ public sealed class WorldView : MonoBehaviour
         PlaceholderLook.Apply(body, ColorFor(spawn));
         body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z));
         AttachHealth(body, spawn);
+        AttachName(body, spawn);
         _entities[spawn.EntityId] = body;
     }
 
@@ -50,6 +53,13 @@ public sealed class WorldView : MonoBehaviour
         body.AddComponent<EntityHealthBar>().Bind(spawn.Hp, spawn.MaxHp);
     }
 
+    private void AttachName(GameObject body, EntitySpawn spawn)
+    {
+        var plate = body.AddComponent<EntityNamePlate>();
+        plate.Bind(spawn.EntityId, spawn.Name, NamePlateRules.AlwaysVisible(spawn.Kind), spawn.EntityId != LocalPlayerId);
+        plate.SetAlive(spawn.Hp > 0);
+    }
+
     public void Despawn(int entityId)
     {
         if (!_entities.TryGetValue(entityId, out var body))
@@ -59,6 +69,7 @@ public sealed class WorldView : MonoBehaviour
 
         Destroy(body);
         _entities.Remove(entityId);
+        _namePlates.Forget(entityId);
     }
 
     public void PredictLocalMove(Vector3 destination)
@@ -96,6 +107,8 @@ public sealed class WorldView : MonoBehaviour
         {
             TickMotion(body, deltaTime);
         }
+
+        _namePlates.Tick(_entities);
     }
 
     private static void TickMotion(GameObject body, float deltaTime)
@@ -127,10 +140,22 @@ public sealed class WorldView : MonoBehaviour
         }
 
         body.transform.localScale = hp <= 0 ? new Vector3(1f, 0.3f, 1f) : Vector3.one;
+        ApplyHp(body, hp);
+        _namePlates.ClearDeadTarget(entityId, hp);
+    }
+
+    private static void ApplyHp(GameObject body, int hp)
+    {
         var bar = body.GetComponent<EntityHealthBar>();
         if (bar != null)
         {
             bar.SetHp(hp);
+        }
+
+        var plate = body.GetComponent<EntityNamePlate>();
+        if (plate != null)
+        {
+            plate.SetAlive(hp > 0);
         }
     }
 

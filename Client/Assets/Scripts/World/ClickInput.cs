@@ -18,6 +18,8 @@ public sealed class ClickInput : MonoBehaviour
             return;
         }
 
+        TrackHover();
+
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             TryMove();
@@ -32,6 +34,12 @@ public sealed class ClickInput : MonoBehaviour
     private bool CanReadInput()
     {
         return EnabledInput && WorldCamera != null && World != null && Mouse.current != null;
+    }
+
+    private void TrackHover()
+    {
+        var ray = WorldCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+        World.NamePlates.SetHovered(World.FindTarget(ray));
     }
 
     private void TryMove()

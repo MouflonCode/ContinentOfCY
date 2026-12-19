@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public sealed class HudView : MonoBehaviour
 {
@@ -11,7 +12,21 @@ public sealed class HudView : MonoBehaviour
 
     public void Show()
     {
+        NamePlateSettings.Load();
         _visible = true;
+    }
+
+    private void Update()
+    {
+        if (!_visible || Keyboard.current == null)
+        {
+            return;
+        }
+
+        if (Keyboard.current.f8Key.wasPressedThisFrame)
+        {
+            NamePlateSettings.CycleStyle();
+        }
     }
 
     public void SetCameraOrbit(bool enabled)
@@ -32,6 +47,7 @@ public sealed class HudView : MonoBehaviour
         }
 
         GUI.Label(new Rect(10, 10, 320, 22), _cameraOrbit ? "Camera rotate/zoom: on (F10)" : "Camera rotate/zoom: off (F10)");
+        DrawNamePlateControls();
         GUI.Box(new Rect(10, Screen.height - 160, 420, 150), "Chat");
         GUI.Label(new Rect(20, Screen.height - 140, 400, 90), _log);
         _chat = GUI.TextField(new Rect(20, Screen.height - 45, 300, 24), _chat);
@@ -39,6 +55,20 @@ public sealed class HudView : MonoBehaviour
         {
             ChatSubmitted?.Invoke(_chat);
             _chat = string.Empty;
+        }
+    }
+
+    private void DrawNamePlateControls()
+    {
+        GUI.Label(new Rect(10, 32, 280, 22), "Name plates: " + NamePlateSettings.StyleName + " (F8)");
+        if (GUI.Button(new Rect(10, 54, 90, 22), "Style"))
+        {
+            NamePlateSettings.CycleStyle();
+        }
+
+        if (GUI.Button(new Rect(106, 54, 90, 22), "Size " + NamePlateSettings.SizeName))
+        {
+            NamePlateSettings.CycleSize();
         }
     }
 }

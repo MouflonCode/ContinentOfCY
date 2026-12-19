@@ -2,6 +2,8 @@
 
 ## 2026-12-19
 
+- Name plates now use a modern card style by default, with Minimal and Classic presets plus small, medium, and large sizes. `NamePlateSettings` remembers the choice, F8 cycles style, and the HUD has Style and Size buttons.
+- Name plates now sit above characters. Player and NPC names stay visible. Monster names appear on hover, while targeted, or for a few seconds after combat. `Client/Assets/Scripts/World/EntityNamePlate.cs` draws the billboard text, and `NamePlateTracker` applies the visibility rules.
 - Enemies and other targets now show a world health bar above the body. `Client/Assets/Scripts/World/EntityHealthBar.cs` fills from spawn HP and shrinks on combat events. The bar hides when the target dies and returns when the dummy respawns.
 - Local movement no longer rubberbands after arriving or attacking. The client keeps predicting until the Game Server confirms arrival, ignores small late local snapshots, and remote interpolation holds at the latest snapshot instead of overshooting. Dummy respawn also restores the placeholder scale.
 - Movement is now smooth on the client. `Client/Assets/Scripts/World/EntityMotion.cs` interpolates remote entities between Game Server snapshots and predicts the local character immediately after a click. The Game Server tick in `Server/ContinentOfCY.Game/GameLoop.cs` now runs at 20 Hz and uses elapsed time so movement speed stays stable.

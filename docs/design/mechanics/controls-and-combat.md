@@ -16,7 +16,9 @@ Keep Mu 97D-style controls.
 - The vertical slice ships one selected skill: basic attack.
 - The Game Server is authoritative for movement and damage.
 - Enemies and other targets show a health bar above the body. The bar drops as the target takes damage and disappears when the target dies.
+- Player and NPC names stay visible above the body. Monster names appear while the cursor is over the monster, while it is the current target, or for a few seconds after combat. Names hide when the entity dies.
+- Name plates default to a modern card with a dark back and accent line. F8 or the HUD Style button cycles Modern, Minimal, and Classic. The HUD Size button cycles S, M, and L. The client remembers both choices.
 
 ## Slice status
 
-Implemented with placeholder characters and one dummy monster. Left click moves on the ground, with local prediction and remote interpolation. A short right click attacks the clicked entity. The dummy and other non-local entities show a health bar that drops with damage and hides on death. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.
+Implemented with placeholder characters and one dummy monster. Left click moves on the ground, with local prediction and remote interpolation. A short right click attacks the clicked entity. The dummy and other non-local entities show a health bar that drops with damage and hides on death. Player names stay visible. The dummy name appears on hover, after a right-click target, or after a hit. Name plates use the modern card style by default, and the player can change style and size. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.

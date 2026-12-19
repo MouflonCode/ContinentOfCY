@@ -134,6 +134,7 @@ public sealed class GameBootstrap : MonoBehaviour
     {
         if (_game != null)
         {
+            _world.NamePlates.SetTarget(targetId);
             await _game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = targetId }.ToPayload());
         }
     }
@@ -209,6 +210,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private void HandleCombat(CombatEvent combat)
     {
         _world.UpdateHp(combat.TargetId, combat.TargetHp);
+        _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
         _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
     }
 
