@@ -10,6 +10,7 @@ Make monster death and return visible, and keep that lifecycle reusable for late
 - When a monster reaches 0 HP, it dies in place. The body stays visible for the death linger so the kill can be seen.
 - After the linger, the Game Server unspawns the body with `EntityDespawn`.
 - After the respawn delay, counted from death, the monster spawns again at its spawn point with full HP using `EntitySpawn`.
+- Spawn points, counts, and enemy attributes come from the Game Server spawn file. See [Enemy spawns](enemy-spawns.md).
 - Default timings are 2000 ms linger and 5000 ms respawn. Game Servers read `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`. Respawn delay cannot be shorter than linger.
 - Dead or unspawned monsters cannot be targeted or damaged.
 - A player who enters view while the corpse is lingering sees the body. A player who enters view while the monster is unspawned sees it only after it respawns.
@@ -18,4 +19,4 @@ Make monster death and return visible, and keep that lifecycle reusable for late
 
 ## Slice status
 
-Implemented for the test dummy. Killing it shows a visible death, the body lingers, then unspawns, then the dummy respawns at its spawn point with a short spawn-in.
+Implemented for configured enemies on the test map. Killing one shows a visible death, the body lingers, then unspawns, then it respawns at its spawn point with a short spawn-in.

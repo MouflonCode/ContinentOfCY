@@ -9,19 +9,20 @@ public static class GameServerCatalog
     {
         return new List<GameServerInfo>
         {
-            Create(1, "Lorencia-1", "GAME1_HOST", "GAME1_PORT", 7201),
-            Create(2, "Lorencia-2", "GAME2_HOST", "GAME2_PORT", 7202)
+            Create(1, "Lorencia-1", 7201),
+            Create(2, "Lorencia-2", 7202)
         };
     }
 
-    private static GameServerInfo Create(int id, string name, string hostKey, string portKey, int fallbackPort)
+    private static GameServerInfo Create(int id, string fallbackName, int fallbackPort)
     {
+        var prefix = $"GAME{id}";
         return new GameServerInfo
         {
             Id = id,
-            Name = name,
-            Host = Env.Get(hostKey, "127.0.0.1"),
-            Port = Env.GetInt(portKey, fallbackPort)
+            Name = Env.Get($"{prefix}_NAME", fallbackName),
+            Host = Env.Get($"{prefix}_HOST", "127.0.0.1"),
+            Port = Env.GetInt($"{prefix}_PORT", fallbackPort)
         };
     }
 }

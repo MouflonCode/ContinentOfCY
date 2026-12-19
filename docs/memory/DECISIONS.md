@@ -4,6 +4,7 @@
 - Custom C# backend in `Server/`.
 - Shared protocol targets `netstandard2.1`.
 - Game worlds are named **Game Servers**.
+- Game Server names are configurable with `GAME1_NAME`, `GAME2_NAME`, and `GAME_SERVER_NAME`.
 - Characters persist on the account and can enter any Game Server.
 - Docker is required for Shared and Server build/run.
 - Code Health minimum is 9.5.
@@ -14,6 +15,7 @@
 - Local reconciliation ignores small late snapshots so arrival and combat do not yank the character backward.
 - Non-local entities show a client-side health bar from authoritative spawn and combat HP. The bar hides at 0 HP.
 - Monster death is visible. The Game Server keeps the corpse for `DEATH_LINGER_MS`, unspawns it, then respawns it after `RESPAWN_DELAY_MS`. The dummy uses this lifecycle so later enemies can reuse spawn, death, unspawn, and death presentation.
+- Enemy spawn points and difficulty are configured per Game Server in one JSON file that covers every map. The Game Server loads that file once at startup. `SPAWN_CONFIG` selects the file. Live enemies are created only for hosted maps, and the live count is capped at 256.
 - Player and NPC name plates stay visible. Monster names appear on hover, while targeted, or briefly after combat, and hide at 0 HP.
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate. Players can cycle Mu, Card, and Classic, and choose S/M/L size. The choice is remembered on the client.
 - Until later milestones, class lock, talents, item plus levels, and friends exist as design docs only.

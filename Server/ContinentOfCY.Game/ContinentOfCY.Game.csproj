@@ -9,4 +9,7 @@
     <ProjectReference Include="..\..\Shared\ContinentOfCY.Shared\ContinentOfCY.Shared.csproj" />
     <ProjectReference Include="..\ContinentOfCY.Persistence\ContinentOfCY.Persistence.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\config\spawns\*.json" CopyToOutputDirectory="PreserveNewest" Link="config\spawns\%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

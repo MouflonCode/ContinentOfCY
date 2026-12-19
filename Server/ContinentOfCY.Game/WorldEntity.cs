@@ -13,6 +13,9 @@ public sealed class WorldEntity
     public float SpawnZ { get; set; }
     public int Hp { get; set; }
     public int MaxHp { get; set; }
+    public int Level { get; set; }
+    public int BaseAttack { get; set; }
+    public float DamageRate { get; set; }
     public bool Present { get; set; }
     public long DiedAtMs { get; set; }
     public byte Gender { get; set; }

@@ -8,11 +8,10 @@ public sealed class GameWorld
     private readonly Dictionary<int, WorldEntity> _entities = new();
     private readonly Dictionary<int, GameSession> _sessions = new();
     private readonly object _gate = new();
-    private int _nextMonsterId = 1_000_000;
 
-    public GameWorld()
+    public GameWorld(SpawnCatalog catalog)
     {
-        SpawnMonster("Dummy", 4f, 4f);
+        AddEnemies(EnemySpawner.CreateLive(catalog));
     }
 
     public WorldEntity AddPlayer(CharacterInfo character)
@@ -108,23 +107,11 @@ public sealed class GameWorld
         }
     }
 
-    private void SpawnMonster(string name, float x, float z)
+    private void AddEnemies(List<WorldEntity> enemies)
     {
-        var monster = new WorldEntity
+        foreach (var enemy in enemies)
         {
-            Id = _nextMonsterId++,
-            Kind = EntityKind.Monster,
-            Name = name,
-            X = x,
-            Z = z,
-            DestX = x,
-            DestZ = z,
-            SpawnX = x,
-            SpawnZ = z,
-            Hp = 80,
-            MaxHp = 80,
-            Present = true
-        };
-        _entities[monster.Id] = monster;
+            _entities[enemy.Id] = enemy;
+        }
     }
 }

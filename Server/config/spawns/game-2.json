@@ -1,0 +1,23 @@
+{
+  "maps": [
+    {
+      "id": "test",
+      "spawns": [
+        {
+          "id": "dummy-camp",
+          "x": 6,
+          "z": -3,
+          "count": 2,
+          "radius": 1.5,
+          "enemy": {
+            "name": "Dummy",
+            "level": 2,
+            "maxHp": 120,
+            "baseAttack": 0,
+            "damageRate": 0
+          }
+        }
+      ]
+    }
+  ]
+}

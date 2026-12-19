@@ -1,0 +1,56 @@
+namespace ContinentOfCY.Game;
+
+internal static class SpawnCatalogMapper
+{
+    public static SpawnCatalog FromDto(SpawnFileDto dto)
+    {
+        var catalog = new SpawnCatalog();
+        foreach (var map in dto.Maps ?? [])
+        {
+            catalog.Maps.Add(MapFromDto(map));
+        }
+
+        return catalog;
+    }
+
+    private static MapSpawns MapFromDto(MapSpawnsDto dto)
+    {
+        var map = new MapSpawns { Id = dto.Id ?? string.Empty };
+        foreach (var spawn in dto.Spawns ?? [])
+        {
+            map.Spawns.Add(PointFromDto(spawn));
+        }
+
+        return map;
+    }
+
+    private static SpawnPoint PointFromDto(SpawnPointDto dto)
+    {
+        return new SpawnPoint
+        {
+            Id = dto.Id ?? string.Empty,
+            X = dto.X,
+            Z = dto.Z,
+            Count = dto.Count,
+            Radius = dto.Radius,
+            Enemy = EnemyFromDto(dto.Enemy)
+        };
+    }
+
+    private static EnemyAttributes EnemyFromDto(EnemyAttributesDto? dto)
+    {
+        if (dto == null)
+        {
+            return new EnemyAttributes();
+        }
+
+        return new EnemyAttributes
+        {
+            Name = dto.Name ?? string.Empty,
+            Level = dto.Level,
+            MaxHp = dto.MaxHp,
+            BaseAttack = dto.BaseAttack,
+            DamageRate = dto.DamageRate
+        };
+    }
+}

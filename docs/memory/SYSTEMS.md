@@ -9,6 +9,7 @@
 - Click-to-move with local prediction and remote interpolation
 - Right-click basic attack, including hold-to-repeat on a configurable cooldown
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
+- Per-Game Server enemy spawn files for maps, coordinates, counts, and enemy attributes
 - World health bars above enemies and other targets
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
@@ -32,6 +33,8 @@
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
 - `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn
 - `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`
+- `Server/config/spawns/game-1.json` and `game-2.json`: per-Game Server maps, spawn points, counts, and enemy attributes
+- `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, and live enemy creation
 - `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
 - `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
 - `Client/Assets/Scripts/World/EntityPresence.cs`: placeholder death fall and spawn rise
@@ -46,4 +49,5 @@
 ## Runtime
 
 - `docker compose up --build` starts Postgres, Login on 7100, Lorencia-1 on 7201, Lorencia-2 on 7202
+- `start-servers.bat` starts the same Docker stack. Optional arguments set `GAME1_NAME` and `GAME2_NAME`.
 - Headless bots: set `BOT_COUNT` and `GAME_SERVER_ID`, then run `Tools/HeadlessClient`
