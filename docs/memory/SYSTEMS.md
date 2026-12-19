@@ -11,7 +11,7 @@
 - Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
 - Hold-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
-- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire.
+- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire. The lock ends when the target dies or leaves view, and a later respawn does not resume chase.
 - Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
@@ -38,7 +38,7 @@
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera. F10 enables middle-drag rotate and wheel zoom
-- `Client/Assets/Scripts/World/ClickInput.cs`: left-click standard attack, right-click selected skill, and local chase prediction
+- `Client/Assets/Scripts/World/ClickInput.cs`: left-click standard attack, right-click selected skill, local chase prediction, and lock drop when the target dies or despawns
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child

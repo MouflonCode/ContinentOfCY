@@ -63,6 +63,26 @@ public sealed class PlayerCombatTests
     }
 
     [Fact]
+    public void DeathDropsLockAndRespawnDoesNotResume()
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(8f, 0f);
+        scene.Lock(player, SkillId.DummySlash);
+        scene.Dummy.Hp = 0;
+        scene.Tick();
+        Assert.False(scene.LockActive(player));
+        var x = player.X;
+        var z = player.Z;
+        scene.Dummy.Hp = scene.Dummy.MaxHp;
+        scene.Dummy.Present = true;
+        scene.Advance(20);
+        Assert.False(scene.LockActive(player));
+        Assert.Empty(scene.Hits);
+        Assert.Equal(x, player.X);
+        Assert.Equal(z, player.Z);
+    }
+
+    [Fact]
     public void StanceSelectsStandardAttack()
     {
         var scene = new CombatWorld();

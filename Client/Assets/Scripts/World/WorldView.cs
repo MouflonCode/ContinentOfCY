@@ -37,6 +37,11 @@ public sealed class WorldView : MonoBehaviour
         return true;
     }
 
+    public bool IsLivingTarget(int entityId)
+    {
+        return TryGetBody(entityId, out var body) && IsAlive(body.gameObject);
+    }
+
     public bool TryGetVisual(int entityId, out Transform visual)
     {
         return Look.TryGetVisual(entityId, out visual);
@@ -74,7 +79,13 @@ public sealed class WorldView : MonoBehaviour
             return false;
         }
 
-        return TryGetBody(combatLock.TargetId, out target);
+        return TryGetBody(combatLock.TargetId, out target) && IsAlive(target.gameObject);
+    }
+
+    private static bool IsAlive(GameObject entity)
+    {
+        var presence = entity.GetComponent<EntityPresence>();
+        return presence == null || presence.Alive;
     }
 
     private void ChaseOrStop(Transform self, Transform target, CombatLock combatLock)

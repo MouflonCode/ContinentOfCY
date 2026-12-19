@@ -53,6 +53,11 @@ internal sealed class CombatWorld
         Combat.TryLock(player, new AttackIntent { TargetId = Dummy.Id, SkillId = skillId });
     }
 
+    public bool LockActive(WorldEntity player)
+    {
+        return World.Locks.TryGet(player, out var combatLock) && combatLock.Active;
+    }
+
     public void FaceDummy(WorldEntity player)
     {
         player.Yaw = CombatFacing.YawToward(new CombatPoint(player.X, player.Z), new CombatPoint(Dummy.X, Dummy.Z));

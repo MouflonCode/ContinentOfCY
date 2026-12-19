@@ -13,6 +13,7 @@ Make monster death and return visible, and keep that lifecycle reusable for late
 - Spawn points, counts, and enemy attributes come from the Game Server spawn file. See [Enemy spawns](enemy-spawns.md).
 - Default timings are 2000 ms linger and 5000 ms respawn. Game Servers read `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`. Respawn delay cannot be shorter than linger.
 - Dead or unspawned monsters cannot be targeted or damaged.
+- A player attack lock ends when the locked monster dies or unspawns. Respawn uses the same entity id, and that returning monster is a new living body. The previous lock does not resume, so the character stays put until the player clicks the monster again.
 - Death, unspawn, and respawn clear monster aggro and chase. After respawn the enemy is idle at its spawn point.
 - A player who enters view while the corpse is lingering sees the body. A player who enters view while the monster is unspawned sees it only after it respawns. Visibility follows [Area of Interest](area-of-interest.md).
 - The client plays a placeholder death: the body falls, darkens, and stops being targetable. After unspawn it disappears. On spawn it rises into place. Later death and spawn animations replace this placeholder without changing the server lifecycle.
@@ -20,4 +21,4 @@ Make monster death and return visible, and keep that lifecycle reusable for late
 
 ## Slice status
 
-Implemented for configured enemies on the test map. Killing one shows a visible death, the body lingers, then unspawns, then it respawns at its spawn point with a short spawn-in. Walking out of Area of Interest hides the body; walking back shows the current live or lingering state.
+Implemented for configured enemies on the test map. Killing one shows a visible death, the body lingers, then unspawns, then it respawns at its spawn point with a short spawn-in. The player attack lock ends on death or unspawn, so the respawned monster is not chased until it is clicked again. Walking out of Area of Interest hides the body; walking back shows the current live or lingering state.

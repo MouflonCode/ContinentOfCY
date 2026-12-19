@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Attack locks now end when the locked monster dies or leaves view. The client used to keep the lock after the kill, and a respawn reused the same entity id, so the character pathfound to the new body without attacking. `ClickInput` drops the lock on death, despawn, or a missing living target, and `WorldView` only chases a living body. The Game Server already dropped the lock on death; `PlayerCombatTests` now checks that a restored dummy does not resume chase or hits.
 - Character create skin now follows the Fair through Deep chart. Players pick one of 7 depths and one of 3 undertones for that depth. The packed Skin byte still travels on the existing appearance path, and Login clamps it to 0-20.
 - Placeholder character eyes now sit on the front of the capsule with dark pupils, so iris color is visible. The create preview camera looks at the face instead of the back of the head.
 - Character create now offers Male/Female, 8 skin midtones, expanded eye colors including Black, Albino, and Heterochromia, the existing hair colors, and 3 placeholder wig styles on a bald head. Appearance bytes on the wire are Gender, Skin, EyeColor, HairColor, and HairStyle. Login clamps those bytes, Postgres stores `HairStyle`, and spawn packets carry it so nearby players show the same wig. Create swatches wrap, the live preview uses the same renderer as the world, and later 3D hair meshes can replace the Crop / Long / Tail placeholders.

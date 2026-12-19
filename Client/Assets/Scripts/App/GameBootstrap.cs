@@ -92,7 +92,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _loginRouter.EnterWorldReceived += response => _ = JoinGameAsync(response);
         _gameRouter.Joined += HandleJoin;
         _gameRouter.Spawned += spawn => _world.Spawn(spawn);
-        _gameRouter.Despawned += id => _world.Despawn(id);
+        _gameRouter.Despawned += HandleDespawn;
         _gameRouter.Moved += move => _world.Move(move);
         _gameRouter.Combat += HandleCombat;
         _gameRouter.Projectile += HandleProjectile;
@@ -275,9 +275,16 @@ public sealed class GameBootstrap : MonoBehaviour
         _camera.SnapToTarget();
     }
 
+    private void HandleDespawn(int entityId)
+    {
+        _input.DropLockIfTarget(entityId);
+        _world.Despawn(entityId);
+    }
+
     private void HandleCombat(CombatEvent combat)
     {
         _world.UpdateHp(combat.TargetId, combat.TargetHp);
+        DropDeadLock(combat);
         _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
         ShowLocalHp(combat);
         ShowCombatText(combat);
@@ -308,6 +315,16 @@ public sealed class GameBootstrap : MonoBehaviour
         }
 
         _hud.SetHp(combat.TargetHp, 100);
+    }
+
+    private void DropDeadLock(CombatEvent combat)
+    {
+        if (combat.TargetHp > 0)
+        {
+            return;
+        }
+
+        _input.DropLockIfTarget(combat.TargetId);
     }
 
     private static int JoinCooldownMs(JoinWorldResponse response)

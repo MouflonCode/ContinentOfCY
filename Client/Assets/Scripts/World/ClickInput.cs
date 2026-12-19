@@ -36,6 +36,16 @@ public sealed class ClickInput : MonoBehaviour
         _lock.Clear();
     }
 
+    public void DropLockIfTarget(int entityId)
+    {
+        if (!Holds(entityId))
+        {
+            return;
+        }
+
+        ReleaseLock();
+    }
+
     private bool CanReadInput()
     {
         return EnabledInput && WorldCamera != null && World != null && PointerSample.Available();
@@ -207,6 +217,23 @@ public sealed class ClickInput : MonoBehaviour
             return;
         }
 
+        if (!World.IsLivingTarget(_lock.TargetId))
+        {
+            ReleaseLock();
+            return;
+        }
+
         World.PredictLocalChase(_lock);
+    }
+
+    private bool Holds(int entityId)
+    {
+        return _lock.Active && _lock.TargetId == entityId;
+    }
+
+    private void ReleaseLock()
+    {
+        ClearLock();
+        World.PredictLocalStop();
     }
 }
