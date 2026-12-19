@@ -1,6 +1,6 @@
 # Stress Bot Join Reset
 
-Status: open. Tackle this in a later run.
+Status: open for the Windows host published-port path. The 2026-12-20 in-network ramp measured Game Server capacity without this reset. See [packed-crowd-stress-in-network.md](packed-crowd-stress-in-network.md).
 
 The packed-bot ramp stops because new bots cannot finish joining. The Game Server stays up. Tick time, CPU, and RAM stay healthy. The join socket is reset on the Windows Docker published-port path.
 
@@ -90,18 +90,15 @@ A host Login reset plus a successful in-network Login is the signature of this i
 
 ## Next run
 
-Goal: make the packed-bot ramp measure Game Server capacity, not the Windows published-port ceiling.
+The 2026-12-20 run took the in-network path. Host Windows could not reach container IPs. WSL Ubuntu could not reach them either. A container on `continentofcy` reached `login:7100` and `game1:7201`.
 
-Work in this order:
+Bots ran inside Docker with `LOGIN_HOST=login`. Lorencia-1 advertised `GAME_SERVER_HOST=game1` so the enter response pointed at a host the bot container could reach. That climb passed the old 247-bot published-port cliff. The 1 GB Game Server then confirmed **338** packed bots. 339 failed on tick lag. Details are in [packed-crowd-stress-in-network.md](packed-crowd-stress-in-network.md).
 
-1. Confirm the signature again on a clean stack: host Login fails, in-network Login succeeds, `wslrelay` socket count is high.
-2. Run the same bot join from inside the Docker network, using `LOGIN_HOST=login` and a Game Server host the container can reach. If that climb goes past the current cliff, the Game Server still has headroom.
-3. Choose one host-path fix and remeasure:
-   - Run the stress bots in Docker on the Compose network.
-   - Point host bots at the WSL / container address instead of `127.0.0.1`, if that path bypasses `wslrelay`.
-   - Upgrade or reconfigure Docker Desktop / WSL localhost forwarding.
-4. Keep the official ramp on the same path a real local Unity client uses, or record both numbers: host-published capacity and in-network capacity.
-5. Separately, cap or queue mass-leave position saves so a fleet disconnect cannot exhaust Postgres `max_connections`.
+Still open:
+
+1. Host-path fix for local Unity clients and `run-stress.bat`, which still join through `127.0.0.1` and `wslrelay`.
+2. Record both numbers on later official ramps: host-published capacity and in-network capacity.
+3. Cap or queue mass-leave position saves so a fleet disconnect cannot exhaust Postgres `max_connections`. This in-network run raised Postgres to 500 connections for the measurement.
 
 Do not treat a higher bot count as a Game Server win until the join path is no longer reset by `wslrelay`.
 
@@ -112,3 +109,6 @@ Do not treat a higher bot count as a Game Server win until the join path is no l
 - `Tools/HeadlessClient/BotLogin.cs`
 - `Tools/HeadlessClient/BotSession.cs`
 - `docs/reports/packed-crowd-stress.md`
+- `docs/reports/packed-crowd-stress-in-network.md`
+- `docker-compose.stress-in-network.yml`
+- `Tools/StressTest/Dockerfile.in-network`

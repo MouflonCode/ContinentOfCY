@@ -1,0 +1,7 @@
+services:
+  postgres:
+    command: ["postgres", "-c", "max_connections=500"]
+
+  game1:
+    environment:
+      GAME_SERVER_HOST: game1

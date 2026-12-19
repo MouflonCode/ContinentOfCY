@@ -9,6 +9,7 @@ Read this file before changing the project.
 - [CHANGELOG.md](CHANGELOG.md): what changed, where, and why
 - [SYSTEMS.md](SYSTEMS.md): current implemented systems and file map
 - [../reports/stress-bot-join-reset.md](../reports/stress-bot-join-reset.md): open packed-bot join reset on the Windows Docker published-port path
+- [../reports/packed-crowd-stress-in-network.md](../reports/packed-crowd-stress-in-network.md): 1 GB packed-bot ramp with bots on the Docker network, confirmed 338
 
 ## Design bible
 

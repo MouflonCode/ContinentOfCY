@@ -1,0 +1,7 @@
+FROM docker:cli AS dockercli
+
+FROM mcr.microsoft.com/dotnet/runtime:8.0
+COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
+WORKDIR /src
+COPY Tools/StressTest/out/ /app/
+ENTRYPOINT ["dotnet", "/app/StressTest.dll"]

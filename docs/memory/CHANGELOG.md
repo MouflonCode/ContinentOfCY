@@ -2,6 +2,7 @@
 
 ## 2026-12-20
 
+- Ran a packed-bot stress ramp from inside the Docker network so joins skipped the Windows `wslrelay` published-port reset. Bots used `LOGIN_HOST=login`, Lorencia-1 advertised `game1`, and the harness ran in `Tools/StressTest/Dockerfile.in-network`. The 1 GB Game Server confirmed 338 packed bots with tick p95 46.22 ms. 339 failed on tick lag. An earlier unbounded jump from 256 toward 512 froze the Game Server tick at 303 online; the measured ramp then capped the climb at 400. Results are in `docs/reports/packed-crowd-stress-in-network.md`. The host published-port join reset remains open for local Unity clients.
 - Documented the open packed-bot join reset in `docs/reports/stress-bot-join-reset.md`. New bots fail on Login through `127.0.0.1:7100` once Windows `wslrelay` is already holding a few hundred published-port sockets. In-network Login still works at that cliff. Mass fleet disconnect can also exhaust Postgres `max_connections`; that is a separate later failure.
 
 ## 2026-12-19
