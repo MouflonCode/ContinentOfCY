@@ -10,10 +10,10 @@ Let monsters notice a nearby player, close in, and attack, then drop the chase a
 - A living idle monster aggroes the nearest living player within its `aggroRadius`. `aggroRadius` cannot exceed the Area of Interest enter radius of 40.
 - `leashRadius` must be at least `aggroRadius`. `homeRadius` must be at least `leashRadius`.
 - Hitting a monster also pulls it onto the attacker when that player is within that monster's leash range. A monster that is already walking home ignores new pulls until it arrives.
-- While chasing, the monster walks toward the player's current position at its `moveSpeed`. The live test map is fully walkable, so chase and return use direct steering instead of a path search.
-- When the monster is within melee range, it stops and swings on the same attack cooldown as players. Damage is `baseAttack * damageRate` from the spawn file, at least 1 when that product is positive.
+- While chasing, the monster walks toward the player's current position at its `moveSpeed`. Direct steering stays on while the straight line is walkable. If a wall blocks that line, the monster pathfinds with the same budgeted walk-grid search used for roaming.
+- When the monster is within melee range and has line of sight, it stops and swings on the same attack cooldown as players. A thin wall blocks the swing. Damage is `baseAttack * damageRate` from the spawn file, at least 1 when that product is positive.
 - Player HP in this slice cannot fall below 1. Full player death comes later.
-- The monster de-aggroes when the player is farther than its `leashRadius`, when the monster is farther than its `homeRadius` from spawn, or when the target is gone. It then walks back to its spawn point.
+- The monster de-aggroes when the player is farther than its `leashRadius`, when the monster is farther than its `homeRadius` from spawn, or when the target is gone. It then walks back to its spawn point, pathfinding around walls when the straight return line is blocked.
 - After arriving near spawn, the monster becomes idle again and may roam.
 - Death, unspawn, and respawn clear aggro. See [Spawn and death](spawn-and-death.md).
 - Idle roaming stays as described in [Enemy roaming](enemy-roaming.md). A chasing or returning monster does not pick roam destinations.
@@ -22,7 +22,7 @@ Let monsters notice a nearby player, close in, and attack, then drop the chase a
 
 - Aggro acquisition starts from players. Each living player queries the spatial hash for monsters inside the world's largest `aggroRadius`. Each monster then accepts the pull only if the player is inside its own radius. Idle monsters far from every player do no aggro work.
 - Only chasing or returning monsters stay on a busy list. Per-tick chase work is proportional to that busy set, not to every monster in the world.
-- Chase and return do not run A*. Roam path searches stay staggered and budgeted.
+- Chase and return steer directly on open ground and run a budgeted path search only when the straight line is blocked. Roam path searches stay staggered and budgeted.
 - Nearby queries reuse the existing spatial hash. Lists and busy sets are kept and cleared instead of allocated each tick.
 - Combat events from monster swings go only to sessions that know the monster or the player.
 

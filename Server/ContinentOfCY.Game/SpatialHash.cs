@@ -1,3 +1,5 @@
+using ContinentOfCY.Shared.Pathing;
+
 namespace ContinentOfCY.Game;
 
 public sealed class SpatialHash
@@ -39,9 +41,14 @@ public sealed class SpatialHash
 
     public void Query(WorldEntity viewer, float radius, List<int> into)
     {
+        QueryAt(new Waypoint(viewer.X, viewer.Z), radius, into);
+    }
+
+    public void QueryAt(Waypoint origin, float radius, List<int> into)
+    {
         into.Clear();
-        var min = KeyAt(viewer.X - radius, viewer.Z - radius);
-        var max = KeyAt(viewer.X + radius, viewer.Z + radius);
+        var min = KeyAt(origin.X - radius, origin.Z - radius);
+        var max = KeyAt(origin.X + radius, origin.Z + radius);
         CollectBox(min, max, into);
     }
 

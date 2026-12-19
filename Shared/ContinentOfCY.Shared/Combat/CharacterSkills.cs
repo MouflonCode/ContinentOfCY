@@ -6,7 +6,8 @@ namespace ContinentOfCY.Shared.Combat
         {
             SkillId.DummySlash,
             SkillId.DummyShot,
-            SkillId.DummyBolt
+            SkillId.DummyBolt,
+            SkillId.DummyBeam
         };
 
         public static int DefaultSelected()

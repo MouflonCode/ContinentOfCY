@@ -11,11 +11,11 @@ public sealed class AggroService
     private readonly List<int> _started = new();
     private readonly List<int> _think = new();
 
-    public AggroService(GameWorld world, RoamService roam, CombatSettings combat)
+    public AggroService(GameWorld world, RoamService roam, CombatSettings combat, ChasePath chase)
     {
         _world = world;
         _acquire = new AggroAcquire(world);
-        _combat = new AggroCombat(world, roam, combat, _book);
+        _combat = new AggroCombat(world, roam, combat, _book, chase);
     }
 
     public void Tick(long nowMs, List<CombatEvent> hits)

@@ -1,4 +1,5 @@
 using ContinentOfCY.Shared.Messages;
+using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
 
@@ -107,6 +108,14 @@ public sealed class GameWorld
         }
     }
 
+    public void QueryAt(Waypoint origin, float radius, List<int> into)
+    {
+        lock (_gate)
+        {
+            _hash.QueryAt(origin, radius, into);
+        }
+    }
+
     public WorldEntity? Find(int id)
     {
         lock (_gate)
@@ -175,18 +184,19 @@ public sealed class GameWorld
 
     private static WorldEntity CreatePlayer(CharacterInfo character)
     {
+        var open = OpenSpawn(character.X, character.Z);
         return new WorldEntity
         {
             Id = character.Id,
             CharacterId = character.Id,
             Kind = EntityKind.Player,
             Name = character.Name,
-            X = character.X,
-            Z = character.Z,
-            DestX = character.X,
-            DestZ = character.Z,
-            SpawnX = character.X,
-            SpawnZ = character.Z,
+            X = open.X,
+            Z = open.Z,
+            DestX = open.X,
+            DestZ = open.Z,
+            SpawnX = open.X,
+            SpawnZ = open.Z,
             Hp = 100,
             MaxHp = 100,
             MoveSpeed = MovementTicker.Speed,
@@ -201,5 +211,16 @@ public sealed class GameWorld
     private static RoamState NewRoam(int entityId)
     {
         return new RoamState { NextThinkMs = RoamClock.FirstThinkMs(entityId) };
+    }
+
+    private static Waypoint OpenSpawn(float x, float z)
+    {
+        var grid = new WalkGrid();
+        if (GridOpen.TryNearest(grid, x, z, out var open))
+        {
+            return open;
+        }
+
+        throw new SpawnConfigException("Player spawn has no nearby walkable cell.");
     }
 }

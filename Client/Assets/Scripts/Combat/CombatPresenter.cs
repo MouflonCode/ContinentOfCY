@@ -8,6 +8,7 @@ public sealed class CombatPresenter : MonoBehaviour
     public WorldView World;
     private readonly CombatAnimHook _anim = new CombatAnimHook();
     private readonly List<CombatProjectile> _pool = new List<CombatProjectile>();
+    private readonly List<CombatBeam> _beams = new List<CombatBeam>();
 
     public void PlayShot(ProjectileEvent shot)
     {
@@ -17,6 +18,12 @@ public sealed class CombatPresenter : MonoBehaviour
         }
 
         PlayActor(shot.AttackerId, skill);
+        if (skill.Delivery == SkillDelivery.Line)
+        {
+            Beam(shot, skill);
+            return;
+        }
+
         Fly(shot, skill);
     }
 
@@ -37,6 +44,40 @@ public sealed class CombatPresenter : MonoBehaviour
         {
             _anim.Play(body, skill.AnimationKey);
         }
+    }
+
+    private void Beam(ProjectileEvent shot, SkillDef skill)
+    {
+        if (!World.TryGetBody(shot.AttackerId, out var from) || !World.TryGetBody(shot.TargetId, out var target))
+        {
+            return;
+        }
+
+        RentBeam().Show(from.position, target.position, skill);
+    }
+
+    private CombatBeam RentBeam()
+    {
+        for (var i = 0; i < _beams.Count; i++)
+        {
+            if (!_beams[i].Showing)
+            {
+                return _beams[i];
+            }
+        }
+
+        return CreateBeam();
+    }
+
+    private CombatBeam CreateBeam()
+    {
+        var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        body.name = "CombatBeam";
+        Strip(body);
+        PlaceholderLook.Apply(body, CombatVfxCatalog.ColorFor(CombatVfxCatalog.Beam));
+        var beam = body.AddComponent<CombatBeam>();
+        _beams.Add(beam);
+        return beam;
     }
 
     private void Fly(ProjectileEvent shot, SkillDef skill)

@@ -24,6 +24,7 @@ public sealed class EntityMotion : MonoBehaviour
     private float _lastServerTime;
     private bool _predicting;
     private bool _hasDestination;
+    private bool _guardLocal;
 
     public void Snap(Vector3 position)
     {
@@ -34,6 +35,7 @@ public sealed class EntityMotion : MonoBehaviour
         _serverPosition = grounded;
         _blendElapsed = _blendDuration;
         ClearPath();
+        _guardLocal = false;
     }
 
     public void ApplyRemote(Vector3 position)
@@ -44,7 +46,7 @@ public sealed class EntityMotion : MonoBehaviour
     public void ApplyLocal(Vector3 position)
     {
         _serverPosition = Ground(position);
-        if (_hasDestination)
+        if (_predicting || _guardLocal)
         {
             CorrectIfFar(_serverPosition);
             return;
@@ -55,6 +57,7 @@ public sealed class EntityMotion : MonoBehaviour
 
     public void PredictPath(List<Vector3> path)
     {
+        _guardLocal = false;
         _path.Clear();
         _path.AddRange(path);
         _pathIndex = 0;
@@ -66,9 +69,46 @@ public sealed class EntityMotion : MonoBehaviour
         }
     }
 
+    public void PredictDirect(Vector3 destination)
+    {
+        _guardLocal = true;
+        _path.Clear();
+        _path.Add(Ground(destination));
+        _pathIndex = 0;
+        _hasDestination = true;
+        _predicting = true;
+        _destination = Ground(destination);
+    }
+
+    public void PredictChasePath(List<Vector3> path)
+    {
+        _guardLocal = true;
+        _path.Clear();
+        _path.AddRange(path);
+        _pathIndex = 0;
+        _hasDestination = _path.Count > 0;
+        _predicting = _hasDestination;
+        if (_hasDestination)
+        {
+            _destination = Ground(_path[0]);
+        }
+    }
+
+    public void PredictHold()
+    {
+        ClearPath();
+        _guardLocal = true;
+    }
+
     public void PredictStop()
     {
         ClearPath();
+        _guardLocal = false;
+    }
+
+    public void EndLocalGuard()
+    {
+        _guardLocal = false;
     }
 
     public void Tick(float deltaTime)

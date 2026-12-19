@@ -5,11 +5,14 @@ namespace ContinentOfCY.Shared.Pathing
     public sealed class WalkGrid
     {
         public const float CellSize = 1f;
+        private readonly bool[] _blocked;
 
         public WalkGrid()
         {
             Width = CellCount();
             Height = Width;
+            _blocked = new bool[CellTotal];
+            ObstacleCatalog.Block(this);
         }
 
         public int Width { get; }
@@ -18,12 +21,20 @@ namespace ContinentOfCY.Shared.Pathing
 
         public bool Walkable(GridCoord cell)
         {
-            return InBounds(cell);
+            return InBounds(cell) && !_blocked[Index(cell)];
         }
 
         public bool InBounds(GridCoord cell)
         {
             return cell.X >= 0 && cell.Z >= 0 && cell.X < Width && cell.Z < Height;
+        }
+
+        public void MarkBlocked(GridCoord cell)
+        {
+            if (InBounds(cell))
+            {
+                _blocked[Index(cell)] = true;
+            }
         }
 
         public GridCoord ToCell(float x, float z)

@@ -12,6 +12,8 @@ namespace ContinentOfCY.Shared.Combat
         public int CooldownMs { get; set; }
         public bool RepeatWhileLocked { get; set; }
         public float ProjectileSpeed { get; set; }
+        public float Width { get; set; }
+        public int Pierce { get; set; }
         public string AnimationKey { get; set; } = string.Empty;
         public string VfxKey { get; set; } = string.Empty;
     }

@@ -7,5 +7,6 @@ namespace ContinentOfCY.Shared.Combat
         public const int DummySlash = 2;
         public const int DummyShot = 3;
         public const int DummyBolt = 4;
+        public const int DummyBeam = 5;
     }
 }

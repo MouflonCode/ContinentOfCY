@@ -15,6 +15,7 @@ public sealed class GameLoop
     private readonly AoiService _aoi;
     private readonly List<WorldEntity> _entities = new();
     private readonly List<WorldEntity> _movers = new();
+    private readonly HashSet<int> _movingIds = new();
 
     public GameLoop(
         GameWorld world,
@@ -52,6 +53,8 @@ public sealed class GameLoop
         await SendShotsAsync(cancellationToken);
         await SendHitsAsync(cancellationToken);
         await SendMovesAsync(cancellationToken);
+        await SendStopsAsync(cancellationToken);
+        RememberMoving();
         await WaitRemainingAsync(clock, started, cancellationToken);
         return started;
     }
@@ -140,10 +143,61 @@ public sealed class GameLoop
     {
         foreach (var entity in _movers)
         {
-            var move = new EntityMove { EntityId = entity.Id, X = entity.X, Z = entity.Z };
-            var packet = new OutboundPacket(Opcode.EntityMove, move.ToPayload());
-            await _broadcaster.SendKnownAsync(entity, packet, cancellationToken);
+            await SendMoveAsync(entity, cancellationToken);
         }
+    }
+
+    private async Task SendStopsAsync(CancellationToken cancellationToken)
+    {
+        foreach (var id in _movingIds)
+        {
+            await SendStopIfNeededAsync(id, cancellationToken);
+        }
+    }
+
+    private async Task SendStopIfNeededAsync(int entityId, CancellationToken cancellationToken)
+    {
+        if (StillMoving(entityId))
+        {
+            return;
+        }
+
+        var entity = _world.Find(entityId);
+        if (entity == null)
+        {
+            return;
+        }
+
+        await SendMoveAsync(entity, cancellationToken);
+    }
+
+    private bool StillMoving(int entityId)
+    {
+        foreach (var entity in _movers)
+        {
+            if (entity.Id == entityId)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void RememberMoving()
+    {
+        _movingIds.Clear();
+        foreach (var entity in _movers)
+        {
+            _movingIds.Add(entity.Id);
+        }
+    }
+
+    private Task SendMoveAsync(WorldEntity entity, CancellationToken cancellationToken)
+    {
+        var move = new EntityMove { EntityId = entity.Id, X = entity.X, Z = entity.Z };
+        var packet = new OutboundPacket(Opcode.EntityMove, move.ToPayload());
+        return _broadcaster.SendKnownAsync(entity, packet, cancellationToken);
     }
 
     private static bool CanMove(WorldEntity entity)

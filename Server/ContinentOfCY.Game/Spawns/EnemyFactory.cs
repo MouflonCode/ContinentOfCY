@@ -1,4 +1,5 @@
 using ContinentOfCY.Shared.Messages;
+using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
 
@@ -6,7 +7,7 @@ public static class EnemyFactory
 {
     public static WorldEntity Create(int id, SpawnPoint spawn, int index)
     {
-        var position = SpawnPlacement.At(spawn, index);
+        var position = OpenPosition(spawn, index);
         EnemyDefaults.Fill(spawn.Enemy);
         return new WorldEntity
         {
@@ -31,5 +32,17 @@ public static class EnemyFactory
             DamageRate = spawn.Enemy.DamageRate,
             Present = true
         };
+    }
+
+    private static Waypoint OpenPosition(SpawnPoint spawn, int index)
+    {
+        var placed = SpawnPlacement.At(spawn, index);
+        var grid = new WalkGrid();
+        if (GridOpen.TryNearest(grid, placed.X, placed.Z, out var open))
+        {
+            return open;
+        }
+
+        throw new SpawnConfigException($"Spawn '{spawn.Id}' has no nearby walkable cell.");
     }
 }

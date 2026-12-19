@@ -65,16 +65,16 @@ public sealed class SkillBarView
 
     public static Rect BarRect()
     {
-        return new Rect((Screen.width - 520f) * 0.5f, Screen.height - 118f, 520f, 108f);
+        return new Rect((Screen.width - 700f) * 0.5f, Screen.height - 118f, 700f, 108f);
     }
 
     private static Rect SkillRect(int index)
     {
-        return new Rect(BarRect().x + 12f + index * 166f, BarRect().y + 24f, 156f, 32f);
+        return new Rect(BarRect().x + 12f + index * 170f, BarRect().y + 24f, 160f, 32f);
     }
 
     private static Rect StanceRect(int index)
     {
-        return new Rect(BarRect().x + 12f + index * 166f, BarRect().y + 64f, 156f, 32f);
+        return new Rect(BarRect().x + 12f + index * 170f, BarRect().y + 64f, 160f, 32f);
     }
 }

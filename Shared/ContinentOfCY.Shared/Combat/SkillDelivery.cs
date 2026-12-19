@@ -4,5 +4,6 @@ namespace ContinentOfCY.Shared.Combat
     {
         public const byte Melee = 0;
         public const byte Projectile = 1;
+        public const byte Line = 2;
     }
 }

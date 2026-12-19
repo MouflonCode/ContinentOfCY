@@ -15,8 +15,9 @@ internal sealed class AggroWorld
     public AggroWorld(AggroSetup setup)
     {
         World = new GameWorld(Catalog(setup));
-        var roam = new RoamService(World, new PathFinder(new WalkGrid()));
-        Aggro = new AggroService(World, roam, new CombatSettings(800, 250));
+        var grid = new WalkGrid();
+        var roam = new RoamService(World, new PathFinder(grid));
+        Aggro = new AggroService(World, roam, new CombatSettings(800, 250), new ChasePath(grid, new PathFinder(grid)));
         Monster = World.Find(SpawnLimits.FirstMonsterId)!;
     }
 

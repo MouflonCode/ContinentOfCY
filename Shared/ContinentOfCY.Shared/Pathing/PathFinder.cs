@@ -8,6 +8,7 @@ namespace ContinentOfCY.Shared.Pathing
         private readonly WalkGrid _grid;
         private readonly PathSearch _search;
         private readonly List<GridCoord> _cells = new List<GridCoord>();
+        private readonly List<Waypoint> _pulled = new List<Waypoint>();
 
         public PathFinder(WalkGrid grid)
         {
@@ -18,8 +19,12 @@ namespace ContinentOfCY.Shared.Pathing
         public bool TryFind(PathQuery query, List<Waypoint> path)
         {
             path.Clear();
-            var start = _grid.ToCell(query.Start.X, query.Start.Z);
-            var goal = ClampedGoal(query.Goal);
+            if (!TryOpen(query.Start, out var startPoint) || !TryOpen(ClampedGoal(query.Goal), out var goal))
+            {
+                return false;
+            }
+
+            var start = _grid.ToCell(startPoint.X, startPoint.Z);
             if (SameCell(start, _grid.ToCell(goal.X, goal.Z)))
             {
                 path.Add(goal);
@@ -32,6 +37,7 @@ namespace ContinentOfCY.Shared.Pathing
             }
 
             WriteWaypoints(goal, path);
+            PathSmooth.Pull(_grid, query.Start, path, _pulled);
             return path.Count > 0;
         }
 
@@ -43,6 +49,11 @@ namespace ContinentOfCY.Shared.Pathing
             }
 
             path.Add(goal);
+        }
+
+        private bool TryOpen(Waypoint point, out Waypoint open)
+        {
+            return GridOpen.TryNearest(_grid, point.X, point.Z, out open);
         }
 
         private static Waypoint ClampedGoal(Waypoint goal)

@@ -1,5 +1,6 @@
 using ContinentOfCY.Shared.Combat;
 using ContinentOfCY.Shared.Messages;
+using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
 
@@ -8,13 +9,15 @@ public sealed class ProjectileService
     private readonly GameWorld _world;
     private readonly PresenceService _presence;
     private readonly AggroService _aggro;
+    private readonly WalkGrid _grid;
     private readonly List<ProjectileShot> _shots = new();
 
-    public ProjectileService(GameWorld world, PresenceService presence, AggroService aggro)
+    public ProjectileService(GameWorld world, PresenceService presence, AggroService aggro, WalkGrid grid)
     {
         _world = world;
         _presence = presence;
         _aggro = aggro;
+        _grid = grid;
     }
 
     public void Add(ProjectileShot shot)
@@ -48,7 +51,7 @@ public sealed class ProjectileService
             return;
         }
 
-        var hit = CombatHit.TryLand(attacker, target, skill, new CombatApply(_presence, _aggro, nowMs));
+        var hit = CombatHit.TryLand(attacker, target, skill, new CombatApply(_presence, _aggro, _grid, nowMs));
         if (hit != null)
         {
             hits.Add(hit);

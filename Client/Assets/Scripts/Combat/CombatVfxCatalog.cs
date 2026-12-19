@@ -5,6 +5,7 @@ public static class CombatVfxCatalog
     public const string Melee = "vfx.melee";
     public const string Arrow = "vfx.arrow";
     public const string Bolt = "vfx.bolt";
+    public const string Beam = "vfx.beam";
 
     public static bool IsProjectile(string vfxKey)
     {
@@ -13,6 +14,11 @@ public static class CombatVfxCatalog
 
     public static Color ColorFor(string vfxKey)
     {
+        if (vfxKey == Beam)
+        {
+            return new Color(0.45f, 0.85f, 1f);
+        }
+
         if (vfxKey == Bolt)
         {
             return new Color(1f, 0.45f, 0.12f);
@@ -28,6 +34,11 @@ public static class CombatVfxCatalog
 
     public static Vector3 ScaleFor(string vfxKey)
     {
+        if (vfxKey == Beam)
+        {
+            return new Vector3(0.18f, 0.18f, 1f);
+        }
+
         if (vfxKey == Bolt)
         {
             return new Vector3(0.28f, 0.28f, 0.28f);

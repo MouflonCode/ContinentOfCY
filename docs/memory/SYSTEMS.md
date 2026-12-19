@@ -6,14 +6,15 @@
 - Shared binary protocol
 - Character create and enter world
 - Account-wide character roster usable on every Game Server
-- Hold-to-move with shared walk-grid pathfinding, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick.
-- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, melee hits, and delayed projectile damage. Targeting covers the body, health bar, and name plate.
-- Skill bar with Dummy Slash, Dummy Shot, and Dummy Bolt, plus a temporary Unarmed / Melee / Bow stance toggle.
-- Placeholder combat presentation: animation pulse, melee flash, arrow, and magic bolt.
+- Hold-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
+- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate.
+- Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
+- Placeholder combat presentation: animation pulse, melee flash, arrow, magic bolt, and line beam.
+- Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
-- Monster aggro, chase, melee swings, leash, and return to spawn
+- Monster aggro, chase, melee swings, leash, and return to spawn. Chase and return steer directly while the straight line is walkable, otherwise they pathfind around walls.
 - Spatial-hash Area of Interest with enter and leave spawn/despawn
 - Generated Game Server keys, Postgres registration, and heartbeats so Login lists only live worlds
 - World health bars above enemies, other players, and the local character
@@ -37,10 +38,11 @@
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for click and hover
-- `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, and range helpers
+- `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, range helpers, sight checks, firing-stand search, and line-cast helpers
 - `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
 - `Server/ContinentOfCY.Game/PlayerCombatService.cs`: combat lock, chase-to-range, and skill fire
-- `Server/ContinentOfCY.Game/CombatFire.cs` and `ProjectileService.cs`: melee delivery, projectile launch, and delayed hit
+- `Server/ContinentOfCY.Game/CombatChase.cs` and `ChasePath.cs`: firing-stand chase and wall-aware steering
+- `Server/ContinentOfCY.Game/CombatFire.cs`, `ProjectileService.cs`, and `LineFire.cs`: melee delivery, projectile launch, delayed hit, and line-skill path hits
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
 - `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn
 - `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`
@@ -50,7 +52,7 @@
 - `Server/ContinentOfCY.Game/GameServerIdentity.cs`: generated key, name, advertised host, and port
 - `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
-- `Shared/ContinentOfCY.Shared/Pathing/`: walk grid and budgeted A* used by players and roaming enemies
+- `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
 - `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, and strike checks
@@ -59,7 +61,9 @@
 - `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46
 - `start-game-server.bat`: starts an extra Game Server from the existing `continentofcy-game` image
 - `Client/Assets/Scripts/World/GroundMarks.cs`: grid and posts that make movement visible on the large test map
-- `Client/Assets/Scripts/World/EntityMotion.cs`: local prediction and remote movement interpolation
+- `Client/Assets/Scripts/World/PlaceholderWalls.cs`: placeholder cubes for the Shared obstacle boxes
+- `Client/Assets/Scripts/World/GroundGoal.cs` and `LocalChase.cs`: wall clicks snap to the nearest open cell, and local chase predicts the same firing stand as the Game Server
+- `Client/Assets/Scripts/World/EntityMotion.cs`: local hold-to-move prediction, direct chase prediction, range hold, and remote movement interpolation
 - `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
 - `Client/Assets/Scripts/Combat/`: pooled floating combat text, damage styles, and the Miss-ready event path
 - `Client/Assets/Resources/CombatText/`: damage style assets and catalog

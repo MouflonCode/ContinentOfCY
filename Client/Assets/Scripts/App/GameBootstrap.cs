@@ -324,6 +324,7 @@ public sealed class GameBootstrap : MonoBehaviour
         ground.transform.localScale = new Vector3(20f, 1f, 20f);
         PlaceholderLook.ApplyGround(ground);
         GroundMarks.Create();
+        PlaceholderWalls.Create();
         if (Camera.main == null)
         {
             return;

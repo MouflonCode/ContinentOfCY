@@ -19,19 +19,33 @@ internal sealed class CombatWorld
     public CombatWorld()
     {
         World = new GameWorld(Catalog());
-        var roam = new RoamService(World, new PathFinder(new WalkGrid()));
+        var grid = new WalkGrid();
+        var roam = new RoamService(World, new PathFinder(grid));
         var settings = new CombatSettings(800, 250);
-        var aggro = new AggroService(World, roam, settings);
+        var chasePath = new ChasePath(grid, new PathFinder(grid));
+        var aggro = new AggroService(World, roam, settings, chasePath);
         var presence = new PresenceService(World, new PresenceSettings(2000, 5000), roam, aggro);
-        _projectiles = new ProjectileService(World, presence, aggro);
-        Combat = new PlayerCombatService(World, World.Locks, new CombatFire(settings, presence, aggro, _projectiles));
-        _moves = new PlayerMoveService(World, new PathFinder(new WalkGrid()));
+        _projectiles = new ProjectileService(World, presence, aggro, grid);
+        var fire = new CombatFire(settings, presence, aggro, new CombatDelivery(_projectiles, new LineFire(World, grid, presence, aggro), grid));
+        Combat = new PlayerCombatService(World, World.Locks, fire, new CombatChase(World, chasePath));
+        _moves = new PlayerMoveService(World, new PathFinder(grid));
         Dummy = World.Find(SpawnLimits.FirstMonsterId)!;
     }
 
     public WorldEntity AddPlayer(float x, float z)
     {
         return World.AddPlayer(Hero(x, z));
+    }
+
+    public void PlaceDummy(float x, float z)
+    {
+        Dummy.X = x;
+        Dummy.Z = z;
+        Dummy.DestX = x;
+        Dummy.DestZ = z;
+        Dummy.SpawnX = x;
+        Dummy.SpawnZ = z;
+        World.MoveHash(Dummy);
     }
 
     public void Lock(WorldEntity player, int skillId)

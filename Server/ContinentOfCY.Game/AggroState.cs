@@ -9,6 +9,7 @@ public enum AggroMode : byte
 
 public sealed class AggroState
 {
+    public PathCursor Walk { get; } = new();
     public AggroMode Mode { get; set; }
     public int TargetId { get; set; }
     public int CandidateId { get; set; }
@@ -37,6 +38,7 @@ public sealed class AggroState
     {
         Mode = AggroMode.Chase;
         TargetId = playerId;
+        Walk.ClearPath();
         ClearOffer();
     }
 
@@ -44,6 +46,7 @@ public sealed class AggroState
     {
         Mode = AggroMode.Return;
         TargetId = 0;
+        Walk.ClearPath();
         ClearOffer();
     }
 
@@ -51,6 +54,7 @@ public sealed class AggroState
     {
         Mode = AggroMode.Roam;
         TargetId = 0;
+        Walk.ClearPath();
         ClearOffer();
     }
 }

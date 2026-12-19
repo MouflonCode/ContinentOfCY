@@ -8,6 +8,7 @@ public sealed class WorldView : MonoBehaviour
     private readonly Dictionary<int, GameObject> _entities = new Dictionary<int, GameObject>();
     private readonly NamePlateTracker _namePlates = new NamePlateTracker();
     private readonly LocalPath _localPath = new LocalPath();
+    private readonly LocalChase _localChase = new LocalChase();
     private readonly List<Vector3> _predictedPath = new List<Vector3>();
     public int LocalPlayerId { get; private set; }
     public NamePlateTracker NamePlates => _namePlates;
@@ -93,13 +94,42 @@ public sealed class WorldView : MonoBehaviour
 
     private void ChaseOrStop(Transform self, Transform target, CombatLock combatLock)
     {
-        if (!SkillCatalog.TryGet(combatLock.SkillId, out var skill) || Horizontal(self.position, target.position) <= skill.Range)
+        if (!SkillCatalog.TryGet(combatLock.SkillId, out var skill))
         {
-            PredictLocalStop();
+            PredictLocalHold();
             return;
         }
 
-        PredictLocalMove(target.position);
+        PredictChase(self.position, target.position, skill);
+    }
+
+    private void PredictChase(Vector3 self, Vector3 target, SkillDef skill)
+    {
+        var query = new LocalChaseQuery(self, target, skill);
+        if (!_localChase.TryPredict(query, _predictedPath))
+        {
+            PredictLocalHold();
+            return;
+        }
+
+        ApplyChase(query);
+    }
+
+    private void ApplyChase(LocalChaseQuery query)
+    {
+        if (query.HoldStill)
+        {
+            PredictLocalHold();
+            return;
+        }
+
+        if (query.Direct)
+        {
+            PredictLocalDirect(query.Goal);
+            return;
+        }
+
+        PredictLocalChasePath(_predictedPath);
     }
 
     private static void AttachWeapon(GameObject body, EntitySpawn spawn)
@@ -110,13 +140,6 @@ public sealed class WorldView : MonoBehaviour
         }
 
         body.AddComponent<WeaponLook>().Show(WeaponStance.Unarmed);
-    }
-
-    private static float Horizontal(Vector3 a, Vector3 b)
-    {
-        var dx = a.x - b.x;
-        var dz = a.z - b.z;
-        return Mathf.Sqrt(dx * dx + dz * dz);
     }
 
     private void AttachHealth(GameObject body, EntitySpawn spawn)
@@ -156,11 +179,43 @@ public sealed class WorldView : MonoBehaviour
         }
     }
 
+    public void PredictLocalDirect(Vector3 destination)
+    {
+        if (TryGetMotion(LocalPlayerId, out var motion))
+        {
+            motion.PredictDirect(destination);
+        }
+    }
+
+    public void PredictLocalChasePath(List<Vector3> path)
+    {
+        if (TryGetMotion(LocalPlayerId, out var motion))
+        {
+            motion.PredictChasePath(path);
+        }
+    }
+
+    public void PredictLocalHold()
+    {
+        if (TryGetMotion(LocalPlayerId, out var motion))
+        {
+            motion.PredictHold();
+        }
+    }
+
     public void PredictLocalStop()
     {
         if (TryGetMotion(LocalPlayerId, out var motion))
         {
             motion.PredictStop();
+        }
+    }
+
+    public void EndLocalGuard()
+    {
+        if (TryGetMotion(LocalPlayerId, out var motion))
+        {
+            motion.EndLocalGuard();
         }
     }
 

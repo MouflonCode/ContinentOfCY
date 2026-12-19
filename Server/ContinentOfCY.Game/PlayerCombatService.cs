@@ -8,13 +8,15 @@ public sealed class PlayerCombatService
     private readonly GameWorld _world;
     private readonly CombatLockBook _locks;
     private readonly CombatFire _fire;
+    private readonly CombatChase _chase;
     private readonly List<int> _active = new();
 
-    public PlayerCombatService(GameWorld world, CombatLockBook locks, CombatFire fire)
+    public PlayerCombatService(GameWorld world, CombatLockBook locks, CombatFire fire, CombatChase chase)
     {
         _world = world;
         _locks = locks;
         _fire = fire;
+        _chase = chase;
     }
 
     public void SetStance(WorldEntity attacker, byte stance)
@@ -35,6 +37,7 @@ public sealed class PlayerCombatService
         combatLock.TargetId = intent.TargetId;
         combatLock.SkillId = skillId;
         combatLock.Active = true;
+        combatLock.Chase.ClearPath();
         _world.Moves.Halt(attacker);
         return true;
     }
@@ -47,6 +50,7 @@ public sealed class PlayerCombatService
         }
 
         combatLock.Active = false;
+        combatLock.Chase.ClearPath();
     }
 
     public void Tick(long nowMs, List<CombatEvent> hits, List<ProjectileEvent> shots)
@@ -106,7 +110,7 @@ public sealed class PlayerCombatService
             return;
         }
 
-        CombatChase.Steer(_world, attacker, target, skill);
+        _chase.Steer(attacker, target, skill, combatLock);
         var fired = _fire.TryFire(attacker, target, skill, tick);
         DropIfDone(attacker, combatLock, skill, fired);
     }
@@ -141,6 +145,7 @@ public sealed class PlayerCombatService
     private void Drop(WorldEntity attacker, CombatLock combatLock)
     {
         combatLock.Active = false;
+        combatLock.Chase.ClearPath();
         AggroSteer.Hold(attacker);
     }
 }

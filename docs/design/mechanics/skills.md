@@ -6,13 +6,14 @@ Give combat an extendable skill base. Later skills, attacks, animations, and VFX
 
 ## Rules
 
-- The Shared skill catalog is the source of truth. Each skill has an id, name, kind, delivery, weapon requirement, range, damage, cooldown, repeat flag, projectile speed, animation key, and VFX key.
-- Kind is melee, weapon-ranged, or magic. Delivery is melee hit or projectile.
+- The Shared skill catalog is the source of truth. Each skill has an id, name, kind, delivery, weapon requirement, range, damage, cooldown, repeat flag, projectile speed, line width, pierce count, animation key, and VFX key.
+- Kind is melee, weapon-ranged, or magic. Delivery is melee hit, projectile, or line.
 - Magic skills need no weapon. Weapon-ranged skills record a bow requirement for later equipment. This slice does not block dummy skills by stance.
 - Left click uses standard attack. Unarmed or melee stance uses standard melee. Bow stance uses standard ranged.
 - Right click uses the selected skill-bar skill.
-- One click locks the target. The Game Server walks the character into that skill's range, then repeats the skill on cooldown until the target dies, the player moves, or the player locks a different enemy.
-- Melee delivery applies damage immediately. Projectile delivery launches a homing shot. Damage lands when the shot arrives. If the target dies or despawns first, the shot fizzles.
+- One click locks the target. The Game Server walks the character into that skill's range with a clear shot, then repeats the skill on cooldown until the target dies, the player moves, or the player locks a different enemy. The client predicts that same chase so ranged stops stay smooth.
+- Melee delivery applies damage immediately when range and sight are clear. Projectile delivery launches a homing shot from a legal firing point. Damage lands when the shot arrives. If the target dies or despawns first, the shot fizzles.
+- Line delivery builds a segment from the caster toward the locked target out to skill range, shortens it at the first blocked cell, and damages living monsters whose bodies overlap the line, nearest first, until pierce count or the wall. Homing shots stay homing.
 - Packets carry skill id. The client presentation tables own animation and VFX. The Game Server owns whether the skill hits.
 - Adding a later skill means adding a catalog definition and mapping its animation and VFX keys. Input, lock, chase, and delivery dispatch stay the same.
 - New deliveries later, such as self-buff or ground area skills, add a delivery handler. They do not change left click, right click, or lock cancel.
@@ -24,15 +25,16 @@ Give combat an extendable skill base. Later skills, attacks, animations, and VFX
 - Dummy Slash: melee skill, range 2.5, damage 18
 - Dummy Shot: weapon-ranged skill, range 14, damage 16, arrow
 - Dummy Bolt: magic skill, no weapon, range 14, damage 14, spell bolt
+- Dummy Beam: magic line skill, no weapon, range 14, damage 15, width 0.8, pierce 3
 
-The character starts with Dummy Slash, Dummy Shot, and Dummy Bolt on the skill bar. Dummy Slash is selected by default.
+The character starts with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam on the skill bar. Dummy Slash is selected by default.
 
 ## Presentation
 
 - The client looks up the skill animation key. This slice plays a short placeholder pulse.
-- The client looks up the skill VFX key. Melee flashes the target. Arrows and magic bolts fly as pooled placeholders over the projectile travel time.
+- The client looks up the skill VFX key. Melee flashes the target. Arrows and magic bolts fly as pooled placeholders over the projectile travel time. Line skills draw a placeholder beam along the same shortened segment.
 - Later clips and prefabs replace those mappings.
 
 ## Slice status
 
-Implemented as the combat base with dummy skills, a skill bar, placeholder animation pulse, and placeholder projectile VFX.
+Implemented as the combat base with dummy skills, a skill bar, placeholder animation pulse, placeholder projectile VFX, and a dummy line beam.

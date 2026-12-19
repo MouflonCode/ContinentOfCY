@@ -7,24 +7,31 @@ public static class CombatHit
 {
     public static CombatEvent? TryApply(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
     {
-        if (!CombatResolver.TryHit(attacker, target, skill, out var damage))
+        var damage = CombatResolver.TryHit(attacker, target, skill, apply);
+        if (damage == null)
         {
             return null;
         }
 
         Note(attacker, target, apply);
-        return Event(attacker, target, skill.Id, damage);
+        return Event(attacker, target, skill.Id, damage.Value);
     }
 
     public static CombatEvent? TryLand(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
     {
-        if (!CombatResolver.TryDamage(target, skill.Damage, out var damage))
+        return TryDamage(attacker, target, skill, apply);
+    }
+
+    public static CombatEvent? TryDamage(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
+    {
+        var damage = CombatResolver.TryDamage(target, skill.Damage);
+        if (damage == null)
         {
             return null;
         }
 
         Note(attacker, target, apply);
-        return Event(attacker, target, skill.Id, damage);
+        return Event(attacker, target, skill.Id, damage.Value);
     }
 
     public static CombatEvent Event(WorldEntity attacker, WorldEntity target, int skillId, int damage)

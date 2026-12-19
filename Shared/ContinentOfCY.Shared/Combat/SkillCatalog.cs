@@ -49,6 +49,21 @@ namespace ContinentOfCY.Shared.Combat
                 ProjectileSpeed = DefaultProjectileSpeed,
                 AnimationKey = "skill.bolt",
                 VfxKey = "vfx.bolt"
+            },
+            new SkillDef
+            {
+                Id = SkillId.DummyBeam,
+                Name = "Dummy Beam",
+                Kind = SkillKind.Magic,
+                Delivery = SkillDelivery.Line,
+                Range = RangedRange,
+                Damage = 15,
+                CooldownMs = CombatTiming.DefaultAttackCooldownMs,
+                RepeatWhileLocked = true,
+                Width = 0.8f,
+                Pierce = 3,
+                AnimationKey = "skill.beam",
+                VfxKey = "vfx.beam"
             }
         };
 

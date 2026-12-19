@@ -9,12 +9,17 @@ public sealed class PlayerCombatTests
     [Fact]
     public void MeleeLockChasesThenHits()
     {
-        var scene = new CombatWorld();
-        var player = scene.AddPlayer(8f, 0f);
-        scene.Lock(player, SkillId.BasicAttack);
-        scene.Advance(40);
-        Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.BasicAttack && hit.Damage == 12);
-        Assert.True(CombatResolver.Within(player, scene.Dummy, SkillCatalog.MeleeRange));
+        var chase = ChaseIntoRange(8f, WeaponStance.Unarmed, 40);
+        Assert.Contains(chase.Scene.Hits, hit => hit.SkillId == SkillId.BasicAttack && hit.Damage == 12);
+        Assert.True(CombatResolver.Within(chase.Player, chase.Scene.Dummy, SkillCatalog.MeleeRange));
+    }
+
+    [Fact]
+    public void BowLockChasesThenFires()
+    {
+        var chase = ChaseIntoRange(20f, WeaponStance.Bow, 30);
+        Assert.Contains(chase.Scene.Shots, shot => shot.SkillId == SkillId.StandardRanged);
+        Assert.True(CombatResolver.Within(chase.Player, chase.Scene.Dummy, SkillCatalog.RangedRange));
     }
 
     [Fact]
@@ -94,6 +99,18 @@ public sealed class PlayerCombatTests
     {
         AssertProjectileSkill(SkillId.DummyBolt, 14);
     }
+
+    private static ChaseScene ChaseIntoRange(float x, byte stance, int ticks)
+    {
+        var scene = new CombatWorld();
+        var player = scene.AddPlayer(x, 0f);
+        scene.Combat.SetStance(player, stance);
+        scene.Lock(player, SkillId.BasicAttack);
+        scene.Advance(ticks);
+        return new ChaseScene(scene, player);
+    }
+
+    private readonly record struct ChaseScene(CombatWorld Scene, WorldEntity Player);
 
     private static void AssertProjectileSkill(int skillId, int damage)
     {

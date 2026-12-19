@@ -1,4 +1,5 @@
 using ContinentOfCY.Shared.Messages;
+using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
 
@@ -8,13 +9,15 @@ public sealed class AggroCombat
     private readonly RoamService _roam;
     private readonly CombatSettings _combat;
     private readonly AggroBook _book;
+    private readonly ChasePath _chase;
 
-    public AggroCombat(GameWorld world, RoamService roam, CombatSettings combat, AggroBook book)
+    public AggroCombat(GameWorld world, RoamService roam, CombatSettings combat, AggroBook book, ChasePath chase)
     {
         _world = world;
         _roam = roam;
         _combat = combat;
         _book = book;
+        _chase = chase;
     }
 
     public void Think(WorldEntity monster, AggroState aggro, long nowMs, List<CombatEvent> hits)
@@ -33,7 +36,7 @@ public sealed class AggroCombat
         aggro.Chase(target.Id);
         _book.Remember(monster.Id);
         _roam.Halt(monster);
-        AggroSteer.Toward(monster, target.X, target.Z);
+        WalkToward(monster, aggro, CombatResolver.Point(target));
     }
 
     private void TickChase(WorldEntity monster, AggroState aggro, long nowMs, List<CombatEvent> hits)
@@ -45,18 +48,18 @@ public sealed class AggroCombat
             return;
         }
 
-        CloseOrStrike(monster, target!, nowMs, hits);
+        CloseOrStrike(monster, aggro, target!, new StrikeTick(nowMs, hits));
     }
 
-    private void CloseOrStrike(WorldEntity monster, WorldEntity target, long nowMs, List<CombatEvent> hits)
+    private void CloseOrStrike(WorldEntity monster, AggroState aggro, WorldEntity target, StrikeTick tick)
     {
-        if (AggroRules.InStrikeRange(monster, target))
+        if (AggroRules.CanStrike(monster, target, _chase.Grid))
         {
-            Strike(monster, target, nowMs, hits);
+            Strike(monster, target, tick);
             return;
         }
 
-        AggroSteer.Toward(monster, target.X, target.Z);
+        WalkToward(monster, aggro, CombatResolver.Point(target));
     }
 
     private void TickReturn(WorldEntity monster, AggroState aggro)
@@ -67,25 +70,30 @@ public sealed class AggroCombat
             return;
         }
 
-        AggroSteer.Home(monster);
+        WalkToward(monster, aggro, Home(monster));
     }
 
-    private void Strike(WorldEntity monster, WorldEntity target, long nowMs, List<CombatEvent> hits)
+    private void WalkToward(WorldEntity monster, AggroState aggro, Waypoint goal)
+    {
+        _chase.Toward(monster, goal, aggro.Walk);
+    }
+
+    private void Strike(WorldEntity monster, WorldEntity target, StrikeTick tick)
     {
         AggroSteer.Hold(monster);
-        var hit = MonsterStrike.TryHit(monster, target, _combat, nowMs);
+        var hit = MonsterStrike.TryHit(monster, target, _combat, new MonsterSwing(_chase.Grid, tick.NowMs));
         if (hit == null)
         {
             return;
         }
 
-        hits.Add(hit);
+        tick.Hits.Add(hit);
     }
 
     private void BeginReturn(WorldEntity monster, AggroState aggro)
     {
         aggro.BeginReturn();
-        AggroSteer.Home(monster);
+        WalkToward(monster, aggro, Home(monster));
         _book.Remember(monster.Id);
     }
 
@@ -96,4 +104,11 @@ public sealed class AggroCombat
         AggroSteer.Hold(monster);
         _roam.Halt(monster);
     }
+
+    private static Waypoint Home(WorldEntity monster)
+    {
+        return new Waypoint(monster.SpawnX, monster.SpawnZ);
+    }
+
+    private readonly record struct StrikeTick(long NowMs, List<CombatEvent> Hits);
 }

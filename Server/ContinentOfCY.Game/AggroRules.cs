@@ -1,4 +1,6 @@
+using ContinentOfCY.Shared.Combat;
 using ContinentOfCY.Shared.Messages;
+using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
 
@@ -59,6 +61,12 @@ public static class AggroRules
     public static bool InStrikeRange(WorldEntity monster, WorldEntity player)
     {
         return Within(monster, player, StrikeRange);
+    }
+
+    public static bool CanStrike(WorldEntity monster, WorldEntity player, WalkGrid grid)
+    {
+        return InStrikeRange(monster, player)
+            && CombatSight.Clear(grid, CombatResolver.Point(monster), CombatResolver.Point(player));
     }
 
     public static bool Within(WorldEntity a, WorldEntity b, float range)

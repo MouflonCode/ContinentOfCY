@@ -1,4 +1,5 @@
 using ContinentOfCY.Shared.Combat;
+using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
 
@@ -7,33 +8,31 @@ public static class CombatResolver
     public const float AttackRange = 2.5f;
     public const int BasicDamage = 12;
 
-    public static bool TryHit(WorldEntity attacker, WorldEntity target, SkillDef skill, out int damage)
+    public static int? TryHit(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
     {
-        damage = 0;
-        if (!CanHurt(target) || !Within(attacker, target, skill.Range))
+        if (!CanStrike(attacker, target, skill.Range, apply.Grid))
         {
-            return false;
+            return null;
         }
 
-        return Apply(target, skill.Damage, out damage);
+        return Apply(target, skill.Damage);
     }
 
-    public static bool TryDamage(WorldEntity target, int amount, out int damage)
+    public static int? TryDamage(WorldEntity target, int amount)
     {
-        damage = 0;
         if (!CanHurt(target))
         {
-            return false;
+            return null;
         }
 
-        return Apply(target, amount, out damage);
+        return Apply(target, amount);
     }
 
-    private static bool Apply(WorldEntity target, int amount, out int damage)
+    public static bool CanStrike(WorldEntity attacker, WorldEntity target, float range, WalkGrid grid)
     {
-        damage = amount < 1 ? 1 : amount;
-        target.Hp = Math.Max(0, target.Hp - damage);
-        return true;
+        return CanHurt(target)
+            && Within(attacker, target, range)
+            && CombatSight.Clear(grid, Point(attacker), Point(target));
     }
 
     public static bool CanHurt(WorldEntity? target)
@@ -46,5 +45,17 @@ public static class CombatResolver
         var dx = attacker.X - target.X;
         var dz = attacker.Z - target.Z;
         return (dx * dx) + (dz * dz) <= range * range;
+    }
+
+    public static Waypoint Point(WorldEntity entity)
+    {
+        return new Waypoint(entity.X, entity.Z);
+    }
+
+    private static int Apply(WorldEntity target, int amount)
+    {
+        var damage = amount < 1 ? 1 : amount;
+        target.Hp = Math.Max(0, target.Hp - damage);
+        return damage;
     }
 }

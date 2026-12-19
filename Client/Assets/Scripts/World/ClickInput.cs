@@ -17,7 +17,6 @@ public sealed class ClickInput : MonoBehaviour
 
     private readonly MoveHold _move = new MoveHold();
     private readonly CombatLock _lock = new CombatLock();
-    private float _nextChasePredict;
 
     private void Update()
     {
@@ -120,13 +119,7 @@ public sealed class ClickInput : MonoBehaviour
         }
 
         var ray = WorldCamera.ScreenPointToRay(screen);
-        if (!Physics.Raycast(ray, out var hit) || hit.collider.gameObject.name != "Ground")
-        {
-            return false;
-        }
-
-        point = hit.point;
-        return true;
+        return GroundGoal.TryRead(ray, out point);
     }
 
     private bool Blocked(Vector2 screen)
@@ -208,12 +201,12 @@ public sealed class ClickInput : MonoBehaviour
 
     private void PredictChase()
     {
-        if (!_lock.Active || Time.unscaledTime < _nextChasePredict)
+        if (!_lock.Active)
         {
+            World.EndLocalGuard();
             return;
         }
 
-        _nextChasePredict = Time.unscaledTime + 0.08f;
         World.PredictLocalChase(_lock);
     }
 }
