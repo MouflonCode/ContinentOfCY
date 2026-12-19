@@ -22,6 +22,7 @@ public sealed class FollowCamera : MonoBehaviour
     public bool EnabledInput;
     public event Action<bool> OrbitChanged;
     public bool OrbitEnabled { get; private set; }
+    public float Yaw => _yaw;
     public bool RightClickReleasedWithoutDrag { get; private set; }
     public bool RightButtonHeld { get; private set; }
     public bool RightDragActive { get; private set; }

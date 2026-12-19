@@ -1,4 +1,5 @@
 using ContinentOfCY.Shared.Messages;
+using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
 
@@ -35,7 +36,7 @@ public sealed class RoamService
         }
 
         roam.ClearPath();
-        PathFollower.Aim(entity, roam);
+        PathFollower.Aim(entity, roam.Cursor);
     }
 
     private int Think(WorldEntity entity, long nowMs, int searches)
@@ -46,7 +47,7 @@ public sealed class RoamService
             return 0;
         }
 
-        PathFollower.Aim(entity, roam);
+        PathFollower.Aim(entity, roam.Cursor);
         if (!Ready(roam, nowMs) || searches >= SearchBudget)
         {
             return 0;
@@ -68,7 +69,7 @@ public sealed class RoamService
 
         roam.ClearPath();
         roam.Path.AddRange(_found);
-        PathFollower.Aim(entity, roam);
+        PathFollower.Aim(entity, roam.Cursor);
     }
 
     private void HaltIfIdle(WorldEntity entity)

@@ -14,7 +14,7 @@ Let spawned enemies wander near home without chasing players, and keep that walk
 - Path search is budgeted 8-direction A*. A failed search leaves the enemy in place until the next think.
 - Death stops roaming. After respawn the enemy returns to its spawn point and may roam again.
 - Enemies stay passive. They do not chase or attack. Base attack and damage rate stay stored for later AI.
-- Player click-to-move stays a straight line on the open plane. Destinations clamp to the map bounds.
+- Players use the same walk grid. Holding move pathfinds toward the current destination, and release stops the walk. Destinations clamp to the map bounds.
 
 ## Slice status
 

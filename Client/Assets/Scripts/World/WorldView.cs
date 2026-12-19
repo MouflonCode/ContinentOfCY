@@ -6,6 +6,8 @@ public sealed class WorldView : MonoBehaviour
 {
     private readonly Dictionary<int, GameObject> _entities = new Dictionary<int, GameObject>();
     private readonly NamePlateTracker _namePlates = new NamePlateTracker();
+    private readonly LocalPath _localPath = new LocalPath();
+    private readonly List<Vector3> _predictedPath = new List<Vector3>();
     public int LocalPlayerId { get; private set; }
     public NamePlateTracker NamePlates => _namePlates;
 
@@ -75,9 +77,22 @@ public sealed class WorldView : MonoBehaviour
 
     public void PredictLocalMove(Vector3 destination)
     {
+        if (!TryGetMotion(LocalPlayerId, out var motion) || !TryGetLocalBody(out var body))
+        {
+            return;
+        }
+
+        if (_localPath.TryBuild(body.position, destination, _predictedPath))
+        {
+            motion.PredictPath(_predictedPath);
+        }
+    }
+
+    public void PredictLocalStop()
+    {
         if (TryGetMotion(LocalPlayerId, out var motion))
         {
-            motion.PredictTo(destination);
+            motion.PredictStop();
         }
     }
 

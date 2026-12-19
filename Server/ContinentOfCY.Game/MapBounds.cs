@@ -1,10 +1,12 @@
+using ContinentOfCY.Shared.Pathing;
+
 namespace ContinentOfCY.Game;
 
 public static class MapBounds
 {
     public static float Clamp(float value)
     {
-        return Math.Clamp(value, -SpawnLimits.MapBound, SpawnLimits.MapBound);
+        return MapLimits.Clamp(value);
     }
 
     public static bool Contains(float x, float z)
@@ -14,6 +16,6 @@ public static class MapBounds
 
     public static bool Inside(float value)
     {
-        return value >= -SpawnLimits.MapBound && value <= SpawnLimits.MapBound;
+        return value >= -MapLimits.Bound && value <= MapLimits.Bound;
     }
 }

@@ -10,6 +10,8 @@ public sealed class GameWorld
     private readonly SpatialHash _hash = new(Interest.Radius);
     private readonly object _gate = new();
 
+    public PlayerMoveBook Moves { get; } = new();
+
     public GameWorld(SpawnCatalog catalog)
     {
         AddEnemies(EnemySpawner.CreateLive(catalog));
@@ -21,6 +23,7 @@ public sealed class GameWorld
         {
             var entity = CreatePlayer(character);
             _entities[entity.Id] = entity;
+            Moves.Add(entity);
             _hash.Upsert(entity);
             return entity;
         }
@@ -41,22 +44,11 @@ public sealed class GameWorld
             if (_entities.TryGetValue(entityId, out var leaving))
             {
                 _hash.Remove(leaving);
+                Moves.Remove(leaving);
             }
 
             _sessions.Remove(entityId);
             _entities.Remove(entityId);
-        }
-    }
-
-    public void SetDestination(int entityId, float x, float z)
-    {
-        lock (_gate)
-        {
-            if (_entities.TryGetValue(entityId, out var entity))
-            {
-                entity.DestX = MapBounds.Clamp(x);
-                entity.DestZ = MapBounds.Clamp(z);
-            }
         }
     }
 

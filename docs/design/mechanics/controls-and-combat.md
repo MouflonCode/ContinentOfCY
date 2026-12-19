@@ -6,7 +6,8 @@ Keep Mu 97D-style controls.
 
 ## Rules
 
-- Left click on the ground moves the character to that point. Destinations clamp to the test map bounds of `-100` to `100`.
+- Hold the left mouse button on the ground to move. The character pathfinds toward the point under the cursor for as long as the button stays down, and stops when the button is released. Destinations clamp to the test map bounds of `-100` to `100`.
+- On mobile, hold the on-screen Move stick to pathfind in that direction. Releasing the stick stops the character. Touch-and-hold on the ground works the same way as holding the left mouse button.
 - The placeholder ground shows a 10-unit grid, a gold post at the origin, and green posts at 50 units on each axis so movement stays visible on the large map.
 - The local character starts moving as soon as the click is sent. Other visible entities interpolate between Game Server movement snapshots so travel stays smooth.
 - The local character stays on the predicted path until the Game Server confirms arrival. Small late snapshots do not pull it backward.
@@ -29,4 +30,4 @@ Keep Mu 97D-style controls.
 
 ## Slice status
 
-Implemented with placeholder characters and configured dummy monsters. The test ground has a grid and posts so travel is visible. Left click moves on the ground, with local prediction and remote interpolation. Right click attacks the clicked entity, and holding right click over that entity repeats basic attack on the configured cooldown. The Game Server enforces the cooldown and the minimum swing interval. The dummy and other non-local entities show a health bar that drops with damage and hides on death. Killing the dummy shows a visible death, then unspawn, then respawn. Player names stay visible. The dummy name appears on hover, after a right-click target, or after a hit. Name plates use the smaller Mu-like cyan name on a translucent dark plate by default, and the player can change style and size. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.
+Implemented with placeholder characters and configured dummy monsters. The test ground has a grid and posts so travel is visible. Holding the left mouse button, a ground touch, or the mobile Move stick pathfinds the local character, with local prediction and remote interpolation. Release stops the walk. Right click attacks the clicked entity, and holding right click over that entity repeats basic attack on the configured cooldown. The Game Server enforces the cooldown and the minimum swing interval. The dummy and other non-local entities show a health bar that drops with damage and hides on death. Killing the dummy shows a visible death, then unspawn, then respawn. Player names stay visible. The dummy name appears on hover, after a right-click target, or after a hit. Name plates use the smaller Mu-like cyan name on a translucent dark plate by default, and the player can change style and size. The camera always follows the character. F10 enables right-drag rotate and wheel zoom.

@@ -1,19 +1,21 @@
+using ContinentOfCY.Shared.Pathing;
+
 namespace ContinentOfCY.Game;
 
 public static class PathFollower
 {
     private const float ArriveDistance = 0.05f;
 
-    public static void Aim(WorldEntity entity, RoamState roam)
+    public static void Aim(WorldEntity entity, PathCursor cursor)
     {
-        AdvanceArrived(entity, roam);
-        if (!roam.HasPath)
+        AdvanceArrived(entity, cursor);
+        if (!cursor.HasPath)
         {
             Hold(entity);
             return;
         }
 
-        var waypoint = roam.Path[roam.Index];
+        var waypoint = cursor.Path[cursor.Index];
         entity.DestX = waypoint.X;
         entity.DestZ = waypoint.Z;
     }
@@ -25,11 +27,11 @@ public static class PathFollower
         return (dx * dx) + (dz * dz) <= ArriveDistance * ArriveDistance;
     }
 
-    private static void AdvanceArrived(WorldEntity entity, RoamState roam)
+    private static void AdvanceArrived(WorldEntity entity, PathCursor cursor)
     {
-        while (roam.HasPath && AtWaypoint(entity, roam.Path[roam.Index]))
+        while (cursor.HasPath && AtWaypoint(entity, cursor.Path[cursor.Index]))
         {
-            roam.Index++;
+            cursor.Index++;
         }
     }
 

@@ -34,6 +34,17 @@ public sealed class HudView : MonoBehaviour
         _cameraOrbit = enabled;
     }
 
+    public bool BlocksPointer(Vector2 screenPosition)
+    {
+        if (!_visible)
+        {
+            return false;
+        }
+
+        var gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
+        return ChatRect().Contains(gui) || ControlRect().Contains(gui);
+    }
+
     public void AddLine(string line)
     {
         _log += line + "\n";
@@ -48,7 +59,7 @@ public sealed class HudView : MonoBehaviour
 
         GUI.Label(new Rect(10, 10, 320, 22), _cameraOrbit ? "Camera rotate/zoom: on (F10)" : "Camera rotate/zoom: off (F10)");
         DrawNamePlateControls();
-        GUI.Box(new Rect(10, Screen.height - 160, 420, 150), "Chat");
+        GUI.Box(ChatRect(), "Chat");
         GUI.Label(new Rect(20, Screen.height - 140, 400, 90), _log);
         _chat = GUI.TextField(new Rect(20, Screen.height - 45, 300, 24), _chat);
         if (GUI.Button(new Rect(330, Screen.height - 45, 80, 24), "Send") && _chat.Length > 0)
@@ -70,5 +81,15 @@ public sealed class HudView : MonoBehaviour
         {
             NamePlateSettings.CycleSize();
         }
+    }
+
+    private static Rect ChatRect()
+    {
+        return new Rect(10, Screen.height - 160, 420, 150);
+    }
+
+    private static Rect ControlRect()
+    {
+        return new Rect(10, 10, 280, 70);
     }
 }

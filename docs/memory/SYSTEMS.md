@@ -6,7 +6,7 @@
 - Shared binary protocol
 - Character create and enter world
 - Account-wide character roster usable on every Game Server
-- Click-to-move with local prediction and remote interpolation
+- Hold-to-move with shared walk-grid pathfinding, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick.
 - Right-click basic attack, including hold-to-repeat on a configurable cooldown
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, and enemy attributes
@@ -42,7 +42,9 @@
 - `Server/ContinentOfCY.Game/GameServerIdentity.cs`: generated key, name, advertised host, and port
 - `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
-- `Server/ContinentOfCY.Game/PathFinder.cs`, `WalkGrid.cs`, and `RoamService.cs`: walk grid, budgeted A*, and passive roam AI
+- `Shared/ContinentOfCY.Shared/Pathing/`: walk grid and budgeted A* used by players and roaming enemies
+- `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and passive roam AI
+- `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
 - `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility
 - `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46
 - `start-game-server.bat`: starts an extra Game Server from the existing `continentofcy-game` image

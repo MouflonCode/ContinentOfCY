@@ -102,6 +102,9 @@ public sealed class GameClientHandler
             case Opcode.MoveIntent:
                 ApplyMove(session, MoveIntent.FromPayload(frame.Payload));
                 break;
+            case Opcode.StopMove:
+                _world.Moves.Halt(session.Entity);
+                break;
             case Opcode.AttackIntent:
                 await AttackAsync(session, AttackIntent.FromPayload(frame.Payload), cancellationToken);
                 break;
@@ -113,7 +116,7 @@ public sealed class GameClientHandler
 
     private void ApplyMove(GameSession session, MoveIntent move)
     {
-        _world.SetDestination(session.Entity.Id, move.X, move.Z);
+        _world.Moves.Aim(session.Entity, move);
     }
 
     private async Task AttackAsync(GameSession session, AttackIntent intent, CancellationToken cancellationToken)

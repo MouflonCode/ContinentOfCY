@@ -1,3 +1,5 @@
+using ContinentOfCY.Shared.Pathing;
+
 namespace ContinentOfCY.Game;
 
 public static class RoamPicker

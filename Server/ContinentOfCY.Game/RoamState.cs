@@ -1,16 +1,16 @@
+using ContinentOfCY.Shared.Pathing;
+
 namespace ContinentOfCY.Game;
 
 public sealed class RoamState
 {
-    public List<Waypoint> Path { get; } = new();
-    public int Index { get; set; }
+    public PathCursor Cursor { get; } = new();
     public long NextThinkMs { get; set; }
-
-    public bool HasPath => Index < Path.Count;
+    public List<Waypoint> Path => Cursor.Path;
+    public bool HasPath => Cursor.HasPath;
 
     public void ClearPath()
     {
-        Path.Clear();
-        Index = 0;
+        Cursor.ClearPath();
     }
 }

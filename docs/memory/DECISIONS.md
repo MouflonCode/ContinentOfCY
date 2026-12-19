@@ -13,7 +13,8 @@
 - Vertical slice uses placeholder art with a URP Lit material so player builds do not strip the default primitive shader.
 - The client camera always follows the local character. F10 toggles right-drag rotate and wheel zoom. Right click remains the skill/attack button. Holding it over an enemy repeats a melee skill on cooldown.
 - Attack cooldowns are Game Server authoritative and configurable with `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`. Attack speed cannot swing faster than the minimum cooldown.
-- Movement presentation is client-smoothed: local click-to-move is predicted immediately, remote entities interpolate between authoritative snapshots, and the Game Server remains the source of truth.
+- Movement presentation is client-smoothed: local hold-to-move is predicted immediately along the shared walk-grid path, remote entities interpolate between authoritative snapshots, and the Game Server remains the source of truth.
+- Players walk only while move is held. Left mouse, ground touch, or the mobile Move stick sends destinations; release sends `StopMove`. The Game Server pathfinds those destinations on the same walk grid as roaming enemies.
 - Local reconciliation ignores small late snapshots so arrival and combat do not yank the character backward.
 - Non-local entities show a client-side health bar from authoritative spawn and combat HP. The bar hides at 0 HP.
 - Monster death is visible. The Game Server keeps the corpse for `DEATH_LINGER_MS`, unspawns it, then respawns it after `RESPAWN_DELAY_MS`. The dummy uses this lifecycle so later enemies can reuse spawn, death, unspawn, and death presentation.

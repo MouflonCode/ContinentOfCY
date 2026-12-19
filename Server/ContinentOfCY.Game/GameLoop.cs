@@ -11,7 +11,7 @@ public sealed class GameLoop
     private readonly GameWorld _world;
     private readonly GameBroadcaster _broadcaster;
     private readonly PresenceService _presence;
-    private readonly RoamService _roam;
+    private readonly WorldMovers _worldMovers;
     private readonly AoiService _aoi;
     private readonly List<WorldEntity> _entities = new();
     private readonly List<WorldEntity> _movers = new();
@@ -20,13 +20,13 @@ public sealed class GameLoop
         GameWorld world,
         GameBroadcaster broadcaster,
         PresenceService presence,
-        RoamService roam,
+        WorldMovers movers,
         AoiService aoi)
     {
         _world = world;
         _broadcaster = broadcaster;
         _presence = presence;
-        _roam = roam;
+        _worldMovers = movers;
         _aoi = aoi;
     }
 
@@ -44,7 +44,7 @@ public sealed class GameLoop
     {
         var started = clock.Elapsed;
         var nowMs = Environment.TickCount64;
-        _roam.Tick(nowMs);
+        _worldMovers.Tick(nowMs);
         MoveEntities(DeltaSeconds(started, previous));
         _presence.Tick(nowMs);
         await _aoi.SyncAsync(cancellationToken);
@@ -65,7 +65,7 @@ public sealed class GameLoop
 
     private void StepEntity(WorldEntity entity, float deltaSeconds)
     {
-        AimMonster(entity);
+        AimMover(entity);
         if (!CanMove(entity) || !MovementTicker.Step(entity, deltaSeconds))
         {
             return;
@@ -75,11 +75,17 @@ public sealed class GameLoop
         _movers.Add(entity);
     }
 
-    private void AimMonster(WorldEntity entity)
+    private void AimMover(WorldEntity entity)
     {
         if (_world.TryRoam(entity.Id, out var roam))
         {
-            PathFollower.Aim(entity, roam);
+            PathFollower.Aim(entity, roam.Cursor);
+            return;
+        }
+
+        if (_world.Moves.TryGet(entity, out var move) && move.Active)
+        {
+            PathFollower.Aim(entity, move.Cursor);
         }
     }
 

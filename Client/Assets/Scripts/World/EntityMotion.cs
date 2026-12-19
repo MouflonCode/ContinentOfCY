@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class EntityMotion : MonoBehaviour
@@ -14,8 +15,10 @@ public sealed class EntityMotion : MonoBehaviour
 
     private Vector3 _blendFrom;
     private Vector3 _blendTo;
+    private readonly List<Vector3> _path = new List<Vector3>();
     private Vector3 _destination;
     private Vector3 _serverPosition;
+    private int _pathIndex;
     private float _blendElapsed;
     private float _blendDuration = DefaultBlendSeconds;
     private float _lastServerTime;
@@ -30,8 +33,7 @@ public sealed class EntityMotion : MonoBehaviour
         _blendTo = grounded;
         _serverPosition = grounded;
         _blendElapsed = _blendDuration;
-        _predicting = false;
-        _hasDestination = false;
+        ClearPath();
     }
 
     public void ApplyRemote(Vector3 position)
@@ -51,11 +53,22 @@ public sealed class EntityMotion : MonoBehaviour
         CorrectIdle(_serverPosition);
     }
 
-    public void PredictTo(Vector3 destination)
+    public void PredictPath(List<Vector3> path)
     {
-        _destination = Ground(destination);
-        _hasDestination = true;
-        _predicting = true;
+        _path.Clear();
+        _path.AddRange(path);
+        _pathIndex = 0;
+        _hasDestination = _path.Count > 0;
+        _predicting = _hasDestination;
+        if (_hasDestination)
+        {
+            _destination = Ground(_path[_path.Count - 1]);
+        }
+    }
+
+    public void PredictStop()
+    {
+        ClearPath();
     }
 
     public void Tick(float deltaTime)
@@ -124,6 +137,13 @@ public sealed class EntityMotion : MonoBehaviour
             return;
         }
 
+        AdvanceArrived();
+        if (!_hasDestination)
+        {
+            _predicting = false;
+            return;
+        }
+
         MoveToward(_destination, deltaTime);
         if (HorizontalDistance(transform.position, _destination) > ArriveDistance)
         {
@@ -131,11 +151,46 @@ public sealed class EntityMotion : MonoBehaviour
         }
 
         transform.position = _destination;
+        AdvanceArrived();
+        if (_hasDestination)
+        {
+            return;
+        }
+
         if (HorizontalDistance(_serverPosition, _destination) <= ArriveDistance)
         {
             _predicting = false;
-            _hasDestination = false;
         }
+    }
+
+    private void AdvanceArrived()
+    {
+        while (_pathIndex < _path.Count && HorizontalDistance(transform.position, _path[_pathIndex]) <= ArriveDistance)
+        {
+            _pathIndex++;
+        }
+
+        if (_pathIndex >= _path.Count)
+        {
+            _hasDestination = WaitingForServer();
+            return;
+        }
+
+        _destination = Ground(_path[_pathIndex]);
+        _hasDestination = true;
+    }
+
+    private bool WaitingForServer()
+    {
+        return _predicting && HorizontalDistance(_serverPosition, _destination) > ArriveDistance;
+    }
+
+    private void ClearPath()
+    {
+        _path.Clear();
+        _pathIndex = 0;
+        _predicting = false;
+        _hasDestination = false;
     }
 
     private void BlendStep(float deltaTime)

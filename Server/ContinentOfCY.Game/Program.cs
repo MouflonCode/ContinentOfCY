@@ -1,5 +1,6 @@
 using ContinentOfCY.Game;
 using ContinentOfCY.Persistence;
+using ContinentOfCY.Shared.Pathing;
 
 var connectionString = Env.Get(
     "CY_DB",
@@ -14,14 +15,15 @@ var world = CreateWorld();
 var broadcaster = new GameBroadcaster(world);
 var join = new JoinService(connectionString, key);
 var combat = CombatSettings.FromEnv();
-var paths = new PathFinder(new WalkGrid());
-var roam = new RoamService(world, paths);
+var grid = new WalkGrid();
+var roam = new RoamService(world, new PathFinder(grid));
+var playerMoves = new PlayerMoveService(world, new PathFinder(grid));
 var presence = new PresenceService(world, PresenceSettings.FromEnv(), roam);
 var aoi = new AoiService(world);
 var attacks = new AttackService(world, combat, presence);
 var gate = new WorldGate(broadcaster, aoi, new JoinReply(combat));
 var handler = new GameClientHandler(world, gate, join, attacks);
-var loop = new GameLoop(world, broadcaster, presence, roam, aoi);
+var loop = new GameLoop(world, broadcaster, presence, new WorldMovers(roam, playerMoves), aoi);
 var host = new GameHost(handler, port, name);
 var heartbeat = new GameServerHeartbeat(
     new GameServerRegistry(connectionString),

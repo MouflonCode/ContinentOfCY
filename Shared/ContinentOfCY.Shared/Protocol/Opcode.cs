@@ -23,6 +23,7 @@ namespace ContinentOfCY.Shared.Protocol
         EntityMove = 19,
         CombatEvent = 20,
         ChatBroadcast = 21,
-        Heartbeat = 22
+        Heartbeat = 22,
+        StopMove = 23
     }
 }

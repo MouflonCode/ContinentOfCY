@@ -13,6 +13,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private WorldView _world;
     private ClickInput _input;
     private FollowCamera _camera;
+    private MoveStick _stick;
     private CyConnection _login;
     private CyConnection _game;
     private readonly LoginPacketRouter _loginRouter = new LoginPacketRouter();
@@ -36,6 +37,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _world = gameObject.AddComponent<WorldView>();
         _input = gameObject.AddComponent<ClickInput>();
         _camera = gameObject.AddComponent<FollowCamera>();
+        _stick = gameObject.AddComponent<MoveStick>();
         CreateWorldObjects();
     }
 
@@ -47,10 +49,13 @@ public sealed class GameBootstrap : MonoBehaviour
         _loginView.CharacterChosen += OnCharacterChosen;
         _hud.ChatSubmitted += OnChatSubmitted;
         _input.MoveRequested += OnMoveRequested;
+        _input.StopRequested += OnStopRequested;
         _input.AttackRequested += OnAttackRequested;
         _input.World = _world;
         _input.WorldCamera = Camera.main;
         _input.FollowCamera = _camera;
+        _input.Hud = _hud;
+        _input.MoveStick = _stick;
         _camera.World = _world;
         _camera.WorldCamera = Camera.main;
         _camera.OrbitChanged += _hud.SetCameraOrbit;
@@ -129,6 +134,17 @@ public sealed class GameBootstrap : MonoBehaviour
 
         _world.PredictLocalMove(point);
         await _game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = point.x, Z = point.z }.ToPayload());
+    }
+
+    private async void OnStopRequested()
+    {
+        if (_game == null)
+        {
+            return;
+        }
+
+        _world.PredictLocalStop();
+        await _game.SendAsync(Opcode.StopMove, new StopMove().ToPayload());
     }
 
     private async void OnAttackRequested(int targetId)
@@ -212,6 +228,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _loginView.Hide();
         _hud.Show();
         _input.EnabledInput = true;
+        _stick.EnabledInput = true;
         _camera.EnabledInput = true;
         _camera.SnapToTarget();
     }
