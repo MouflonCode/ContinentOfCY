@@ -14,6 +14,7 @@ namespace ContinentOfCY.Shared.Net
         private readonly byte[] _receiveBuffer = new byte[8192];
         private readonly List<byte> _pending = new List<byte>(8192);
         private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
+        private bool _disposed;
 
         public TcpGameConnection(TcpClient client)
         {
@@ -61,8 +62,29 @@ namespace ContinentOfCY.Shared.Net
             }
         }
 
+        public void Close()
+        {
+            try
+            {
+                _client.Close();
+            }
+            catch (SocketException)
+            {
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+        }
+
         public void Dispose()
         {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            Close();
             _stream.Dispose();
             _client.Dispose();
             _sendLock.Dispose();

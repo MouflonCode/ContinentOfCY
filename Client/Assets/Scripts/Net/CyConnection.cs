@@ -9,6 +9,7 @@ public sealed class CyConnection : IDisposable
 {
     private readonly TcpGameConnection _connection;
     private readonly CancellationTokenSource _cts = new CancellationTokenSource();
+    private bool _disposed;
 
     private CyConnection(TcpGameConnection connection)
     {
@@ -34,6 +35,12 @@ public sealed class CyConnection : IDisposable
 
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
         _cts.Cancel();
         _connection.Dispose();
         _cts.Dispose();

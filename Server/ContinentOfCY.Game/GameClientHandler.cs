@@ -10,6 +10,7 @@ public sealed class GameClientHandler
     private readonly WorldGate _gate;
     private readonly JoinService _join;
     private readonly PlayerCombatService _combat;
+    private readonly SessionExit _exit;
 
     public GameClientHandler(GameWorld world, WorldGate gate, JoinService join, PlayerCombatService combat)
     {
@@ -17,6 +18,7 @@ public sealed class GameClientHandler
         _gate = gate;
         _join = join;
         _combat = combat;
+        _exit = new SessionExit(world, gate, join);
     }
 
     public async Task RunAsync(TcpGameConnection connection, CancellationToken cancellationToken)
@@ -33,22 +35,22 @@ public sealed class GameClientHandler
         }
         finally
         {
-            await LeaveAsync(session, cancellationToken);
+            await _exit.LeaveAsync(session, cancellationToken);
         }
     }
 
     private async Task<GameSession?> JoinAsync(TcpGameConnection connection, CancellationToken cancellationToken)
     {
-        var character = await ReadJoinAsync(connection, cancellationToken);
-        if (character == null)
+        var ticket = await ReadJoinAsync(connection, cancellationToken);
+        if (ticket == null)
         {
             return null;
         }
 
-        return await EnterWorldAsync(connection, character, cancellationToken);
+        return await EnterWorldAsync(connection, ticket, cancellationToken);
     }
 
-    private async Task<CharacterInfo?> ReadJoinAsync(TcpGameConnection connection, CancellationToken cancellationToken)
+    private async Task<JoinTicket?> ReadJoinAsync(TcpGameConnection connection, CancellationToken cancellationToken)
     {
         var frame = await connection.ReceiveAsync(cancellationToken);
         if (frame == null || frame.Value.Opcode != Opcode.JoinWorldRequest)
@@ -57,24 +59,25 @@ public sealed class GameClientHandler
         }
 
         var request = JoinWorldRequest.FromPayload(frame.Value.Payload);
-        var character = await _join.ConsumeTicketAsync(request.EnterToken, cancellationToken);
-        if (character == null)
+        var ticket = await _join.ConsumeTicketAsync(request.EnterToken, cancellationToken);
+        if (ticket == null)
         {
             await _gate.JoinReply.RejectAsync(connection, cancellationToken);
         }
 
-        return character;
+        return ticket;
     }
 
     private async Task<GameSession> EnterWorldAsync(
         TcpGameConnection connection,
-        CharacterInfo character,
+        JoinTicket ticket,
         CancellationToken cancellationToken)
     {
-        var entity = _world.AddPlayer(character);
-        var session = new GameSession(connection, entity);
+        await _exit.ReplacePreviousAsync(ticket, cancellationToken);
+        var entity = _world.AddPlayer(ticket.Character);
+        var session = new GameSession(connection, entity, ticket.AccountId);
         _world.Attach(session);
-        var ok = _gate.JoinReply.Ok(character, entity);
+        var ok = _gate.JoinReply.Ok(ticket.Character, entity);
         await connection.SendAsync(Opcode.JoinWorldResponse, ok.ToPayload(), cancellationToken);
         await _gate.Aoi.SendVisibleWorldAsync(session, cancellationToken);
         await _gate.Aoi.NotifyJoinAsync(session, cancellationToken);
@@ -150,12 +153,5 @@ public sealed class GameClientHandler
         var broadcast = new ChatBroadcast { Sender = session.Entity.Name, Text = text };
         var packet = new OutboundPacket(Opcode.ChatBroadcast, broadcast.ToPayload());
         await _gate.Broadcaster.SendAllAsync(packet, cancellationToken);
-    }
-
-    private async Task LeaveAsync(GameSession session, CancellationToken cancellationToken)
-    {
-        await _gate.Aoi.NotifyLeaveAsync(session, cancellationToken);
-        _world.RemovePlayer(session.Entity.Id);
-        await _join.SavePositionAsync(session.Entity.CharacterId, session.Entity.X, session.Entity.Z, cancellationToken);
     }
 }

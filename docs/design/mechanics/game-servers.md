@@ -7,6 +7,8 @@
 - Each Game Server is an independent process with its own world, chat, and players.
 - Players on different Game Servers do not see each other.
 - Characters persist on the account. A character created for one Game Server can log out and enter another Game Server.
+- Closing the client disconnects that Game Server session and despawns the character for nearby players.
+- One account has one live session on a Game Server. A new enter replaces the previous live character for that account.
 - Each Game Server loads one spawn file that covers every map on that server. Spawn layout and enemy difficulty can differ between Game Servers.
 - Each Game Server generates a stable key on first start and keeps it in `GAME_SERVER_KEY_PATH`. Operators do not choose this key.
 - A Game Server registers its key, name, advertised host, port, and heartbeat in Postgres.

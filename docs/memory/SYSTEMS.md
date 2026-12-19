@@ -5,6 +5,7 @@
 - Login and Game Server processes
 - Shared binary protocol
 - Character create and enter world, with catalog swatches and a live 3D appearance preview
+- Client disconnect on close, and one live account session per Game Server
 - Player appearance from Gender, Skin, EyeColor, and HairColor on spawn, rendered on a character visual child
 - Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
 - Skill animation keys play on the character visual through a placeholder pulse player
@@ -60,12 +61,15 @@
 - `Server/ContinentOfCY.Game/GameServerKeyStore.cs`: generated persisted Game Server key
 - `Server/ContinentOfCY.Game/GameServerHeartbeat.cs`: registration pulse
 - `Server/ContinentOfCY.Game/GameServerIdentity.cs`: generated key, name, advertised host, and port
+- `Server/ContinentOfCY.Game/JoinService.cs` and `JoinTicket.cs`: consume the enter ticket and keep the account id for session replace
+- `Server/ContinentOfCY.Game/SessionExit.cs`: leave, save position, and replace a leftover account or character session
+- `Client/Assets/Scripts/App/GameBootstrap.cs`: closes Login and Game Server sockets when the client is destroyed or quit
 - `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, and strike checks
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, and session detach checks
 - `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
 - `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility
 - `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46

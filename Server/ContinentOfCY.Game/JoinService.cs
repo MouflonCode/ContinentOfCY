@@ -1,4 +1,5 @@
 using ContinentOfCY.Persistence;
+using ContinentOfCY.Persistence.Entities;
 using ContinentOfCY.Shared.Messages;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +16,7 @@ public sealed class JoinService
         _gameServerKey = gameServerKey;
     }
 
-    public async Task<CharacterInfo?> ConsumeTicketAsync(string token, CancellationToken cancellationToken)
+    public async Task<JoinTicket?> ConsumeTicketAsync(string token, CancellationToken cancellationToken)
     {
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
         var ticket = await db.EnterTickets.FirstOrDefaultAsync(x => x.Token == token, cancellationToken);
@@ -27,7 +28,7 @@ public sealed class JoinService
         var character = await db.Characters.FirstOrDefaultAsync(x => x.Id == ticket.CharacterId, cancellationToken);
         db.EnterTickets.Remove(ticket);
         await db.SaveChangesAsync(cancellationToken);
-        return character == null ? null : CharacterDirectoryMap.ToInfo(character);
+        return character == null ? null : ToJoinTicket(ticket.AccountId, character);
     }
 
     public async Task SavePositionAsync(int characterId, float x, float z, CancellationToken cancellationToken)
@@ -42,5 +43,10 @@ public sealed class JoinService
         character.X = x;
         character.Z = z;
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static JoinTicket ToJoinTicket(int accountId, CharacterEntity character)
+    {
+        return JoinTicket.From(accountId, CharacterDirectoryMap.ToInfo(character));
     }
 }

@@ -31,6 +31,16 @@ public sealed class GameBootstrap : MonoBehaviour
         await ConnectLoginAsync();
     }
 
+    private void OnDestroy()
+    {
+        CloseConnections();
+    }
+
+    private void OnApplicationQuit()
+    {
+        CloseConnections();
+    }
+
     private void BuildScene()
     {
         _queue = gameObject.AddComponent<MainThreadQueue>();
@@ -322,6 +332,23 @@ public sealed class GameBootstrap : MonoBehaviour
             HairColor = character.HairColor,
             Yaw = 0f
         };
+    }
+
+    private void CloseConnections()
+    {
+        Close(ref _game);
+        Close(ref _login);
+    }
+
+    private static void Close(ref CyConnection connection)
+    {
+        if (connection == null)
+        {
+            return;
+        }
+
+        connection.Dispose();
+        connection = null;
     }
 
     private static void CreateWorldObjects()

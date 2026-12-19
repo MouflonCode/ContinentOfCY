@@ -8,6 +8,7 @@
 - Game Servers register name, advertised host, port, and heartbeat in Postgres. Login lists only live registrations. Extra Game Servers start from the existing game image and appear without a Login restart.
 - Game Server names are configurable with `GAME_SERVER_NAME`. Compose still accepts `GAME1_NAME` and `GAME2_NAME`.
 - Characters persist on the account and can enter any Game Server.
+- One account has one live character session on a Game Server. Closing the client disconnects that session. A later enter replaces any leftover session for the same account or character.
 - Docker is required for Shared and Server build/run.
 - Code Health minimum is 9.5.
 - Vertical slice uses placeholder art with a URP Lit material so player builds do not strip the default primitive shader.

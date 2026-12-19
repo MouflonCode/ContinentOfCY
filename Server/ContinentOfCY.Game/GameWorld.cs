@@ -46,15 +46,21 @@ public sealed class GameWorld
     {
         lock (_gate)
         {
-            if (_entities.TryGetValue(entityId, out var leaving))
+            DropIdLocked(entityId);
+        }
+    }
+
+    public bool TryDetach(GameSession session)
+    {
+        lock (_gate)
+        {
+            if (!OwnsLocked(session))
             {
-                _hash.Remove(leaving);
-                Moves.Remove(leaving);
-                Locks.Remove(leaving);
+                return false;
             }
 
-            _sessions.Remove(entityId);
-            _entities.Remove(entityId);
+            DropLocked(session.Entity);
+            return true;
         }
     }
 
@@ -159,13 +165,44 @@ public sealed class GameWorld
         }
     }
 
+    private bool OwnsLocked(GameSession session)
+    {
+        return _sessions.TryGetValue(session.Entity.Id, out var live) && ReferenceEquals(live, session);
+    }
+
+    private void DropIdLocked(int entityId)
+    {
+        if (_entities.TryGetValue(entityId, out var leaving))
+        {
+            DropLocked(leaving);
+            return;
+        }
+
+        _sessions.Remove(entityId);
+        _entities.Remove(entityId);
+    }
+
+    private void DropLocked(WorldEntity leaving)
+    {
+        DropEntityLocked(leaving);
+        _sessions.Remove(leaving.Id);
+        _entities.Remove(leaving.Id);
+    }
+
+    private void DropEntityLocked(WorldEntity leaving)
+    {
+        _hash.Remove(leaving);
+        Moves.Remove(leaving);
+        Locks.Remove(leaving);
+    }
+
     private void AddEnemies(List<WorldEntity> enemies)
     {
         foreach (var enemy in enemies)
         {
             _entities[enemy.Id] = enemy;
             _hash.Upsert(enemy);
-            _roams[enemy.Id] = NewRoam(enemy.Id);
+            _roams[enemy.Id] = NewRoam(enemy);
             _aggros[enemy.Id] = new AggroState();
             MaxAggroRadius = Math.Max(MaxAggroRadius, enemy.AggroRadius);
         }
@@ -184,7 +221,7 @@ public sealed class GameWorld
 
     private static WorldEntity CreatePlayer(CharacterInfo character)
     {
-        var open = OpenSpawn(character.X, character.Z);
+        var open = OpenSpawn(character);
         return new WorldEntity
         {
             Id = character.Id,
@@ -208,15 +245,15 @@ public sealed class GameWorld
         };
     }
 
-    private static RoamState NewRoam(int entityId)
+    private static RoamState NewRoam(WorldEntity enemy)
     {
-        return new RoamState { NextThinkMs = RoamClock.FirstThinkMs(entityId) };
+        return new RoamState { NextThinkMs = RoamClock.FirstThinkMs(enemy.Id) };
     }
 
-    private static Waypoint OpenSpawn(float x, float z)
+    private static Waypoint OpenSpawn(CharacterInfo character)
     {
         var grid = new WalkGrid();
-        if (GridOpen.TryNearest(grid, x, z, out var open))
+        if (GridOpen.TryNearest(grid, character.X, character.Z, out var open))
         {
             return open;
         }
