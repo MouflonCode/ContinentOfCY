@@ -28,6 +28,7 @@ public sealed class PlayerCombatTests
         var scene = new CombatWorld();
         var player = scene.AddPlayer(8f, 0f);
         scene.Combat.SetStance(player, WeaponStance.Bow);
+        scene.FaceDummy(player);
         scene.Lock(player, SkillId.BasicAttack);
         scene.Tick();
         Assert.Single(scene.Shots);
@@ -41,6 +42,7 @@ public sealed class PlayerCombatTests
         var scene = new CombatWorld();
         var player = scene.AddPlayer(8f, 0f);
         scene.Combat.SetStance(player, WeaponStance.Bow);
+        scene.FaceDummy(player);
         scene.Lock(player, SkillId.BasicAttack);
         scene.Tick();
         Assert.Empty(scene.Hits);
@@ -65,6 +67,7 @@ public sealed class PlayerCombatTests
     {
         var scene = new CombatWorld();
         var player = scene.AddPlayer(2f, 0f);
+        scene.FaceDummy(player);
         scene.Lock(player, SkillId.BasicAttack);
         scene.Tick();
         Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.BasicAttack);
@@ -72,6 +75,7 @@ public sealed class PlayerCombatTests
         var ranged = new CombatWorld();
         var bowman = ranged.AddPlayer(8f, 0f);
         ranged.Combat.SetStance(bowman, WeaponStance.Bow);
+        ranged.FaceDummy(bowman);
         ranged.Lock(bowman, SkillId.BasicAttack);
         ranged.Tick();
         Assert.Single(ranged.Shots);
@@ -116,6 +120,7 @@ public sealed class PlayerCombatTests
     {
         var scene = new CombatWorld();
         var player = scene.AddPlayer(8f, 0f);
+        scene.FaceDummy(player);
         scene.Lock(player, skillId);
         scene.Tick();
         Assert.Single(scene.Shots);
@@ -129,6 +134,7 @@ public sealed class PlayerCombatTests
     {
         var scene = new CombatWorld();
         var player = scene.AddPlayer(2f, 0f);
+        scene.FaceDummy(player);
         scene.Lock(player, SkillId.BasicAttack);
         scene.Tick();
         Assert.Single(scene.Hits);

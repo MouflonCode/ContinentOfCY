@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ContinentOfCY.Shared.Combat;
 using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Protocol;
 
@@ -45,8 +46,9 @@ public sealed class GameLoop
     {
         var started = clock.Elapsed;
         var nowMs = Environment.TickCount64;
-        _worldMovers.Tick(nowMs);
-        MoveEntities(DeltaSeconds(started, previous));
+        var deltaSeconds = DeltaSeconds(started, previous);
+        _worldMovers.Tick(nowMs, deltaSeconds);
+        MoveEntities(deltaSeconds);
         _worldMovers.TickProjectiles(nowMs);
         _presence.Tick(nowMs);
         await _aoi.SyncAsync(cancellationToken);
@@ -72,13 +74,16 @@ public sealed class GameLoop
     private void StepEntity(WorldEntity entity, float deltaSeconds)
     {
         AimMover(entity);
-        if (!CanMove(entity) || !MovementTicker.Step(entity, deltaSeconds))
+        var moved = CanMove(entity) && MovementTicker.Step(entity, deltaSeconds);
+        if (moved)
         {
-            return;
+            _world.MoveHash(entity);
         }
 
-        _world.MoveHash(entity);
-        _movers.Add(entity);
+        if (moved || Turned(entity))
+        {
+            _movers.Add(entity);
+        }
     }
 
     private async Task SendShotsAsync(CancellationToken cancellationToken)
@@ -195,9 +200,15 @@ public sealed class GameLoop
 
     private Task SendMoveAsync(WorldEntity entity, CancellationToken cancellationToken)
     {
-        var move = new EntityMove { EntityId = entity.Id, X = entity.X, Z = entity.Z };
+        var move = new EntityMove { EntityId = entity.Id, X = entity.X, Z = entity.Z, Yaw = entity.Yaw };
+        entity.SentYaw = entity.Yaw;
         var packet = new OutboundPacket(Opcode.EntityMove, move.ToPayload());
         return _broadcaster.SendKnownAsync(entity, packet, cancellationToken);
+    }
+
+    private static bool Turned(WorldEntity entity)
+    {
+        return CombatFacing.AbsDelta(entity.Yaw, entity.SentYaw) > 0.001f;
     }
 
     private static bool CanMove(WorldEntity entity)

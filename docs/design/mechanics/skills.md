@@ -12,7 +12,8 @@ Give combat an extendable skill base. Later skills, attacks, animations, and VFX
 - Left click uses standard attack. Unarmed or melee stance uses standard melee. Bow stance uses standard ranged.
 - Right click uses the selected skill-bar skill.
 - One click locks the target. The Game Server walks the character into that skill's range with a clear shot, then repeats the skill on cooldown until the target dies, the player moves, or the player locks a different enemy. The client predicts that same chase so ranged stops stay smooth.
-- Melee delivery applies damage immediately when range and sight are clear. Projectile delivery launches a homing shot from a legal firing point. Damage lands when the shot arrives. If the target dies or despawns first, the shot fizzles.
+- Targeted skills, including melee, weapon-ranged, and magic projectile or line delivery, turn the caster toward the locked target and fire only while facing it. Later area skills can skip that facing rule.
+- Melee delivery applies damage immediately when range, sight, and facing are clear. Projectile delivery launches a homing shot from a legal firing point. Damage lands when the shot arrives. If the target dies or despawns first, the shot fizzles.
 - Line delivery builds a segment from the caster toward the locked target out to skill range, shortens it at the first blocked cell, and damages living monsters whose bodies overlap the line, nearest first, until pierce count or the wall. Homing shots stay homing.
 - Packets carry skill id. The client presentation tables own animation and VFX. The Game Server owns whether the skill hits.
 - Adding a later skill means adding a catalog definition and mapping its animation and VFX keys. Input, lock, chase, and delivery dispatch stay the same.
@@ -37,4 +38,4 @@ The character starts with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam on
 
 ## Slice status
 
-Implemented as the combat base with dummy skills, a skill bar, placeholder animation pulse, placeholder projectile VFX, and a dummy line beam.
+Implemented as the combat base with dummy skills, a skill bar, placeholder animation pulse, placeholder projectile VFX, a dummy line beam, and turn-to-target facing for targeted melee, ranged attacks, and spells.

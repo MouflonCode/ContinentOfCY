@@ -25,21 +25,35 @@ public sealed class EntityMotion : MonoBehaviour
     private bool _predicting;
     private bool _hasDestination;
     private bool _guardLocal;
+    private bool _useServerYaw;
+    private bool _hasLookTarget;
+    private float _serverYaw;
+    private Vector3 _lookTarget;
 
     public void Snap(Vector3 position)
     {
+        Snap(position, 0f);
+    }
+
+    public void Snap(Vector3 position, float yaw)
+    {
         var grounded = Ground(position);
         transform.position = grounded;
+        EntityFacing.Snap(transform, yaw);
+        _serverYaw = yaw;
         _blendFrom = grounded;
         _blendTo = grounded;
         _serverPosition = grounded;
         _blendElapsed = _blendDuration;
         ClearPath();
+        ClearLook();
         _guardLocal = false;
     }
 
-    public void ApplyRemote(Vector3 position)
+    public void ApplyRemote(Vector3 position, float yaw)
     {
+        _useServerYaw = true;
+        _serverYaw = yaw;
         BeginBlend(Ground(position));
     }
 
@@ -111,15 +125,29 @@ public sealed class EntityMotion : MonoBehaviour
         _guardLocal = false;
     }
 
+    public void LookAt(Vector3 target)
+    {
+        _lookTarget = target;
+        _hasLookTarget = true;
+    }
+
+    public void ClearLook()
+    {
+        _hasLookTarget = false;
+    }
+
     public void Tick(float deltaTime)
     {
         if (_predicting)
         {
             PredictStep(deltaTime);
-            return;
+        }
+        else
+        {
+            BlendStep(deltaTime);
         }
 
-        BlendStep(deltaTime);
+        FaceCombatOrRemote(deltaTime);
     }
 
     private void CorrectIfFar(Vector3 target)
@@ -274,7 +302,11 @@ public sealed class EntityMotion : MonoBehaviour
         _blendElapsed += deltaTime;
         var t = Mathf.Clamp01(_blendElapsed / _blendDuration);
         var next = Vector3.Lerp(_blendFrom, _blendTo, t);
-        Face(next - transform.position, deltaTime);
+        if (!_useServerYaw)
+        {
+            Face(next - transform.position, deltaTime);
+        }
+
         transform.position = next;
     }
 
@@ -294,6 +326,21 @@ public sealed class EntityMotion : MonoBehaviour
         transform.position = next;
     }
 
+    private void FaceCombatOrRemote(float deltaTime)
+    {
+        var blend = TurnBlend(deltaTime);
+        if (_hasLookTarget)
+        {
+            EntityFacing.Look(transform, _lookTarget, blend);
+            return;
+        }
+
+        if (_useServerYaw && !_predicting)
+        {
+            EntityFacing.Turn(transform, _serverYaw, blend);
+        }
+    }
+
     private void Face(Vector3 direction, float deltaTime)
     {
         direction.y = 0f;
@@ -303,8 +350,12 @@ public sealed class EntityMotion : MonoBehaviour
         }
 
         var look = Quaternion.LookRotation(direction.normalized, Vector3.up);
-        var blend = 1f - Mathf.Exp(-TurnSpeed * deltaTime);
-        transform.rotation = Quaternion.Slerp(transform.rotation, look, blend);
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, TurnBlend(deltaTime));
+    }
+
+    private static float TurnBlend(float deltaTime)
+    {
+        return 1f - Mathf.Exp(-TurnSpeed * deltaTime);
     }
 
     private static Vector3 Ground(Vector3 position)

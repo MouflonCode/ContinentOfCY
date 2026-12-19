@@ -37,6 +37,7 @@ public sealed class CombatFire
     private bool CanFire(WorldEntity attacker, WorldEntity target, SkillDef skill, long nowMs)
     {
         return CombatTiming.IsReady(nowMs, attacker.NextAttackMs)
+            && CombatAim.Ready(attacker, target, skill)
             && CombatResolver.CanStrike(attacker, target, skill.Range, _delivery.Grid);
     }
 

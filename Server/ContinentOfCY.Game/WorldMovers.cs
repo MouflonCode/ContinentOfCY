@@ -29,13 +29,13 @@ public sealed class WorldMovers
     public IReadOnlyList<CombatEvent> Hits => _hits;
     public IReadOnlyList<ProjectileEvent> Shots => _shots;
 
-    public void Tick(long nowMs)
+    public void Tick(long nowMs, float deltaSeconds)
     {
         _aggro.Tick(nowMs, _hits);
         _roam.Tick(nowMs);
         _players.Tick();
         _shots.Clear();
-        _combat.Tick(nowMs, _hits, _shots);
+        _combat.Tick(nowMs, deltaSeconds, _hits, _shots);
     }
 
     public void TickProjectiles(long nowMs)

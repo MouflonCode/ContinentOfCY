@@ -11,6 +11,7 @@ public sealed class LineSkillTests
     {
         var scene = new CombatWorld();
         var player = scene.AddPlayer(4f, 0f);
+        scene.FaceDummy(player);
         scene.Lock(player, SkillId.DummyBeam);
         scene.Tick();
         Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.DummyBeam && hit.Damage == 15);
@@ -24,6 +25,7 @@ public sealed class LineSkillTests
         var scene = new CombatWorld();
         scene.PlaceDummy(4f, 4f);
         var player = scene.AddPlayer(0f, 0f);
+        scene.FaceDummy(player);
         scene.Lock(player, SkillId.DummyBeam);
         scene.Tick();
         Assert.Empty(scene.Hits);
@@ -36,6 +38,7 @@ public sealed class LineSkillTests
         var scene = new CombatWorld();
         scene.PlaceDummy(0.4f, 2.5f);
         var player = scene.AddPlayer(-2f, 2.5f);
+        scene.FaceDummy(player);
         scene.Lock(player, SkillId.DummyBeam);
         scene.Tick();
         Assert.Contains(scene.Hits, hit => hit.SkillId == SkillId.DummyBeam);

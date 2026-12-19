@@ -313,7 +313,8 @@ public sealed class GameBootstrap : MonoBehaviour
             Gender = character.Gender,
             Skin = character.Skin,
             EyeColor = character.EyeColor,
-            HairColor = character.HairColor
+            HairColor = character.HairColor,
+            Yaw = 0f
         };
     }
 

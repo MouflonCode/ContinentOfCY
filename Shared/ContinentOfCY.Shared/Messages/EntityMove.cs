@@ -7,6 +7,7 @@ namespace ContinentOfCY.Shared.Messages
         public int EntityId { get; set; }
         public float X { get; set; }
         public float Z { get; set; }
+        public float Yaw { get; set; }
 
         public byte[] ToPayload()
         {
@@ -14,6 +15,7 @@ namespace ContinentOfCY.Shared.Messages
             writer.WriteInt(EntityId);
             writer.WriteFloat(X);
             writer.WriteFloat(Z);
+            writer.WriteFloat(Yaw);
             return writer.ToPayload();
         }
 
@@ -24,7 +26,8 @@ namespace ContinentOfCY.Shared.Messages
             {
                 EntityId = reader.ReadInt(),
                 X = reader.ReadFloat(),
-                Z = reader.ReadFloat()
+                Z = reader.ReadFloat(),
+                Yaw = reader.ReadFloat()
             };
         }
     }

@@ -7,7 +7,7 @@
 - Character create and enter world
 - Account-wide character roster usable on every Game Server
 - Hold-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
-- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate.
+- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire.
 - Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
 - Placeholder combat presentation: animation pulse, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
@@ -38,9 +38,9 @@
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for click and hover
-- `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, range helpers, sight checks, firing-stand search, and line-cast helpers
+- `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, range helpers, facing cone and turn, sight checks, firing-stand search, and line-cast helpers
 - `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
-- `Server/ContinentOfCY.Game/PlayerCombatService.cs`: combat lock, chase-to-range, and skill fire
+- `Server/ContinentOfCY.Game/PlayerCombatService.cs` and `CombatAim.cs`: combat lock, chase-to-range, turn-to-target, and skill fire
 - `Server/ContinentOfCY.Game/CombatChase.cs` and `ChasePath.cs`: firing-stand chase and wall-aware steering
 - `Server/ContinentOfCY.Game/CombatFire.cs`, `ProjectileService.cs`, and `LineFire.cs`: melee delivery, projectile launch, delayed hit, and line-skill path hits
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
@@ -55,7 +55,7 @@
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, and strike checks
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, and strike checks
 - `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
 - `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility
 - `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46

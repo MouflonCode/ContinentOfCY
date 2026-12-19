@@ -46,7 +46,7 @@ public sealed class WorldView : MonoBehaviour
         var body = GameObject.CreatePrimitive(spawn.Kind == EntityKind.Monster ? PrimitiveType.Cube : PrimitiveType.Capsule);
         body.name = spawn.Name;
         PlaceholderLook.Apply(body, ColorFor(spawn));
-        body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z));
+        body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z), spawn.Yaw);
         body.AddComponent<EntityPickVolume>().Bind(spawn.EntityId);
         AttachHealth(body, spawn);
         AttachName(body, spawn);
@@ -86,6 +86,7 @@ public sealed class WorldView : MonoBehaviour
         target = null;
         if (!combatLock.Active || !TryGetLocalBody(out self))
         {
+            ClearLocalLook();
             return false;
         }
 
@@ -97,22 +98,41 @@ public sealed class WorldView : MonoBehaviour
         if (!SkillCatalog.TryGet(combatLock.SkillId, out var skill))
         {
             PredictLocalHold();
+            ClearLocalLook();
             return;
         }
 
-        PredictChase(self.position, target.position, skill);
+        var holding = PredictChase(self.position, target.position, skill);
+        FaceLock(target.position, skill, holding);
     }
 
-    private void PredictChase(Vector3 self, Vector3 target, SkillDef skill)
+    private void FaceLock(Vector3 target, SkillDef skill, bool holding)
+    {
+        if (!TryGetMotion(LocalPlayerId, out var motion))
+        {
+            return;
+        }
+
+        if (holding && CombatFacing.NeedsFacing(skill))
+        {
+            motion.LookAt(target);
+            return;
+        }
+
+        motion.ClearLook();
+    }
+
+    private bool PredictChase(Vector3 self, Vector3 target, SkillDef skill)
     {
         var query = new LocalChaseQuery(self, target, skill);
         if (!_localChase.TryPredict(query, _predictedPath))
         {
             PredictLocalHold();
-            return;
+            return true;
         }
 
         ApplyChase(query);
+        return query.HoldStill;
     }
 
     private void ApplyChase(LocalChaseQuery query)
@@ -208,6 +228,15 @@ public sealed class WorldView : MonoBehaviour
         if (TryGetMotion(LocalPlayerId, out var motion))
         {
             motion.PredictStop();
+            motion.ClearLook();
+        }
+    }
+
+    private void ClearLocalLook()
+    {
+        if (TryGetMotion(LocalPlayerId, out var motion))
+        {
+            motion.ClearLook();
         }
     }
 
@@ -216,6 +245,7 @@ public sealed class WorldView : MonoBehaviour
         if (TryGetMotion(LocalPlayerId, out var motion))
         {
             motion.EndLocalGuard();
+            motion.ClearLook();
         }
     }
 
@@ -236,7 +266,7 @@ public sealed class WorldView : MonoBehaviour
             return;
         }
 
-        motion.ApplyRemote(position);
+        motion.ApplyRemote(position, move.Yaw);
     }
 
     private void Update()
@@ -311,7 +341,7 @@ public sealed class WorldView : MonoBehaviour
     {
         if (spawn.EntityId != LocalPlayerId && TryGetMotion(spawn.EntityId, out var motion))
         {
-            motion.Snap(new Vector3(spawn.X, 1f, spawn.Z));
+            motion.Snap(new Vector3(spawn.X, 1f, spawn.Z), spawn.Yaw);
         }
 
         UpdateHp(spawn.EntityId, spawn.Hp);

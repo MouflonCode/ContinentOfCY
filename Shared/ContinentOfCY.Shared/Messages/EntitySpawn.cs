@@ -15,6 +15,7 @@ namespace ContinentOfCY.Shared.Messages
         public byte Skin { get; set; }
         public byte EyeColor { get; set; }
         public byte HairColor { get; set; }
+        public float Yaw { get; set; }
 
         public byte[] ToPayload()
         {
@@ -30,6 +31,7 @@ namespace ContinentOfCY.Shared.Messages
             writer.WriteByte(Skin);
             writer.WriteByte(EyeColor);
             writer.WriteByte(HairColor);
+            writer.WriteFloat(Yaw);
             return writer.ToPayload();
         }
 
@@ -48,7 +50,8 @@ namespace ContinentOfCY.Shared.Messages
                 Gender = reader.ReadByte(),
                 Skin = reader.ReadByte(),
                 EyeColor = reader.ReadByte(),
-                HairColor = reader.ReadByte()
+                HairColor = reader.ReadByte(),
+                Yaw = reader.ReadFloat()
             };
         }
     }

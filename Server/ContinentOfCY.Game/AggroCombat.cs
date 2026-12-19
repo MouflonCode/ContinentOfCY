@@ -81,6 +81,12 @@ public sealed class AggroCombat
     private void Strike(WorldEntity monster, WorldEntity target, StrikeTick tick)
     {
         AggroSteer.Hold(monster);
+        CombatAim.Face(monster, target, 0.05f);
+        if (!CombatAim.Facing(monster, target))
+        {
+            return;
+        }
+
         var hit = MonsterStrike.TryHit(monster, target, _combat, new MonsterSwing(_chase.Grid, tick.NowMs));
         if (hit == null)
         {

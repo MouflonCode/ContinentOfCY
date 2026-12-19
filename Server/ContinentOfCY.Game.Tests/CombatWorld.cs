@@ -53,10 +53,15 @@ internal sealed class CombatWorld
         Combat.TryLock(player, new AttackIntent { TargetId = Dummy.Id, SkillId = skillId });
     }
 
+    public void FaceDummy(WorldEntity player)
+    {
+        player.Yaw = CombatFacing.YawToward(new CombatPoint(player.X, player.Z), new CombatPoint(Dummy.X, Dummy.Z));
+    }
+
     public void Tick()
     {
         _moves.Tick();
-        Combat.Tick(_nowMs, Hits, Shots);
+        Combat.Tick(_nowMs, 0.05f, Hits, Shots);
         StepPlayers();
         _projectiles.Tick(_nowMs, Hits);
         _nowMs += 50;

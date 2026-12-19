@@ -20,6 +20,7 @@ public sealed class ObstacleCombatTests
     {
         var scene = WalledDummy();
         scene.Combat.SetStance(scene.Player, WeaponStance.Bow);
+        scene.World.FaceDummy(scene.Player);
         scene.World.Lock(scene.Player, SkillId.BasicAttack);
         scene.World.Tick();
         Assert.Empty(scene.World.Shots);

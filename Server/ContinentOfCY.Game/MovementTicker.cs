@@ -1,3 +1,5 @@
+using ContinentOfCY.Shared.Combat;
+
 namespace ContinentOfCY.Game;
 
 public static class MovementTicker
@@ -16,6 +18,7 @@ public static class MovementTicker
             return false;
         }
 
+        entity.Yaw = CombatFacing.YawToward(new CombatPoint(entity.X, entity.Z), new CombatPoint(entity.DestX, entity.DestZ));
         var step = MathF.Min(distance, WalkSpeed(entity) * deltaSeconds);
         entity.X += dx / distance * step;
         entity.Z += dz / distance * step;

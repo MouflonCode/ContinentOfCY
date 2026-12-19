@@ -7,6 +7,8 @@ public sealed class WorldEntity
     public string Name { get; set; } = string.Empty;
     public float X { get; set; }
     public float Z { get; set; }
+    public float Yaw { get; set; }
+    public float SentYaw { get; set; }
     public float DestX { get; set; }
     public float DestZ { get; set; }
     public float SpawnX { get; set; }

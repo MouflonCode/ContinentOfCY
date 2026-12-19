@@ -1,3 +1,4 @@
+using System;
 using ContinentOfCY.Game;
 using ContinentOfCY.Shared.Messages;
 using Xunit;
@@ -74,6 +75,19 @@ public sealed class AggroServiceTests
         Assert.Equal(AggroMode.Chase, scene.Mode());
         Assert.Single(scene.Hits);
         Assert.Equal(8, scene.Hits[0].Damage);
+        Assert.Equal(92, player.Hp);
+    }
+
+    [Fact]
+    public void MonsterDoesNotStrikeFromTheBack()
+    {
+        var scene = Camp();
+        var player = scene.AddPlayer(Hero(1, 2f));
+        scene.Monster.Yaw = (float)Math.PI;
+        scene.Tick();
+        Assert.Empty(scene.Hits);
+        Assert.Equal(100, player.Hp);
+        TickMany(scene, 8);
         Assert.Equal(92, player.Hp);
     }
 

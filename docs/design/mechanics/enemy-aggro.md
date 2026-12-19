@@ -11,7 +11,7 @@ Let monsters notice a nearby player, close in, and attack, then drop the chase a
 - `leashRadius` must be at least `aggroRadius`. `homeRadius` must be at least `leashRadius`.
 - Hitting a monster also pulls it onto the attacker when that player is within that monster's leash range. A monster that is already walking home ignores new pulls until it arrives.
 - While chasing, the monster walks toward the player's current position at its `moveSpeed`. Direct steering stays on while the straight line is walkable. If a wall blocks that line, the monster pathfinds with the same budgeted walk-grid search used for roaming.
-- When the monster is within melee range and has line of sight, it stops and swings on the same attack cooldown as players. A thin wall blocks the swing. Damage is `baseAttack * damageRate` from the spawn file, at least 1 when that product is positive.
+- When the monster is within melee range and has line of sight, it stops, turns toward the player, and swings on the same attack cooldown as players. A swing waits until the monster is facing the player. A thin wall blocks the swing. Damage is `baseAttack * damageRate` from the spawn file, at least 1 when that product is positive.
 - Player HP in this slice cannot fall below 1. Full player death comes later.
 - The monster de-aggroes when the player is farther than its `leashRadius`, when the monster is farther than its `homeRadius` from spawn, or when the target is gone. It then walks back to its spawn point, pathfinding around walls when the straight return line is blocked.
 - After arriving near spawn, the monster becomes idle again and may roam.

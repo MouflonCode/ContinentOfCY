@@ -53,9 +53,9 @@ public sealed class PlayerCombatService
         combatLock.Chase.ClearPath();
     }
 
-    public void Tick(long nowMs, List<CombatEvent> hits, List<ProjectileEvent> shots)
+    public void Tick(long nowMs, float deltaSeconds, List<CombatEvent> hits, List<ProjectileEvent> shots)
     {
-        var tick = new CombatTick(nowMs, hits, shots);
+        var tick = new CombatTick(nowMs, deltaSeconds, hits, shots);
         _locks.CopyActive(_active);
         foreach (var id in _active)
         {
@@ -111,6 +111,7 @@ public sealed class PlayerCombatService
         }
 
         _chase.Steer(attacker, target, skill, combatLock);
+        CombatAim.Turn(attacker, target, skill, tick.DeltaSeconds);
         var fired = _fire.TryFire(attacker, target, skill, tick);
         DropIfDone(attacker, combatLock, skill, fired);
     }
