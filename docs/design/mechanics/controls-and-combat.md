@@ -10,7 +10,7 @@ Keep Mu 97D-style controls.
 - On mobile, hold the on-screen Move stick to pathfind in that direction. Releasing the stick stops the character. Touch-and-hold on the ground works the same way as holding the left mouse button.
 - The placeholder ground shows a 10-unit grid, a gold post at the origin, and green posts at 50 units on each axis so movement stays visible on the large map.
 - The local character starts moving as soon as the click is sent. Other visible entities interpolate between Game Server movement snapshots so travel stays smooth.
-- The local character stays on the predicted path until the Game Server confirms arrival. Small late snapshots do not pull it backward.
+- The local character stays on the predicted path until the Game Server confirms arrival. Small late snapshots do not pull it backward. If the character must snap to a far server position, prediction continues from the nearest remaining waypoint instead of walking back along the old path.
 - Right click uses the currently selected skill on the target under the cursor.
 - Holding the right mouse button over an enemy keeps using a repeating skill, such as basic melee attack. Area skills fire once per press.
 - If camera orbit is on and the right button is dragged, the camera rotates and the attack hold stops.

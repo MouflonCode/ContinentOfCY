@@ -90,6 +90,37 @@ public sealed class EntityMotion : MonoBehaviour
         }
 
         transform.position = target;
+        CatchUpPath();
+    }
+
+    private void CatchUpPath()
+    {
+        if (_path.Count == 0)
+        {
+            return;
+        }
+
+        _pathIndex = ClosestRemainingWaypoint();
+        AdvanceArrived();
+    }
+
+    private int ClosestRemainingWaypoint()
+    {
+        var best = _pathIndex;
+        var bestDistance = float.MaxValue;
+        for (var i = _pathIndex; i < _path.Count; i++)
+        {
+            var distance = HorizontalDistance(transform.position, _path[i]);
+            if (distance >= bestDistance)
+            {
+                continue;
+            }
+
+            bestDistance = distance;
+            best = i;
+        }
+
+        return best;
     }
 
     private void CorrectIdle(Vector3 target)

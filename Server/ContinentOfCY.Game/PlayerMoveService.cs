@@ -63,7 +63,7 @@ public sealed class PlayerMoveService
         var query = new PathQuery(new Waypoint(entity.X, entity.Z), new Waypoint(move.GoalX, move.GoalZ));
         if (!_paths.TryFind(query, _found))
         {
-            move.Cursor.ClearPath();
+            move.Dirty = true;
             return;
         }
 

@@ -11,7 +11,7 @@ Let spawned enemies wander near home without chasing players, and keep that walk
 - A living present enemy with a roam radius picks a random point inside that radius of its spawn, pathfinds there on the walk grid, and follows the waypoints at the same speed as players.
 - Think times are staggered by entity id so monsters do not all repath on the same tick. Each tick also caps how many path searches may run.
 - The walk grid covers the live test map. Every in-bounds cell is walkable in this slice. Later obstacles only mark cells blocked.
-- Path search is budgeted 8-direction A*. A failed search leaves the enemy in place until the next think.
+- Path search is budgeted 8-direction A*. Equal-cost steps prefer the straighter line so long diagonal walks still finish inside the budget. A failed search leaves the enemy in place until the next think.
 - Death stops roaming. After respawn the enemy returns to its spawn point and may roam again.
 - Enemies stay passive. They do not chase or attack. Base attack and damage rate stay stored for later AI.
 - Players use the same walk grid. Holding move pathfinds toward the current destination, and release stops the walk. Destinations clamp to the map bounds.

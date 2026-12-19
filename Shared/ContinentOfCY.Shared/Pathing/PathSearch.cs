@@ -10,6 +10,7 @@ namespace ContinentOfCY.Shared.Pathing
         private readonly int[] _came;
         private readonly byte[] _state;
         private readonly List<int> _open = new List<int>();
+        private GridCoord _start;
 
         public PathSearch(WalkGrid grid)
         {
@@ -27,6 +28,7 @@ namespace ContinentOfCY.Shared.Pathing
                 return false;
             }
 
+            _start = start;
             Open(start, 0, -1);
             return Expand(goal, nodeBudget, cells);
         }
@@ -116,7 +118,13 @@ namespace ContinentOfCY.Shared.Pathing
 
         private float Rank(int index, GridCoord goal)
         {
-            return _g[index] + Heuristic(_grid.FromIndex(index), goal);
+            var cell = _grid.FromIndex(index);
+            var dx1 = cell.X - goal.X;
+            var dz1 = cell.Z - goal.Z;
+            var dx2 = _start.X - goal.X;
+            var dz2 = _start.Z - goal.Z;
+            var cross = Math.Abs((dx1 * dz2) - (dz1 * dx2)) * 0.001f;
+            return _g[index] + Heuristic(cell, goal) + cross;
         }
 
         private static float Heuristic(GridCoord from, GridCoord goal)

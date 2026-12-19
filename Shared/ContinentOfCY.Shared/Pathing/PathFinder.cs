@@ -4,7 +4,7 @@ namespace ContinentOfCY.Shared.Pathing
 {
     public sealed class PathFinder
     {
-        public const int NodeBudget = 512;
+        public const int NodeBudget = 4096;
         private readonly WalkGrid _grid;
         private readonly PathSearch _search;
         private readonly List<GridCoord> _cells = new List<GridCoord>();

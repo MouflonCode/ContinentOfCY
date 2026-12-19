@@ -15,7 +15,8 @@
 - Attack cooldowns are Game Server authoritative and configurable with `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`. Attack speed cannot swing faster than the minimum cooldown.
 - Movement presentation is client-smoothed: local hold-to-move is predicted immediately along the shared walk-grid path, remote entities interpolate between authoritative snapshots, and the Game Server remains the source of truth.
 - Players walk only while move is held. Left mouse, ground touch, or the mobile Move stick sends destinations; release sends `StopMove`. The Game Server pathfinds those destinations on the same walk grid as roaming enemies.
-- Local reconciliation ignores small late snapshots so arrival and combat do not yank the character backward.
+- Local reconciliation ignores small late snapshots so arrival and combat do not yank the character backward. If a snap is required, the predicted path catches up to the nearest remaining waypoint.
+- Walk-grid A* uses a 4096 node budget and a straight-line tie break so player paths can cross the live test map.
 - Non-local entities show a client-side health bar from authoritative spawn and combat HP. The bar hides at 0 HP.
 - Monster death is visible. The Game Server keeps the corpse for `DEATH_LINGER_MS`, unspawns it, then respawns it after `RESPAWN_DELAY_MS`. The dummy uses this lifecycle so later enemies can reuse spawn, death, unspawn, and death presentation.
 - Enemy spawn points and difficulty are configured per Game Server in one JSON file that covers every map. The Game Server loads that file once at startup. `SPAWN_CONFIG` selects the file. If it is unset, the Game Server uses `default.json`. Live enemies are created only for hosted maps, and the live count is capped at 4096.
