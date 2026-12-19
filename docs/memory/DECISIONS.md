@@ -11,7 +11,7 @@
 - Docker is required for Shared and Server build/run.
 - Code Health minimum is 9.5.
 - Vertical slice uses placeholder art with a URP Lit material so player builds do not strip the default primitive shader.
-- The client camera always follows the local character. F10 toggles right-drag rotate and wheel zoom. Right click remains the skill/attack button. Holding it over an enemy repeats a melee skill on cooldown.
+- The client camera always follows the local character. F10 toggles right-drag rotate and wheel zoom. Right click remains the skill/attack button. Holding it over an enemy repeats a melee skill on cooldown. Targeting covers the body plus the health bar and name plate above it. Hold-to-attack stops on drag only while camera orbit is on.
 - Attack cooldowns are Game Server authoritative and configurable with `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`. Attack speed cannot swing faster than the minimum cooldown.
 - Movement presentation is client-smoothed: local hold-to-move is predicted immediately along the shared walk-grid path, remote entities interpolate between authoritative snapshots, and the Game Server remains the source of truth.
 - Players walk only while move is held. Left mouse, ground touch, or the mobile Move stick sends destinations; release sends `StopMove`. The Game Server pathfinds those destinations on the same walk grid as roaming enemies.

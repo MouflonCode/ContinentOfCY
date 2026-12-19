@@ -7,7 +7,7 @@
 - Character create and enter world
 - Account-wide character roster usable on every Game Server
 - Hold-to-move with shared walk-grid pathfinding, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick.
-- Right-click basic attack, including hold-to-repeat on a configurable cooldown
+- Right-click basic attack, including hold-to-repeat on a configurable cooldown. Targeting covers the body, health bar, and name plate.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
@@ -32,6 +32,7 @@
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera
 - `Client/Assets/Scripts/World/AttackHold.cs`: client attack pacing while the right button is held
+- `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for right click and hover
 - `Shared/ContinentOfCY.Shared/Combat/`: skill ids, cooldown floor, and hold-repeat rules
 - `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
 - `Server/ContinentOfCY.Game/AttackService.cs`: authoritative swing and cooldown checks

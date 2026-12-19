@@ -45,6 +45,7 @@ public sealed class WorldView : MonoBehaviour
         body.name = spawn.Name;
         PlaceholderLook.Apply(body, ColorFor(spawn));
         body.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z));
+        body.AddComponent<EntityPickVolume>().Bind(spawn.EntityId);
         AttachHealth(body, spawn);
         AttachName(body, spawn);
         body.AddComponent<EntityPresence>().Bind(spawn.Hp, ColorFor(spawn));
@@ -196,31 +197,7 @@ public sealed class WorldView : MonoBehaviour
 
     public int? FindTarget(Ray ray)
     {
-        if (!Physics.Raycast(ray, out var hit))
-        {
-            return null;
-        }
-
-        foreach (var pair in _entities)
-        {
-            if (OwnsHit(pair.Value, hit.collider.gameObject) && CanTarget(pair.Value))
-            {
-                return pair.Key;
-            }
-        }
-
-        return null;
-    }
-
-    private static bool OwnsHit(GameObject body, GameObject hit)
-    {
-        return hit == body || hit.transform.IsChildOf(body.transform);
-    }
-
-    private static bool CanTarget(GameObject body)
-    {
-        var presence = body.GetComponent<EntityPresence>();
-        return presence == null || presence.Alive;
+        return TargetPicker.Find(ray, LocalPlayerId);
     }
 
     private static Color ColorFor(EntitySpawn spawn)

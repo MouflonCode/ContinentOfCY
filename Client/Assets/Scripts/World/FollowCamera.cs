@@ -118,7 +118,7 @@ public sealed class FollowCamera : MonoBehaviour
         }
 
         RightButtonHeld = mouse.rightButton.isPressed;
-        RightDragActive = RightButtonHeld && _rightDragged;
+        RightDragActive = OrbitEnabled && RightButtonHeld && _rightDragged;
     }
 
     private void BeginRightPress(Vector2 position)

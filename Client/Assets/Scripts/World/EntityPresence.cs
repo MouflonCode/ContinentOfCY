@@ -191,6 +191,17 @@ public sealed class EntityPresence : MonoBehaviour
         {
             _collider.enabled = targetable;
         }
+
+        SetPickable(targetable);
+    }
+
+    private void SetPickable(bool targetable)
+    {
+        var pick = GetComponent<EntityPickVolume>();
+        if (pick != null)
+        {
+            pick.SetTargetable(targetable);
+        }
     }
 
     private void CacheParts()
