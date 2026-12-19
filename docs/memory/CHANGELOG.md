@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- Documented the open packed-bot join reset in `docs/reports/stress-bot-join-reset.md`. New bots fail on Login through `127.0.0.1:7100` once Windows `wslrelay` is already holding a few hundred published-port sockets. In-network Login still works at that cliff. Mass fleet disconnect can also exhaust Postgres `max_connections`; that is a separate later failure.
+
 ## 2026-12-19
 
 - The packed-bot ramp now records Game Server CPU and Docker RAM, retries failed joins, and writes `docs/reports/packed-crowd-stress.md`. A dead join handle used to poison later steps, which is why the previous ramp stopped at 95. This ramp confirmed 247 playable packed bots. 248 and 256 failed on join connection resets, not tick lag, RAM, or CPU.

@@ -8,6 +8,7 @@ Read this file before changing the project.
 - [DECISIONS.md](DECISIONS.md): locked technical and design decisions
 - [CHANGELOG.md](CHANGELOG.md): what changed, where, and why
 - [SYSTEMS.md](SYSTEMS.md): current implemented systems and file map
+- [../reports/stress-bot-join-reset.md](../reports/stress-bot-join-reset.md): open packed-bot join reset on the Windows Docker published-port path
 
 ## Design bible
 

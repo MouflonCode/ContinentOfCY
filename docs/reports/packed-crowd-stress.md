@@ -8,7 +8,7 @@ The 1 GB packed-bot ramp confirmed **247** concurrent bots as playable. Confirm 
 
 Playable means the Game Server stayed up, stayed under 90% of the 1 GB cap, kept every expected bot online, and held tick p95 at or under 50 ms.
 
-The old 48-bot tick cliff is gone. After the batched session flush, tick time stayed well under 50 ms through 247 bots. RAM and CPU were not the limiter. The ramp stopped because new bots could not finish joining.
+The old 48-bot tick cliff is gone. After the batched session flush, tick time stayed well under 50 ms through 247 bots. RAM and CPU were not the limiter. The ramp stopped because new bots could not finish joining. The later diagnosis is in [stress-bot-join-reset.md](stress-bot-join-reset.md): host Login through the Windows Docker published-port path is reset once `wslrelay` is already holding a few hundred sockets.
 
 | Measure | Result |
 | --- | --- |

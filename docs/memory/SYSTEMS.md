@@ -78,6 +78,7 @@
 - `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing and lag lines
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples
 - `docs/reports/packed-crowd-stress.md`: latest packed-bot findings and problems
+- `docs/reports/stress-bot-join-reset.md`: open join-reset diagnosis and next-run plan
 - `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
 - `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility. AOI spawn and despawn enqueue into the session outbox
 - `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46
@@ -105,4 +106,4 @@
 - `start-servers.bat` starts the same Docker stack. Optional arguments set `GAME1_NAME` and `GAME2_NAME`.
 - `start-game-server.bat NAME PORT` starts another local Game Server from the existing image. The world registers itself and appears in Login.
 - Headless bots: set `BOT_COUNT` and `GAME_SERVER_NAME`, then run `Tools/HeadlessClient`
-- Packed-bot ramp: `run-stress.bat` starts a 1 GB Game Server and reports the healthy concurrent bot count. The latest ramp confirmed 247 packed bots
+- Packed-bot ramp: `run-stress.bat` starts a 1 GB Game Server and reports the healthy concurrent bot count. The latest ramp confirmed 247 packed bots. Later joins fail on a Windows `wslrelay` published-port reset; see `docs/reports/stress-bot-join-reset.md`
