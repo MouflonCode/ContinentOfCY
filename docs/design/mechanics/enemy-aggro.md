@@ -6,7 +6,7 @@ Let monsters notice a nearby player, close in, and attack, then drop the chase a
 
 ## Rules
 
-- Each spawn enemy sets `aggroRadius`, `leashRadius`, `homeRadius`, and `moveSpeed`. Omitted values use defaults: aggro 6, leash 12, home 16, and move speed 3.5. Players walk at 6, so a default dummy is slower than the player.
+- Each spawn enemy sets `aggroRadius`, `leashRadius`, `homeRadius`, and `moveSpeed`. Omitted values use defaults: aggro 6, leash 12, home 16, and move speed 3.5. Players walk at 6 and can run at 9 in the field, so a default dummy is slower than the player.
 - A living idle monster aggroes the nearest living player within its `aggroRadius`. `aggroRadius` cannot exceed the Area of Interest enter radius of 40.
 - `leashRadius` must be at least `aggroRadius`. `homeRadius` must be at least `leashRadius`.
 - Hitting a monster, including a miss, also pulls it onto the attacker when that player is within that monster's leash range. A monster that is already walking home ignores new pulls until it arrives.

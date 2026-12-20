@@ -1,5 +1,6 @@
 using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Pathing;
+using ContinentOfCY.Shared.World;
 
 namespace ContinentOfCY.Game;
 
@@ -294,7 +295,7 @@ public sealed class GameWorld
             Hp = 100,
             MaxHp = 100,
             AttackRate = PlayerCombatRates.DefaultAttackRate,
-            MoveSpeed = MovementTicker.Speed,
+            MoveSpeed = PlayerGait.WalkSpeed,
             Present = true,
             Gender = character.Gender,
             Skin = character.Skin,

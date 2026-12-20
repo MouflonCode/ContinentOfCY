@@ -7,10 +7,11 @@
 - Character create and enter world, with catalog swatches, gender hair styles, a sharp live 3D appearance preview with idle animation on the male and female bodies, an upper-body default shot, drag rotate, upper-body pan, face zoom, skin recolors that match the selected swatch and leave underwear gray, camera-following preview lights, and eye colors that paint only the irises
 - Client disconnect on close, and one live account session per Game Server
 - Player appearance from Gender, Skin, EyeColor, HairColor, and HairStyle on spawn, rendered on a character visual child with Universal Base Characters bodies and hair
+- World idle, walk, and run playback on the modular body. Town movement walks. Field movement walks, then runs after 1.5 seconds of continuous travel
 - Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
 - Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
-- Hold-to-move and click-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. A left click and release, or a ground tap, keeps walking to that coordinate until arrival. Releasing the mobile Move stick stops the walk. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
+- Hold-to-move and click-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. A left click and release, or a ground tap, keeps walking to that coordinate until arrival. Releasing the mobile Move stick stops the walk. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering. Town travel walks at 6. Field travel walks at 6, then runs at 9 after 1.5 seconds of continuous movement.
 - Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire. PvM hits roll Attack Success Rate against Defense Rate or Magic Defense, then subtract Defense. A miss shows Miss and deals no damage. The lock ends when the target dies or leaves view, and a later respawn does not resume chase.
 - Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
@@ -21,7 +22,7 @@
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
 - Monster aggro, chase, melee swings, leash, and return to spawn. Chase and return steer directly while the straight line is walkable, otherwise they pathfind around walls.
 - Event-driven spatial-hash Area of Interest with 10-unit cells, enter and leave spawn/despawn, town enter 22 / leave 26, field and monster enter 40 / leave 46, a 64-player town visibility cap, reverse observer lists, 8-unit town full-rate moves, 16-unit field full-rate moves, 10 Hz far-move replication, a closer-player swap when town slots are full, a per-sync entity and lock-pin snapshot, cell-shared wake and tick enter scans, wake radius that follows the moving body, and a 2-tick enter rebuild
-- Placeholder in-map town region from Shared `TownBounds` (`-24` to `24` on X and Z). The Game Server can query `SafeZone`. Unity draws the region on the test map. Combat stays on. Town bodies use the 64-player cap and the smaller town radii. Field bodies stay uncapped.
+- Placeholder in-map town region from Shared `TownBounds` (`-24` to `24` on X and Z). The Game Server can query `SafeZone`. Unity draws the region on the test map. Combat stays on. Town bodies use the 64-player cap and the smaller town radii. Field bodies stay uncapped. Players walk in town. Outside town they walk, then run after 1.5 seconds of continuous movement.
 - Generated Game Server keys, Postgres registration, and heartbeats so Login lists only live worlds
 - World health bars above enemies, other players, and the local character
 - Floating damage numbers above the target when the local player deals or takes a hit
@@ -47,8 +48,8 @@
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child
 - `Client/Assets/Art/UniversalBaseCharacters/`: CC0 Quaternius Universal Base Characters FBX bodies, hair, and textures
-- `Client/Assets/Art/UniversalAnimationLibrary/`: CC0 Quaternius Universal Animation Library Standard FBX, including `Armature|Idle_Loop`
-- `Client/Assets/Resources/ModularAppearanceCatalog.asset`: male and female bodies, Buzz / Part / Long / Buns / Beard hair, Light / Dark skin maps, and the create-preview idle clip
+- `Client/Assets/Art/UniversalAnimationLibrary/`: CC0 Quaternius Universal Animation Library Standard FBX, including `Armature|Idle_Loop`, `Armature|Walk_Loop`, and `Armature|Jog_Fwd_Loop`
+- `Client/Assets/Resources/ModularAppearanceCatalog.asset`: male and female bodies, Buzz / Part / Long / Buns / Beard hair, Light / Dark skin maps, and the idle, walk, and run clips
 - `Client/Assets/Scripts/World/ModularAppearanceRenderer.cs`, `ModularBodyMount.cs`, `ModularHairMount.cs`, `ModularBoneMap.cs`, `ModularLookTint.cs`, `ModularSkinMap.cs`, `ModularEyeMap.cs`, `ModularEyePixels.cs`, `ModularIrisDisk.cs`, `ModularIrisTally.cs`, `ModularIrisPaint.cs`, `ModularTextureRead.cs`, and `ModularAppearanceCatalogSO.cs`: modular skinned appearance, hair rebind, skin recolor toward the catalog swatch, eye/hair tints, underwear-preserving skin maps, and iris-only eye maps
 - `Client/Assets/Scripts/World/PlaceholderAppearanceRenderer.cs`, `PlaceholderHairWigs.cs`, `AppearanceCatalogSO.cs`, and `CharacterAppearanceMapper.cs`: placeholder fallback and appearance catalog mapping
 - `Client/Assets/Scripts/App/CharacterCreatePreview.cs`, `CharacterCreateOrbit.cs`, `CharacterCreateIdle.cs`, `CharacterCreateLights.cs`, `CharacterCreateForm.cs`, `CharacterHairStyleBar.cs`, and `CharacterHairStyleChoice.cs`: sharp upper-body live create preview with idle playback on the male and female bodies, camera-following key and fill lights, drag rotate, upper-body pan, face zoom, wrapping catalog swatches, and a gender-filtered hair style toolbar
@@ -56,6 +57,7 @@
 - `Client/Assets/Scripts/World/SkinPalette.cs`: packs Fair-Deep skin depth and undertone into the Skin byte
 - `Client/Assets/Scripts/World/EquipmentLoadout.cs`, `CharacterSocketRig.cs`, and `ItemVisualCatalogSO.cs`: presentation loadout and slot sockets
 - `Client/Assets/Scripts/World/PlaceholderCharacterAnimPlayer.cs` and `CharacterAnimCatalogSO.cs`: skill AnimationKey playback seam
+- `Client/Assets/Scripts/World/CharacterLocomotion.cs` and `CharacterClipSampler.cs`: world idle, walk, and run playback on the modular body
 - `Client/Assets/Scripts/App/PresentationTester.cs`: Play Mode appearance, loadout, stance, and animation-key checks
 - `Shared/ContinentOfCY.Shared/Equipment/`: reusable equipment slot ids and placeholder visual item ids
 - `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for click and hover
@@ -82,10 +84,11 @@
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Shared/ContinentOfCY.Shared/World/TownBounds.cs`: shared placeholder town square, X and Z from `-24` to `24`
+- `Shared/ContinentOfCY.Shared/World/PlayerGait.cs` and `PlayerGaitClock.cs`: town walk speed 6, field walk then run speed 9 after 1.5 seconds of continuous movement
 - `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
-- `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, and idle roam AI
+- `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, `PlayerMoveGait.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, town walk versus field walk-then-run, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, town versus field move rates, and gender hair-style clamps
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, town versus field move rates, player walk and run gait, and gender hair-style clamps
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers, skip empty flushes, and one shared 1-second flush timeout
 - `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, `TickSample.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing, lag lines, and AOI, move, and flush breakdown
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples. In-network runs use `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`

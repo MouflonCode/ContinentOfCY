@@ -19,6 +19,8 @@ public sealed class ModularAppearanceCatalogSO : ScriptableObject
     public Texture FemaleLight;
     public Texture FemaleDark;
     public AnimationClip Idle;
+    public AnimationClip Walk;
+    public AnimationClip Run;
 
     public static ModularAppearanceCatalogSO Load()
     {

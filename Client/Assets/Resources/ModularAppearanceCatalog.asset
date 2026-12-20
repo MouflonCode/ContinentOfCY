@@ -25,3 +25,5 @@ MonoBehaviour:
   FemaleLight: {fileID: 2800000, guid: d4e5f6dc2bc6b8344bddf8f6062c507b, type: 3}
   FemaleDark: {fileID: 2800000, guid: bb5dd4a1c2e2a5441802b0ade7a61ae8, type: 3}
   Idle: {fileID: 7994627924475153551, guid: be5098eee04099449854ca4c5b99b996, type: 3}
+  Walk: {fileID: -7003542030617561338, guid: be5098eee04099449854ca4c5b99b996, type: 3}
+  Run: {fileID: -8815886378510225334, guid: be5098eee04099449854ca4c5b99b996, type: 3}

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using ContinentOfCY.Shared.World;
 using UnityEngine;
 
 public sealed class EntityMotion : MonoBehaviour
 {
-    private const float Speed = 6f;
     private const float Height = 1f;
     private const float ArriveDistance = 0.05f;
     private const float IdleIgnoreDistance = 0.45f;
@@ -15,7 +15,8 @@ public sealed class EntityMotion : MonoBehaviour
     private const float IdleBlendSeconds = 0.16f;
     private const float MaxCoastSeconds = 0.08f;
     private const float SettleSeconds = 0.25f;
-    private const float MaxCoastSpeed = 7.5f;
+    private const float MaxCoastSpeed = 10f;
+    private const float TravelDistance = 0.01f;
 
     private Vector3 _blendFrom;
     private Vector3 _blendTo;
@@ -37,6 +38,8 @@ public sealed class EntityMotion : MonoBehaviour
     private float _coastLeft;
     private float _settleLeft;
     private bool _settling;
+    private readonly PlayerGaitClock _gait = new PlayerGaitClock();
+    public bool Traveling { get; private set; }
 
     public void Snap(Vector3 position)
     {
@@ -57,6 +60,7 @@ public sealed class EntityMotion : MonoBehaviour
         ClearLook();
         ClearCoast();
         ClearSettle();
+        RestGait();
         _guardLocal = false;
     }
 
@@ -160,6 +164,7 @@ public sealed class EntityMotion : MonoBehaviour
 
     public void Tick(FrameDelta delta)
     {
+        var before = transform.position;
         if (_predicting)
         {
             PredictStep(delta);
@@ -168,10 +173,16 @@ public sealed class EntityMotion : MonoBehaviour
         {
             BlendStep(delta);
             CoastStep(delta);
+            RestGait();
         }
 
         TickSettle(delta);
         FaceCombatOrRemote(delta);
+        Traveling = HorizontalDistance(before, transform.position) > TravelDistance;
+        if (!Traveling)
+        {
+            RestGait();
+        }
     }
 
     private void CorrectIfFar(Vector3 target)
@@ -268,7 +279,7 @@ public sealed class EntityMotion : MonoBehaviour
             return;
         }
 
-        MoveToward(_destination, delta);
+        MoveToward(_destination, delta, GaitSpeed(delta));
         if (HorizontalDistance(transform.position, _destination) > ArriveDistance)
         {
             return;
@@ -428,7 +439,18 @@ public sealed class EntityMotion : MonoBehaviour
         _settleLeft = 0f;
     }
 
-    private void MoveToward(Vector3 destination, FrameDelta delta)
+    private float GaitSpeed(FrameDelta delta)
+    {
+        var position = transform.position;
+        return _gait.Advance(position.x, position.z, delta.Seconds);
+    }
+
+    private void RestGait()
+    {
+        _gait.Rest();
+    }
+
+    private void MoveToward(Vector3 destination, FrameDelta delta, float speed)
     {
         var offset = destination - transform.position;
         offset.y = 0f;
@@ -438,7 +460,7 @@ public sealed class EntityMotion : MonoBehaviour
             return;
         }
 
-        var step = Mathf.Min(distance, Speed * delta.Seconds);
+        var step = Mathf.Min(distance, speed * delta.Seconds);
         var next = transform.position + offset / distance * step;
         Face(offset, delta);
         transform.position = next;

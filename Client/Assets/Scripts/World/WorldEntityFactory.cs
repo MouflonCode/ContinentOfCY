@@ -51,7 +51,8 @@ public static class WorldEntityFactory
             return;
         }
 
-        CharacterVisualFactory.Attach(root.transform, CharacterAppearanceMapper.From(spawn));
+        var binder = CharacterVisualFactory.Attach(root.transform, CharacterAppearanceMapper.From(spawn));
+        binder.gameObject.AddComponent<CharacterLocomotion>().Bind();
     }
 
     private static void AttachHud(GameObject root, EntitySpawn spawn)

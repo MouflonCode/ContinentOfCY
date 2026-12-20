@@ -18,6 +18,7 @@ public sealed class WorldEntity
     public float LeashRadius { get; set; }
     public float HomeRadius { get; set; }
     public float MoveSpeed { get; set; }
+    public float FieldMoveSeconds { get; set; }
     public int Hp { get; set; }
     public int MaxHp { get; set; }
     public int Mp { get; set; }

@@ -11,6 +11,7 @@ Mark a placeholder town region on the same test map so town visibility rules hav
 - Unity and the Game Server read those same bounds. The Game Server can query whether a point or entity is inside with `SafeZone`.
 - The Unity test map draws a cheap ground pad and gold border from those bounds so the region stays readable next to the existing grid, posts, and walls.
 - Combat stays on inside the placeholder town. Attacks, aggro, and dummy fights still work there.
+- Players walk inside the safe zone. Outside the safe zone they start walking, then run after 1.5 seconds of continuous movement. Stopping, or walking back into town, ends the run. See [Controls and combat](controls-and-combat.md).
 - A viewer sees at most 64 other players whose bodies are inside the safe zone. Field players stay uncapped.
 - A town player uses enter 22 / leave 26 for every viewer. A field player uses enter 40 / leave 46. Radius follows the target body, so a town viewer can still see a field player at 30 while hiding a town player at 30.
 - A field player at the gate also sees at most 64 town players, plus nearby field players and monsters.
@@ -23,4 +24,4 @@ Mark a placeholder town region on the same test map so town visibility rules hav
 
 ## Slice status
 
-Implemented as Shared town bounds, a Game Server inside query, a Unity ground mark, a town-only 64-player visibility cap, town enter 22 / leave 26, and an 8-unit town full-rate move radius. Combat stays on. Field visibility stays uncapped at enter 40 / leave 46. Field movers keep the 16-unit full-rate rule. Player death returns the character to a random walkable point inside the town with full health.
+Implemented as Shared town bounds, a Game Server inside query, a Unity ground mark, a town-only 64-player visibility cap, town enter 22 / leave 26, an 8-unit town full-rate move radius, and town walk versus field walk-then-run. Combat stays on. Field visibility stays uncapped at enter 40 / leave 46. Field movers keep the 16-unit full-rate rule. Player death returns the character to a random walkable point inside the town with full health.

@@ -139,7 +139,7 @@ public sealed class GameLoop
     private void StepEntity(WorldEntity entity, float deltaSeconds)
     {
         AimMover(entity);
-        var moved = CanMove(entity) && MovementTicker.Step(entity, deltaSeconds);
+        var moved = StepIfAble(entity, deltaSeconds);
         if (moved)
         {
             _world.MoveHash(entity);
@@ -271,6 +271,17 @@ public sealed class GameLoop
     private static bool Turned(WorldEntity entity)
     {
         return CombatFacing.AbsDelta(entity.Yaw, entity.SentYaw) > 0.001f;
+    }
+
+    private static bool StepIfAble(WorldEntity entity, float deltaSeconds)
+    {
+        if (CanMove(entity))
+        {
+            return MovementTicker.Step(entity, deltaSeconds);
+        }
+
+        PlayerMoveGait.Rest(entity);
+        return false;
     }
 
     private static bool CanMove(WorldEntity entity)
