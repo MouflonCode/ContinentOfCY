@@ -21,6 +21,7 @@ public sealed class GameLoop
     private readonly List<GameSession> _sessions = new();
     private readonly List<Task> _flushes = new();
     private readonly PayloadScratch _payloads = new();
+    private readonly HitDeaths _deaths;
     private int _tick;
     private double _aoiMs;
     private double _moveMs;
@@ -39,6 +40,7 @@ public sealed class GameLoop
         _worldMovers = movers;
         _aoi = aoi;
         _moves = aoi.Moves;
+        _deaths = new HitDeaths(world, presence);
     }
 
     public TickStats Ticks { get; } = new();
@@ -75,8 +77,10 @@ public sealed class GameLoop
         var nowMs = Environment.TickCount64;
         var deltaSeconds = DeltaSeconds(started, previous);
         _worldMovers.Tick(nowMs, deltaSeconds);
+        _deaths.Note(_worldMovers.Hits, nowMs);
         MoveEntities(deltaSeconds);
         _worldMovers.TickProjectiles(nowMs);
+        _deaths.Note(_worldMovers.Hits, nowMs);
         _presence.Tick(nowMs);
         EnqueueOutbound();
         RememberMoving();
@@ -87,6 +91,7 @@ public sealed class GameLoop
     {
         _tick++;
         TimeAoiSync();
+        PlayerRespawnBroadcast.Enqueue(_broadcaster, _payloads, _presence.PlayerRespawns);
         EnqueueShots();
         EnqueueHits();
         TimeMoveEnqueue();

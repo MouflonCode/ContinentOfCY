@@ -42,6 +42,11 @@ public sealed class WorldView : MonoBehaviour
         return TryGetBody(entityId, out var body) && IsAlive(body.gameObject);
     }
 
+    public bool IsLocalAlive()
+    {
+        return IsLivingTarget(LocalPlayerId);
+    }
+
     public bool TryGetVisual(int entityId, out Transform visual)
     {
         return Look.TryGetVisual(entityId, out visual);
@@ -312,16 +317,29 @@ public sealed class WorldView : MonoBehaviour
 
     private void Refresh(EntitySpawn spawn)
     {
-        if (spawn.EntityId != LocalPlayerId && TryGetMotion(spawn.EntityId, out var motion))
-        {
-            motion.ApplyRemote(new Vector3(spawn.X, 1f, spawn.Z), new FacingYaw(spawn.Yaw));
-        }
-
+        SnapOrBlend(spawn);
         UpdateHp(spawn.EntityId, spawn.Hp);
         if (TryGetEntity(spawn.EntityId, out var body))
         {
             WorldEntityFactory.Refresh(body, spawn);
         }
+    }
+
+    private void SnapOrBlend(EntitySpawn spawn)
+    {
+        if (!TryGetMotion(spawn.EntityId, out var motion))
+        {
+            return;
+        }
+
+        var position = new Vector3(spawn.X, 1f, spawn.Z);
+        if (spawn.EntityId == LocalPlayerId)
+        {
+            motion.Snap(position, new FacingYaw(spawn.Yaw));
+            return;
+        }
+
+        motion.ApplyRemote(position, new FacingYaw(spawn.Yaw));
     }
 
     public int? FindTarget(Ray ray)

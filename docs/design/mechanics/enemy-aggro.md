@@ -12,7 +12,7 @@ Let monsters notice a nearby player, close in, and attack, then drop the chase a
 - Hitting a monster also pulls it onto the attacker when that player is within that monster's leash range. A monster that is already walking home ignores new pulls until it arrives.
 - While chasing, the monster walks toward the player's current position at its `moveSpeed`. Direct steering stays on while the straight line is walkable. If a wall blocks that line, the monster pathfinds with the same budgeted walk-grid search used for roaming.
 - When the monster is within melee range and has line of sight, it stops, turns toward the player, and swings on the same attack cooldown as players. A swing waits until the monster is facing the player. A thin wall blocks the swing. Damage is `baseAttack * damageRate` from the spawn file, at least 1 when that product is positive.
-- Player HP in this slice cannot fall below 1. Full player death comes later.
+- Player HP can reach 0. A dead player is no longer a living target, so chasing monsters drop and return. Death and the safe-area return follow [Spawn and death](spawn-and-death.md).
 - The monster de-aggroes when the player is farther than its `leashRadius`, when the monster is farther than its `homeRadius` from spawn, or when the target is gone. It then walks back to its spawn point, pathfinding around walls when the straight return line is blocked.
 - After arriving near spawn, the monster becomes idle again and may roam.
 - Death, unspawn, and respawn clear aggro. See [Spawn and death](spawn-and-death.md).
@@ -28,4 +28,4 @@ Let monsters notice a nearby player, close in, and attack, then drop the chase a
 
 ## Slice status
 
-Implemented on the Game Server. Spawn files give dummies a non-zero base attack, a 6-unit aggro radius, and a 3.5 walk speed so a nearby pack can be fought or fled. The local HUD and health bar show player HP.
+Implemented on the Game Server. Spawn files give dummies a non-zero base attack, a 6-unit aggro radius, and a 3.5 walk speed so a nearby pack can be fought or fled. The local HUD and health bar show player HP. A pack can kill the player, after which the player returns to the town safe area.

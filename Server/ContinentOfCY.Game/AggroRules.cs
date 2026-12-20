@@ -8,7 +8,6 @@ public static class AggroRules
 {
     public const float HomeArrive = 0.6f;
     public const float StrikeRange = CombatResolver.AttackRange;
-    public const int MinPlayerHp = 1;
 
     public static bool CanFight(WorldEntity entity)
     {

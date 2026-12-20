@@ -59,10 +59,11 @@ public sealed class SessionExit
 
     private Task SaveAsync(GameSession session, CancellationToken cancellationToken)
     {
+        var point = PlayerDeath.SavePoint(session.Entity);
         return _join.SavePositionAsync(
             session.Entity.CharacterId,
-            session.Entity.X,
-            session.Entity.Z,
+            point.X,
+            point.Z,
             cancellationToken);
     }
 }

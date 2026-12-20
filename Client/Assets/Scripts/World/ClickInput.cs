@@ -49,7 +49,7 @@ public sealed class ClickInput : MonoBehaviour
 
     private bool CanReadInput()
     {
-        return EnabledInput && WorldCamera != null && World != null && PointerSample.Available();
+        return EnabledInput && WorldCamera != null && World != null && World.IsLocalAlive() && PointerSample.Available();
     }
 
     private void TrackHover()

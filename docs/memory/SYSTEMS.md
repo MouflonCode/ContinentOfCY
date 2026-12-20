@@ -16,6 +16,7 @@
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
+- Player death at 0 HP, nearby death animation, and a full-health return to the town safe-area spawn after `DEATH_LINGER_MS`
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
 - Monster aggro, chase, melee swings, leash, and return to spawn. Chase and return steer directly while the straight line is walkable, otherwise they pathfind around walls.
@@ -60,7 +61,9 @@
 - `Server/ContinentOfCY.Game/CombatChase.cs` and `ChasePath.cs`: firing-stand chase and wall-aware steering
 - `Server/ContinentOfCY.Game/CombatFire.cs`, `ProjectileService.cs`, and `LineFire.cs`: melee delivery, projectile launch, delayed hit, and line-skill path hits
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
-- `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn
+- `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn, plus player death linger
+- `Server/ContinentOfCY.Game/PlayerDeathService.cs`, `PlayerDeathTicker.cs`, `PlayerDeath.cs`, `HitDeaths.cs`, and `PlayerRespawnBroadcast.cs`: player death, town safe-area return, and nearby spawn refresh
+- `Shared/ContinentOfCY.Shared/World/SafeAreas.cs`: current safe-area respawn at the town origin
 - `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`
 - `Server/ContinentOfCY.Persistence/GameServerRegistry.cs`: live Game Server registration and heartbeat lookup
 - `Server/ContinentOfCY.Game/GameServerKeyStore.cs`: generated persisted Game Server key
@@ -69,6 +72,7 @@
 - `Server/ContinentOfCY.Game/JoinService.cs` and `JoinTicket.cs`: consume the enter ticket and keep the account id for session replace
 - `Server/ContinentOfCY.Game/SessionExit.cs`: leave, save position, and replace a leftover account or character session
 - `Client/Assets/Scripts/App/GameBootstrap.cs`: closes Login and Game Server sockets when the client is destroyed or quit
+- `Client/Assets/Scripts/App/LocalLifeView.cs`: local HP HUD, death input hold, and spawn restore after a safe-area return
 - `Client/Assets/Scripts/App/FramePacing.cs`: caps the client at 60 and enables vsync so movement presentation stays even. Builds use the monitor refresh because vsync ignores the cap
 - `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
@@ -77,7 +81,7 @@
 - `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, and town versus field move rates
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, and town versus field move rates
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers, skip empty flushes, and one shared 1-second flush timeout
 - `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, `TickSample.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing, lag lines, and AOI, move, and flush breakdown
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples. In-network runs use `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`

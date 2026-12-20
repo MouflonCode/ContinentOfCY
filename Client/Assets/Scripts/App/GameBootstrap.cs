@@ -15,6 +15,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private FollowCamera _camera;
     private MoveStick _stick;
     private CombatPresenter _combat;
+    private LocalLifeView _life;
     private PresentationTester _tester;
     private CyConnection _login;
     private CyConnection _game;
@@ -54,6 +55,7 @@ public sealed class GameBootstrap : MonoBehaviour
         gameObject.AddComponent<FloatingCombatTextManager>();
         _combat = gameObject.AddComponent<CombatPresenter>();
         _tester = gameObject.AddComponent<PresentationTester>();
+        _life = new LocalLifeView(_world, _hud, _input, _stick, _camera);
         CreateWorldObjects();
     }
 
@@ -92,7 +94,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _loginRouter.CharacterCreated += HandleCreate;
         _loginRouter.EnterWorldReceived += response => _ = JoinGameAsync(response);
         _gameRouter.Joined += HandleJoin;
-        _gameRouter.Spawned += spawn => _world.Spawn(spawn);
+        _gameRouter.Spawned += HandleSpawn;
         _gameRouter.Despawned += HandleDespawn;
         _gameRouter.Moved += move => _world.Move(move);
         _gameRouter.Combat += HandleCombat;
@@ -270,10 +272,14 @@ public sealed class GameBootstrap : MonoBehaviour
         _input.AttackCooldownMs = JoinCooldownMs(response);
         _loginView.Hide();
         _hud.Show();
-        _input.EnabledInput = true;
-        _stick.EnabledInput = true;
         _camera.EnabledInput = true;
-        _camera.SnapToTarget();
+        _life.EnterWorld();
+    }
+
+    private void HandleSpawn(EntitySpawn spawn)
+    {
+        _world.Spawn(spawn);
+        _life.ApplySpawn(spawn);
     }
 
     private void HandleDespawn(int entityId)
@@ -286,8 +292,8 @@ public sealed class GameBootstrap : MonoBehaviour
     {
         _world.UpdateHp(combat.TargetId, combat.TargetHp);
         DropDeadLock(combat);
+        _life.ApplyCombat(combat);
         _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
-        ShowLocalHp(combat);
         ShowCombatText(combat);
         _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
         _combat.PlayHit(combat);
@@ -306,16 +312,6 @@ public sealed class GameBootstrap : MonoBehaviour
         }
 
         CombatTextEvents.Raise(request);
-    }
-
-    private void ShowLocalHp(CombatEvent combat)
-    {
-        if (combat.TargetId != _world.LocalPlayerId)
-        {
-            return;
-        }
-
-        _hud.SetHp(combat.TargetHp, 100);
     }
 
     private void DropDeadLock(CombatEvent combat)

@@ -2,7 +2,7 @@
 
 ## Intent
 
-Make monster death and return visible, and keep that lifecycle reusable for later enemy spawn, unspawn, and death animations.
+Make monster death and return visible, keep that lifecycle reusable for later enemies, and return a dead player to the nearest safe area with full health.
 
 ## Rules
 
@@ -18,7 +18,12 @@ Make monster death and return visible, and keep that lifecycle reusable for late
 - A player who enters view while the corpse is lingering sees the body. A player who enters view while the monster is unspawned sees it only after it respawns. Visibility follows [Area of Interest](area-of-interest.md).
 - The client plays a placeholder death: the body falls, darkens, and stops being targetable. After unspawn it disappears. On spawn it rises into place. Later death and spawn animations replace this placeholder without changing the server lifecycle.
 - The dummy uses this same lifecycle so later enemies can reuse spawn, death, unspawn, and respawn.
+- When a player reaches 0 HP, that player dies in place. Nearby connected clients see the same placeholder death animation from the combat HP update.
+- A dead player cannot move, attack, or be targeted. Monsters drop that chase. The corpse stays visible for `DEATH_LINGER_MS`.
+- After the linger, the Game Server transports the player to the nearest safe area with full HP. The current safe area is the placeholder town, and the return point is the town spawn at the origin, snapped to a walkable cell. See [Safe zone](safe-zone.md).
+- Nearby clients receive an `EntitySpawn` refresh and a move snapshot so the body stands up at the safe-area spawn. Area of Interest then despawns the body for viewers who no longer see it and spawns it for viewers near the return point.
+- The local client stops input while dead, snaps to the return point, restores the HUD HP, and plays the spawn-in. Leaving while dead saves the safe-area spawn, so the next enter does not resume at the corpse.
 
 ## Slice status
 
-Implemented for configured enemies on the test map. Killing one shows a visible death, the body lingers, then unspawns, then it respawns at its spawn point with a short spawn-in. The player attack lock ends on death or unspawn, so the respawned monster is not chased until it is clicked again. Walking out of Area of Interest hides the body; walking back shows the current live or lingering state.
+Implemented for configured enemies on the test map. Killing one shows a visible death, the body lingers, then unspawns, then it respawns at its spawn point with a short spawn-in. The player attack lock ends on death or unspawn, so the respawned monster is not chased until it is clicked again. Walking out of Area of Interest hides the body; walking back shows the current live or lingering state. Player death is also implemented: HP can reach 0, nearby clients see the death animation, and after the linger the player returns to the town safe-area spawn with full health.

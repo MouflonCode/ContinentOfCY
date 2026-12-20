@@ -123,6 +123,11 @@ public sealed class GameClientHandler
 
     private void ApplyMove(GameSession session, MoveIntent move)
     {
+        if (!LivingBody.CanAct(session.Entity))
+        {
+            return;
+        }
+
         _combat.Cancel(session.Entity);
         _world.Moves.Aim(session.Entity, move);
     }
@@ -135,6 +140,11 @@ public sealed class GameClientHandler
 
     private void Attack(GameSession session, AttackIntent intent)
     {
+        if (!LivingBody.CanAct(session.Entity))
+        {
+            return;
+        }
+
         _combat.TryLock(session.Entity, intent);
     }
 
