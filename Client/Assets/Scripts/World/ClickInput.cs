@@ -17,6 +17,7 @@ public sealed class ClickInput : MonoBehaviour
 
     private readonly MoveHold _move = new MoveHold();
     private readonly CombatLock _lock = new CombatLock();
+    private bool _stickMove;
 
     private void Update()
     {
@@ -58,23 +59,64 @@ public sealed class ClickInput : MonoBehaviour
 
     private void TryMove()
     {
+        var stick = StickHeld();
         var held = TryDestination(out var point);
         if (!_move.TrySample(held, point, out var sendMove, out var sendStop))
         {
+            RememberMover(held, stick);
             return;
         }
 
         if (sendStop)
         {
+            FinishMove();
+            return;
+        }
+
+        RememberMover(held, stick);
+        if (sendMove)
+        {
+            RequestMove(point);
+        }
+    }
+
+    private bool StickHeld()
+    {
+        return MoveStick != null && MoveStick.Held;
+    }
+
+    private void RememberMover(bool held, bool stick)
+    {
+        if (held)
+        {
+            _stickMove = stick;
+        }
+    }
+
+    private void FinishMove()
+    {
+        if (_stickMove)
+        {
+            _stickMove = false;
             StopRequested?.Invoke();
             return;
         }
 
-        if (sendMove)
+        ContinueClick();
+    }
+
+    private void ContinueClick()
+    {
+        if (TryReleaseGoal(out var point))
         {
-            _lock.Clear();
-            MoveRequested?.Invoke(point);
+            RequestMove(point);
         }
+    }
+
+    private void RequestMove(Vector3 point)
+    {
+        _lock.Clear();
+        MoveRequested?.Invoke(point);
     }
 
     private bool TryDestination(out Vector3 point)
@@ -123,7 +165,24 @@ public sealed class ClickInput : MonoBehaviour
             return false;
         }
 
-        if (Blocked(screen) || FindTarget().HasValue)
+        return TryGroundAt(screen, out point);
+    }
+
+    private bool TryReleaseGoal(out Vector3 point)
+    {
+        point = Vector3.zero;
+        if (!PointerSample.TryRead(out var screen, out var held, out _) || held)
+        {
+            return false;
+        }
+
+        return TryGroundAt(screen, out point);
+    }
+
+    private bool TryGroundAt(Vector2 screen, out Vector3 point)
+    {
+        point = Vector3.zero;
+        if (Blocked(screen) || TargetAt(screen).HasValue)
         {
             return false;
         }
@@ -205,6 +264,11 @@ public sealed class ClickInput : MonoBehaviour
             return null;
         }
 
+        return TargetAt(screen);
+    }
+
+    private int? TargetAt(Vector2 screen)
+    {
         var ray = WorldCamera.ScreenPointToRay(screen);
         return World.FindTarget(ray);
     }

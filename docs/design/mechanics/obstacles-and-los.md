@@ -14,7 +14,7 @@ Make placeholder walls real on the shared walk grid so movement, chase, and atta
 - Otherwise Shared `AttackStand` picks the nearest walkable cell inside skill range that still has line of sight to the target. The Game Server and the client use that same stand point.
 - Direct steering stays on while the straight line to the stand cell is walkable. Pathfinding turns on only when that line or the shot is blocked.
 - If no firing cell exists, the lock stays and the character stays put.
-- Hold-to-move still pathfinds. A click on a wall projects to the ground and walks to the nearest open cell.
+- Hold-to-move and click-to-move still pathfind. A click on a wall projects to the ground and walks to the nearest open cell.
 - Spawn points that sit inside a wall snap to the nearest open cell. If no open cell exists, Game Server startup fails.
 - Homing arrows and bolts keep travel-time damage. They launch only from a legal firing point. Wall collision for homing shots comes later.
 - Line skills are a separate delivery. See [Skills](skills.md).

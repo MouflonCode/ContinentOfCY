@@ -10,7 +10,7 @@
 - Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
 - Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
-- Hold-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. Release stops the walk. Mobile uses an on-screen Move stick. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
+- Hold-to-move and click-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. A left click and release, or a ground tap, keeps walking to that coordinate until arrival. Releasing the mobile Move stick stops the walk. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
 - Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire. The lock ends when the target dies or leaves view, and a later respawn does not resume chase.
 - Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
@@ -41,7 +41,7 @@
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera. F10 enables middle-drag rotate and wheel zoom
-- `Client/Assets/Scripts/World/ClickInput.cs`: left-click standard attack, right-click selected skill, local chase prediction, and lock drop when the target dies or despawns
+- `Client/Assets/Scripts/World/ClickInput.cs`: hold-to-move, click-and-release walk to a ground coordinate, left-click standard attack, right-click selected skill, local chase prediction, and lock drop when the target dies or despawns
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child
@@ -75,7 +75,7 @@
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Shared/ContinentOfCY.Shared/World/TownBounds.cs`: shared placeholder town square, X and Z from `-24` to `24`
 - `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
-- `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI
+- `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
 - `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, and town versus field move rates
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers, skip empty flushes, and one shared 1-second flush timeout
@@ -87,7 +87,7 @@
 - `docs/reports/packed-field-stress-in-network.md`: in-network packed-field ramp that confirmed 128 bots
 - `docs/reports/stress-bot-join-reset.md`: open join-reset diagnosis on the Windows published-port path
 - `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`: in-network stress overlay and harness image
-- `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
+- `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, click-release destination, and client path prediction
 - `Server/ContinentOfCY.Game/SpatialHash.cs`, `HashShift.cs`, `AoiTick.cs`, `AoiService.cs`, `AoiLookup.cs`, `AoiCellWake.cs`, `AoiCellScan.cs`, `AoiNearby.cs`, `AoiCompact.cs`, and `NearbyRadius.cs`: 10-unit nearby queries, cell-change events, enter/leave visibility, a per-sync entity and lock-pin snapshot, cell-shared wake and tick enter scans, leave-radius filtering, and a 2-tick enter rebuild. AOI spawn and despawn enqueue into the session outbox
 - `Server/ContinentOfCY.Game/ObserverBook.cs`, `MoveRelay.cs`, `AoiCrowd.cs`, `AoiTownSwap.cs`, `TownSwapPick.cs`, `KnownPlayers.cs`, and `CrowdLimits.cs`: reverse observers, tick-bind lock-pin snapshots, town 8-unit and field 16-unit full-rate moves, town enter 22 / leave 26, 10 Hz far moves, the town-only 64-player visibility cap, and the closer-player swap when town slots are full
 - `Server/ContinentOfCY.Game/Interest.cs`: field and monster enter radius 40, leave radius 46, per-target town radii, and hash cell size 10
@@ -96,7 +96,7 @@
 - `Client/Assets/Scripts/World/PlaceholderTown.cs`: cheap pad and gold border for the Shared town bounds
 - `Client/Assets/Scripts/World/PlaceholderWalls.cs`: placeholder cubes for the Shared obstacle boxes
 - `Client/Assets/Scripts/World/GroundGoal.cs` and `LocalChase.cs`: wall clicks snap to the nearest open cell, and local chase predicts the same firing stand as the Game Server
-- `Client/Assets/Scripts/World/EntityMotion.cs`, `FacingYaw.cs`, and `FrameDelta.cs`: local hold-to-move prediction, direct chase prediction, range hold, stop settle, and remote movement interpolation with late-snapshot coast
+- `Client/Assets/Scripts/World/EntityMotion.cs`, `FacingYaw.cs`, and `FrameDelta.cs`: local hold-to-move and click-to-move prediction, direct chase prediction, range hold, stop settle, and remote movement interpolation with late-snapshot coast
 - `Client/Assets/Scripts/World/EntityHealthBar.cs`: billboard health bar above non-local entities
 - `Client/Assets/Scripts/Combat/`: pooled floating combat text, damage styles, and the Miss-ready event path
 - `Client/Assets/Resources/CombatText/`: damage style assets and catalog
