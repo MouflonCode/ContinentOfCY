@@ -8,7 +8,7 @@ Keep Mu 97D-style hold-to-move, and split combat into standard attack and select
 
 - Hold the left mouse button on the ground to move. The character pathfinds toward the point under the cursor for as long as the button stays down, and stops when the button is released. Destinations clamp to the test map bounds of `-100` to `100`. A click on a placeholder wall projects to the ground and walks to the nearest open cell.
 - On mobile, hold the on-screen Move stick to pathfind in that direction. Releasing the stick stops the character. Touch-and-hold on the ground works the same way as holding the left mouse button.
-- The placeholder ground shows a 10-unit grid, a gold post at the origin, green posts at 50 units on each axis, and Shared obstacle walls so movement and blocked shots stay visible on the large map.
+- The placeholder ground shows a 10-unit grid, a gold post at the origin, green posts at 50 units on each axis, Shared obstacle walls, and a marked town region around the origin so movement, blocked shots, and the later safe zone stay visible on the large map. Combat stays on in that town mark. See [Safe zone](safe-zone.md).
 - The local character starts moving as soon as the click is sent. Other visible entities interpolate between Game Server movement snapshots so travel stays smooth.
 - Hold-to-move follows a string-pulled walk-grid path, so open ground travel stays a straight line instead of stepping through every grid cell.
 - The local character stays on the predicted path until the Game Server confirms arrival. Small late snapshots do not pull it backward. If the character must snap to a far server position, prediction continues from the nearest remaining waypoint instead of walking back along the old path.

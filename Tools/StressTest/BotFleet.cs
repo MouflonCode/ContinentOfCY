@@ -20,9 +20,12 @@ public sealed class BotFleet
             LoginHost = options.LoginHost,
             LoginPort = options.LoginPort,
             GameServerName = options.GameServerName,
+            GameHost = options.GameHost,
             UsernamePrefix = "sbot",
             Chat = false,
-            Quiet = true
+            Quiet = true,
+            WalkOriginX = options.WalkOriginX,
+            WalkOriginZ = options.WalkOriginZ
         };
     }
 

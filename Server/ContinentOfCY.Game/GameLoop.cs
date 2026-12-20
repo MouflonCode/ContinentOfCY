@@ -14,12 +14,17 @@ public sealed class GameLoop
     private readonly PresenceService _presence;
     private readonly WorldMovers _worldMovers;
     private readonly AoiService _aoi;
+    private readonly MoveRelay _moves;
     private readonly List<WorldEntity> _entities = new();
     private readonly List<WorldEntity> _movers = new();
     private readonly HashSet<int> _movingIds = new();
     private readonly List<GameSession> _sessions = new();
     private readonly List<Task> _flushes = new();
     private readonly PayloadScratch _payloads = new();
+    private int _tick;
+    private double _aoiMs;
+    private double _moveMs;
+    private double _flushMs;
 
     public GameLoop(
         GameWorld world,
@@ -33,6 +38,7 @@ public sealed class GameLoop
         _presence = presence;
         _worldMovers = movers;
         _aoi = aoi;
+        _moves = aoi.Moves;
     }
 
     public TickStats Ticks { get; } = new();
@@ -74,17 +80,40 @@ public sealed class GameLoop
         _presence.Tick(nowMs);
         EnqueueOutbound();
         RememberMoving();
-        await SessionSend.FlushAllAsync(_sessions, _flushes, cancellationToken);
+        await FlushSessionsAsync(cancellationToken);
     }
 
     private void EnqueueOutbound()
     {
-        _world.CopySessions(_sessions);
-        _aoi.Sync(_sessions);
+        _tick++;
+        TimeAoiSync();
         EnqueueShots();
         EnqueueHits();
+        TimeMoveEnqueue();
+    }
+
+    private void TimeAoiSync()
+    {
+        var started = TickClock.Stamp();
+        _world.CopySessions(_sessions);
+        _moves.Bind(_sessions);
+        _aoi.Sync(_sessions);
+        _aoiMs = TickClock.ElapsedMs(started);
+    }
+
+    private void TimeMoveEnqueue()
+    {
+        var started = TickClock.Stamp();
         EnqueueMoves();
         EnqueueStops();
+        _moveMs = TickClock.ElapsedMs(started);
+    }
+
+    private async Task FlushSessionsAsync(CancellationToken cancellationToken)
+    {
+        var started = TickClock.Stamp();
+        await SessionSend.FlushAllAsync(_sessions, _flushes, cancellationToken);
+        _flushMs = TickClock.ElapsedMs(started);
     }
 
     private void MoveEntities(float deltaSeconds)
@@ -147,7 +176,7 @@ public sealed class GameLoop
             return;
         }
 
-        _broadcaster.EnqueueObservers(_sessions, new EntityPair(attacker.Id, target.Id), opcode, payload);
+        _broadcaster.EnqueueObservers(new EntityPair(attacker.Id, target.Id), opcode, payload);
     }
 
     private void AimMover(WorldEntity entity)
@@ -173,7 +202,7 @@ public sealed class GameLoop
     {
         foreach (var entity in _movers)
         {
-            EnqueueMove(entity);
+            EnqueueMove(entity, false);
         }
     }
 
@@ -198,7 +227,7 @@ public sealed class GameLoop
             return;
         }
 
-        EnqueueMove(entity);
+        EnqueueMove(entity, true);
     }
 
     private bool StillMoving(int entityId)
@@ -223,10 +252,10 @@ public sealed class GameLoop
         }
     }
 
-    private void EnqueueMove(WorldEntity entity)
+    private void EnqueueMove(WorldEntity entity, bool stop)
     {
         entity.SentYaw = entity.Yaw;
-        _broadcaster.EnqueueKnown(_sessions, entity.Id, Opcode.EntityMove, _payloads.WriteMove(entity));
+        _moves.Enqueue(new MovePulse(entity, _payloads.WriteMove(entity), _tick, stop));
     }
 
     private static bool Turned(WorldEntity entity)
@@ -252,7 +281,12 @@ public sealed class GameLoop
 
     private void RecordTick(Stopwatch clock, TimeSpan started)
     {
-        Ticks.Record((clock.Elapsed - started).TotalMilliseconds, _world.OnlinePlayers);
+        Ticks.Record(new TickSample(
+            (clock.Elapsed - started).TotalMilliseconds,
+            _aoiMs,
+            _moveMs,
+            _flushMs,
+            _world.OnlinePlayers));
     }
 
     private static async Task WaitRemainingAsync(Stopwatch clock, TimeSpan started, CancellationToken cancellationToken)

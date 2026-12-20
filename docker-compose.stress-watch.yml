@@ -1,0 +1,7 @@
+services:
+  postgres:
+    command: ["postgres", "-c", "max_connections=800"]
+
+  game1:
+    environment:
+      GAME_SERVER_HOST: 127.0.0.1

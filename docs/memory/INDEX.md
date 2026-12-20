@@ -9,7 +9,9 @@ Read this file before changing the project.
 - [CHANGELOG.md](CHANGELOG.md): what changed, where, and why
 - [SYSTEMS.md](SYSTEMS.md): current implemented systems and file map
 - [../reports/stress-bot-join-reset.md](../reports/stress-bot-join-reset.md): open packed-bot join reset on the Windows Docker published-port path
-- [../reports/packed-crowd-stress-in-network.md](../reports/packed-crowd-stress-in-network.md): 1 GB packed-bot ramp with bots on the Docker network, confirmed 338
+- [../reports/packed-crowd-stress-in-network.md](../reports/packed-crowd-stress-in-network.md): 1 GB packed-town ramp with bots on the Docker network, confirmed 502
+- [../reports/packed-field-stress-in-network.md](../reports/packed-field-stress-in-network.md): 1 GB packed-field ramp around `(50, 50)`, confirmed 128
+- Watch hold: `run-stress-watch.bat` keeps in-network bots online so a local Unity client can log in and look at the crowd
 
 ## Design bible
 
@@ -18,4 +20,4 @@ Read this file before changing the project.
 
 ## Current milestone
 
-Playable vertical slice: login, Game Server select from live registrations, character create with gender, 7 skin depths with undertones, expanded eye colors, hair color, 3 placeholder hair styles, and a live appearance preview, enlarged test map with placeholder walls, hold-to-move with pathfinding, left-click standard attack, right-click selected skill, chase-to-range with line of sight, melee, projectile, and line delivery, turn-to-target facing for targeted melee, ranged attacks, and spells, skill bar, target health bars, floating damage numbers, name plates, visible dummy death and respawn, per-server enemy spawn config, idle enemy roaming with pathfinding, monster aggro chase and leash, Area of Interest visibility, follow camera, local chat, headless bots. Player presentation now uses an entity root plus appearance, loadout, and animation seams for later equipment, mounts, and skill clips. Closing the client leaves the world, and one account has one live character on a Game Server.
+Playable vertical slice: login, Game Server select from live registrations, character create with gender, 7 skin depths with undertones, expanded eye colors, hair color, 3 placeholder hair styles, and a live appearance preview, enlarged test map with placeholder walls and a marked town region around the origin, hold-to-move with pathfinding, left-click standard attack, right-click selected skill, chase-to-range with line of sight, melee, projectile, and line delivery, turn-to-target facing for targeted melee, ranged attacks, and spells, skill bar, target health bars, floating damage numbers, name plates, visible dummy death and respawn, per-server enemy spawn config, idle enemy roaming with pathfinding, monster aggro chase and leash, Area of Interest visibility, follow camera, local chat, headless bots. Player presentation now uses an entity root plus appearance, loadout, and animation seams for later equipment, mounts, and skill clips. Closing the client leaves the world, and one account has one live character on a Game Server. Combat stays on in the placeholder town. The 64-player visibility cap counts town bodies only. Field players stay uncapped. Town movers beyond 8 units replicate at 10 Hz. Field movers keep the 16-unit full-rate rule.

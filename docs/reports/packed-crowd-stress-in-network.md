@@ -1,60 +1,93 @@
-# Packed Crowd Stress Report: In-Network Bots
+# Packed Crowd Stress Report: In-Network Town Bots
 
-Generated: 2026-12-20 01:22:15
+Generated: 2026-12-20 14:03:00
 
 ## Findings
 
-The 1 GB packed-bot ramp, with bots joining on the Docker network, confirmed **338** concurrent bots as playable. Confirm hold at 338: tick p95 **46.22 ms**, max 52.96 ms, Game Server CPU **48.48%**, Docker RAM **130.3 MiB**, working set **155.5 MiB**.
+The 1 GB packed-town ramp, with bots joining on the Docker network, confirmed **502** concurrent bots as playable. Confirm hold at 502: tick p95 **42.06 ms**, max 46.91 ms, Game Server CPU **62.10%**, Docker RAM **105.4 MiB**, working set **157.8 MiB**.
 
 Playable means the Game Server stayed up, stayed under 90% of the 1 GB cap, kept every expected bot online, and held tick p95 at or under 50 ms.
 
-This run avoided the Windows `wslrelay` published-port join reset in [stress-bot-join-reset.md](stress-bot-join-reset.md). Bots logged in at `login:7100` and entered Lorencia-1 at `game1:7201`. The old host-path cliff around 247 bots did not appear. 256 and 328 both held healthy.
+This run used event-driven Area of Interest, the town-only 64-player cap, reverse observer lists, and town move rates: self, lock target, stops, and town movers within 8 units stay at 20 Hz; other known town movers go out at 10 Hz. Packed town bots walk in `[-5, 5]`, so they sit inside 16 units of each other and the 8-unit town full-rate radius is what lets the 10 Hz path fire. Bots logged in at `login:7100` and entered Lorencia-1 at `game1:7201`. The Windows `wslrelay` published-port join reset did not appear.
 
-The ramp stopped on Game Server tick lag. 339 failed with tick p95 52.67 ms. RAM stayed near 131 MiB against the 1 GB cap. CPU at the confirm hold was under 50%.
+The previous in-network packed ramp confirmed 399 bots before event-driven Area of Interest and the town-only cap. The packed-crowd replication ramp confirmed 213 bots. This town run is higher than both, and it beats the 213 success floor.
 
 | Measure | Result |
 | --- | --- |
-| Confirmed playable max | 338 bots |
-| Highest healthy tick p95 | 46.22 ms at 338 bots |
-| Confirm hold at 338 | p95 46.22 ms, CPU 48.48%, Docker RAM 130.3 MiB |
-| First failed climb | 364 bots, tick lag p95 74.69 ms |
-| Next failed steps | 346, 341, 339, all tick lag |
+| Confirmed playable max | 502 bots |
+| Highest healthy tick p95 | 43.28 ms at 496 bots |
+| Confirm hold at 502 | p95 42.06 ms, CPU 62.10%, Docker RAM 105.4 MiB |
+| 128-bot p95 | 7.27 ms |
+| First failed climb | 504 bots, tick lag p95 52.99 ms |
+| Confirm fail | 503 bots, tick lag p95 67.49 ms |
 | Join reset | none |
-| Game Server crash or OOM | none on this capped ramp |
+| Game Server crash or OOM | none |
+
+Tick breakdown during the 502-bot confirm hold averaged about AOI sync 12.1 ms, move enqueue 4.2 ms, and flush 7.0 ms. AOI sync was the largest of those three slices.
+
+## Comparison
+
+| Run | Confirmed bots | 128-bot p95 |
+| --- | ---: | ---: |
+| Packed-crowd replication | 213 | 19.04 ms |
+| Packed-town tick recovery | 399 | 7.41 ms |
+| This town move-rate run | 502 | 7.27 ms |
+
+Packed town confirm rose from 399 to 502 after town movers beyond 8 units dropped to 10 Hz. Field packed capacity is a separate number; see [packed-field-stress-in-network.md](packed-field-stress-in-network.md).
 
 ## Problems
 
-1. **Tick lag at 339.** `339` bots held with p95 52.67 ms, just over the 50 ms playable line. 338 confirmed healthy.
+1. **Tick lag at 504 and on the 503 confirm hold.** 504 failed with p95 52.99 ms. 503 passed a normal hold, then failed the confirm hold with p95 67.49 ms. 502 held the confirm with p95 42.06 ms.
 
-2. **First unbounded climb froze the tick.** An earlier in-network ramp the same night held 256, then jumped toward 512. Online players reached 406 with lag, then the Game Server stopped completing ticks at `online=303` (`ticks=0`, `lag=1`). That search was stopped and the Game Server was restarted. The measured ramp then capped the climb at 400 bots so the binary search stayed near the tick-lag line.
-
-3. **Host published-port capacity is still a separate number.** Local Unity clients still use `127.0.0.1`. That path remains limited by the open `wslrelay` join reset.
+2. **Host published-port capacity is still a separate number.** Local Unity clients still use `127.0.0.1`. That path remains limited by the open `wslrelay` join reset. To look at a packed crowd, run `run-stress-watch.bat`. That hold keeps bots on the Docker network and leaves Lorencia-1 advertised as `127.0.0.1`.
 
 ## Steps
 
 | Bots | Result | Detail | p95 ms | max ms | Working set MiB | Docker MiB | CPU % |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 8 | ok | healthy | 0.62 | 0.79 | 115.4 | 92.3 | 4.53 |
-| 16 | ok | healthy | 0.89 | 0.89 | 129.1 | 104.9 | 3.29 |
-| 32 | ok | healthy | 2.03 | 2.22 | 130.2 | 106.3 | 3.98 |
-| 64 | ok | healthy | 2.52 | 2.94 | 134.2 | 110.3 | 6.03 |
-| 128 | ok | healthy | 6.91 | 7.79 | 134.8 | 111.2 | 12.37 |
-| 256 | ok | healthy | 18.45 | 24.50 | 143.2 | 121.3 | 29.79 |
-| 328 | ok | healthy | 33.04 | 37.21 | 151.3 | 128.9 | 46.12 |
-| 364 | fail | tick lag p95 74.69 ms | 74.69 | 74.69 | 152.1 | 129.2 | 56.72 |
-| 346 | fail | tick lag p95 50.73 ms | 50.73 | 62.00 | 155.2 | 130.7 | 57.60 |
-| 337 | ok | healthy | 39.32 | 44.77 | 155.5 | 130.8 | 45.23 |
-| 341 | fail | tick lag p95 66.39 ms | 66.39 | 66.39 | 155.5 | 131.3 | 49.02 |
-| 339 | fail | tick lag p95 52.67 ms | 52.67 | 63.90 | 155.5 | 131.2 | 60.67 |
-| 338 | ok | healthy | 41.59 | 57.05 | 155.5 | 131.2 | 51.53 |
-| 338 | ok | confirm hold healthy | 46.22 | 52.96 | 155.5 | 130.3 | 48.48 |
+| 8 | ok | healthy | 1.47 | 1.47 | 117.9 | 64.3 | 5.05 |
+| 16 | ok | healthy | 1.06 | 1.06 | 130.1 | 75.7 | 3.39 |
+| 32 | ok | healthy | 1.75 | 2.42 | 131.0 | 76.6 | 4.34 |
+| 64 | ok | healthy | 5.83 | 5.99 | 135.0 | 80.9 | 7.93 |
+| 128 | ok | healthy | 7.27 | 7.87 | 135.4 | 81.5 | 12.06 |
+| 256 | ok | healthy | 16.42 | 21.45 | 147.4 | 94.5 | 27.84 |
+| 328 | ok | healthy | 29.25 | 29.25 | 148.1 | 94.9 | 37.70 |
+| 364 | ok | healthy | 34.19 | 35.01 | 148.7 | 95.6 | 46.98 |
+| 382 | ok | healthy | 30.57 | 35.09 | 152.1 | 99.5 | 51.46 |
+| 391 | ok | healthy | 31.88 | 32.92 | 152.7 | 100.5 | 48.05 |
+| 395 | ok | healthy | 30.67 | 32.76 | 152.7 | 99.8 | 48.60 |
+| 397 | ok | healthy | 29.50 | 31.28 | 152.7 | 99.9 | 45.98 |
+| 398 | ok | healthy | 24.43 | 45.10 | 152.7 | 99.9 | 41.66 |
+| 399 | ok | healthy | 31.49 | 40.57 | 153.1 | 100.4 | 50.93 |
+| 399 | ok | healthy | 31.99 | 31.99 | 154.2 | 101.4 | 45.68 |
+| 400 | ok | healthy | 26.43 | 28.78 | 152.2 | 99.4 | 46.77 |
+| 425 | ok | healthy | 29.84 | 30.79 | 155.1 | 102.7 | 50.41 |
+| 437 | ok | healthy | 29.55 | 44.02 | 155.8 | 103.5 | 51.36 |
+| 443 | ok | healthy | 30.02 | 34.55 | 155.5 | 104.1 | 50.27 |
+| 446 | ok | healthy | 31.01 | 32.09 | 155.4 | 103.7 | 51.37 |
+| 448 | ok | healthy | 30.31 | 33.07 | 155.2 | 104.2 | 50.97 |
+| 449 | ok | healthy | 39.40 | 42.87 | 155.0 | 104.0 | 52.15 |
+| 449 | ok | healthy | 32.66 | 38.63 | 155.1 | 104.5 | 51.61 |
+| 450 | ok | healthy | 33.83 | 35.23 | 155.8 | 103.1 | 57.35 |
+| 481 | ok | healthy | 38.06 | 38.69 | 156.4 | 103.3 | 64.22 |
+| 496 | ok | healthy | 43.28 | 46.09 | 156.4 | 103.7 | 72.17 |
+| 504 | fail | tick lag p95 52.99 ms | 52.99 | 52.99 | 156.5 | 103.8 | 70.36 |
+| 500 | ok | healthy | 41.03 | 51.36 | 157.5 | 104.1 | 70.46 |
+| 502 | ok | healthy | 39.09 | 51.28 | 158.9 | 105.7 | 63.22 |
+| 503 | ok | healthy | 36.90 | 47.08 | 157.7 | 104.7 | 67.34 |
+| 503 | fail | confirm hold tick lag p95 67.49 ms | 67.49 | 67.49 | 157.8 | 104.8 | 64.37 |
+| 502 | ok | confirm hold healthy | 42.06 | 46.91 | 157.8 | 105.4 | 62.10 |
+
+The first climb stopped at 399 because `STRESS_MAX_BOTS=400`. 399 stayed healthy, so later searches raised the cap to 450 and then 512.
 
 ## Method
 
 - Stack: `docker-compose.yml` + `docker-compose.stress.yml` + `docker-compose.stress-in-network.yml`
 - Game Server capped at 1 GB, `TICK_STATS=1`, advertised host `game1`
+- Game Server image included event-driven Area of Interest, the town-only 64-player cap, and the 8-unit town full-rate radius
 - Stress harness ran in a container on the `continentofcy` network with `LOGIN_HOST=login`
-- Postgres `max_connections` raised to 500 for this run so fleet disconnect could finish
-- Climb capped at 400 bots after the earlier 512 jump froze the tick
-- Bots spawn packed around the origin and walk inside Area of Interest
+- Postgres `max_connections` was 500 through 449 bots and 800 for the search above 450
+- Bots spawn packed around the origin and walk inside `[-5, 5]`, which is inside the placeholder town
 - Each step warms up, holds, then samples tick logs plus Docker CPU and RAM
+- Confirm hold is twice the normal hold
+- Game Server tests before the ramp: 88 passed

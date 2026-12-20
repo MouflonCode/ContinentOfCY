@@ -13,30 +13,33 @@ public sealed class SpatialHash
         _cellSize = cellSize;
     }
 
-    public void Upsert(WorldEntity entity)
+    public HashShift Upsert(WorldEntity entity)
+    {
+        return MoveHash(entity);
+    }
+
+    public HashShift MoveHash(WorldEntity entity)
     {
         var key = Key(entity);
         if (AlreadyPlaced(entity, key))
         {
-            return;
+            return HashShift.Idle(entity.Id);
         }
 
-        Remove(entity);
-        Cell(key).Add(entity.Id);
-        _placed[entity.Id] = key.Packed;
+        var kind = ShiftKind(entity);
+        Detach(entity);
+        Attach(entity, key);
+        return new HashShift(entity.Id, kind);
     }
 
-    public void Remove(WorldEntity entity)
+    public HashShift Remove(WorldEntity entity)
     {
-        if (!_placed.Remove(entity.Id, out var packed))
+        if (!Detach(entity))
         {
-            return;
+            return HashShift.Idle(entity.Id);
         }
 
-        if (_cells.TryGetValue(packed, out var ids))
-        {
-            ids.Remove(entity.Id);
-        }
+        return new HashShift(entity.Id, HashShiftKind.Removed);
     }
 
     public void Query(WorldEntity viewer, float radius, List<int> into)
@@ -47,8 +50,8 @@ public sealed class SpatialHash
     public void QueryAt(Waypoint origin, float radius, List<int> into)
     {
         into.Clear();
-        var min = KeyAt(origin.X - radius, origin.Z - radius);
-        var max = KeyAt(origin.X + radius, origin.Z + radius);
+        var min = KeyAt(new Waypoint(origin.X - radius, origin.Z - radius));
+        var max = KeyAt(new Waypoint(origin.X + radius, origin.Z + radius));
         CollectBox(min, max, into);
     }
 
@@ -56,13 +59,13 @@ public sealed class SpatialHash
     {
         for (var z = min.Z; z <= max.Z; z++)
         {
-            CollectRow(min.X, max.X, z, into);
+            CollectRow(min, max, z, into);
         }
     }
 
-    private void CollectRow(int minX, int maxX, int z, List<int> into)
+    private void CollectRow(CellKey min, CellKey max, int z, List<int> into)
     {
-        for (var x = minX; x <= maxX; x++)
+        for (var x = min.X; x <= max.X; x++)
         {
             CollectCell(new CellKey(x, z), into);
         }
@@ -78,6 +81,31 @@ public sealed class SpatialHash
         into.AddRange(ids);
     }
 
+    private void Attach(WorldEntity entity, CellKey key)
+    {
+        Cell(key).Add(entity.Id);
+        _placed[entity.Id] = key.Packed;
+    }
+
+    private bool Detach(WorldEntity entity)
+    {
+        if (!_placed.Remove(entity.Id, out var packed))
+        {
+            return false;
+        }
+
+        DropFromCell(packed, entity);
+        return true;
+    }
+
+    private void DropFromCell(long packed, WorldEntity entity)
+    {
+        if (_cells.TryGetValue(packed, out var ids))
+        {
+            ids.Remove(entity.Id);
+        }
+    }
+
     private List<int> Cell(CellKey key)
     {
         if (_cells.TryGetValue(key.Packed, out var ids))
@@ -90,6 +118,11 @@ public sealed class SpatialHash
         return ids;
     }
 
+    private HashShiftKind ShiftKind(WorldEntity entity)
+    {
+        return _placed.ContainsKey(entity.Id) ? HashShiftKind.Moved : HashShiftKind.Placed;
+    }
+
     private bool AlreadyPlaced(WorldEntity entity, CellKey key)
     {
         return _placed.TryGetValue(entity.Id, out var previous) && previous == key.Packed;
@@ -97,12 +130,12 @@ public sealed class SpatialHash
 
     private CellKey Key(WorldEntity entity)
     {
-        return KeyAt(entity.X, entity.Z);
+        return KeyAt(new Waypoint(entity.X, entity.Z));
     }
 
-    private CellKey KeyAt(float x, float z)
+    private CellKey KeyAt(Waypoint point)
     {
-        return new CellKey(CellAxis(x), CellAxis(z));
+        return new CellKey(CellAxis(point.X), CellAxis(point.Z));
     }
 
     private int CellAxis(float value)

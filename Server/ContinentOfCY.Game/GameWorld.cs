@@ -9,7 +9,9 @@ public sealed class GameWorld
     private readonly Dictionary<int, GameSession> _sessions = new();
     private readonly Dictionary<int, RoamState> _roams = new();
     private readonly Dictionary<int, AggroState> _aggros = new();
-    private readonly SpatialHash _hash = new(Interest.Radius);
+    private readonly SpatialHash _hash = new(Interest.CellSize);
+    private readonly List<HashShift> _shifts = new();
+    private readonly List<int> _moved = new();
     private readonly object _gate = new();
 
     public PlayerMoveBook Moves { get; } = new();
@@ -29,7 +31,7 @@ public sealed class GameWorld
             _entities[entity.Id] = entity;
             Moves.Add(entity);
             Locks.Add(entity);
-            _hash.Upsert(entity);
+            NoteShift(_hash.Upsert(entity));
             return entity;
         }
     }
@@ -68,7 +70,7 @@ public sealed class GameWorld
     {
         lock (_gate)
         {
-            Place(entity);
+            NoteMove(entity);
         }
     }
 
@@ -76,7 +78,7 @@ public sealed class GameWorld
     {
         lock (_gate)
         {
-            _hash.Remove(entity);
+            NoteShift(_hash.Remove(entity));
         }
     }
 
@@ -84,7 +86,15 @@ public sealed class GameWorld
     {
         lock (_gate)
         {
-            Place(entity);
+            NoteShift(Place(entity));
+        }
+    }
+
+    public void DrainAoi(List<HashShift> shifts, List<int> moved)
+    {
+        lock (_gate)
+        {
+            CopyDrain(shifts, moved);
         }
     }
 
@@ -191,7 +201,7 @@ public sealed class GameWorld
 
     private void DropEntityLocked(WorldEntity leaving)
     {
-        _hash.Remove(leaving);
+        NoteShift(_hash.Remove(leaving));
         Moves.Remove(leaving);
         Locks.Remove(leaving);
     }
@@ -201,22 +211,56 @@ public sealed class GameWorld
         foreach (var enemy in enemies)
         {
             _entities[enemy.Id] = enemy;
-            _hash.Upsert(enemy);
+            NoteShift(_hash.Upsert(enemy));
             _roams[enemy.Id] = NewRoam(enemy);
             _aggros[enemy.Id] = new AggroState();
             MaxAggroRadius = Math.Max(MaxAggroRadius, enemy.AggroRadius);
         }
     }
 
-    private void Place(WorldEntity entity)
+    private HashShift Place(WorldEntity entity)
     {
         if (!entity.Present)
         {
-            _hash.Remove(entity);
+            return _hash.Remove(entity);
+        }
+
+        return _hash.MoveHash(entity);
+    }
+
+    private void NoteMove(WorldEntity entity)
+    {
+        var shift = Place(entity);
+        if (shift.Quiet)
+        {
+            NoteStepped(entity.Id);
             return;
         }
 
-        _hash.Upsert(entity);
+        NoteShift(shift);
+    }
+
+    private void NoteShift(HashShift shift)
+    {
+        if (!shift.Quiet)
+        {
+            _shifts.Add(shift);
+        }
+    }
+
+    private void NoteStepped(int entityId)
+    {
+        _moved.Add(entityId);
+    }
+
+    private void CopyDrain(List<HashShift> shifts, List<int> moved)
+    {
+        shifts.Clear();
+        moved.Clear();
+        shifts.AddRange(_shifts);
+        moved.AddRange(_moved);
+        _shifts.Clear();
+        _moved.Clear();
     }
 
     private static WorldEntity CreatePlayer(CharacterInfo character)

@@ -5,11 +5,11 @@ public sealed class TickStats
     private readonly object _gate = new();
     private readonly TickWindow _window = new();
 
-    public void Record(double tickMs, int onlinePlayers)
+    public void Record(TickSample sample)
     {
         lock (_gate)
         {
-            _window.Add(tickMs, onlinePlayers, Environment.WorkingSet);
+            _window.Add(sample, Environment.WorkingSet);
         }
     }
 

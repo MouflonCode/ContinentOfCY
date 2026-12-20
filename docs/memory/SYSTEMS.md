@@ -19,7 +19,8 @@
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
 - Monster aggro, chase, melee swings, leash, and return to spawn. Chase and return steer directly while the straight line is walkable, otherwise they pathfind around walls.
-- Spatial-hash Area of Interest with enter and leave spawn/despawn
+- Event-driven spatial-hash Area of Interest with 10-unit cells, enter and leave spawn/despawn, a 64-player town visibility cap, reverse observer lists, 8-unit town full-rate moves, 16-unit field full-rate moves, 10 Hz far-move replication, and a ranking skip when town slots are full
+- Placeholder in-map town region from Shared `TownBounds` (`-24` to `24` on X and Z). The Game Server can query `SafeZone`. Unity draws the region on the test map. Combat stays on. Town bodies use the 64-player cap. Field bodies stay uncapped.
 - Generated Game Server keys, Postgres registration, and heartbeats so Login lists only live worlds
 - World health bars above enemies, other players, and the local character
 - Floating damage numbers above the target when the local player deals or takes a hit
@@ -29,7 +30,7 @@
 - Local Game Server chat
 - Headless stress clients
 - Per-session outbound buffers and one batched flush per Game Server tick
-- Tick stats and a 1 GB packed-bot stress ramp with CPU, Docker RAM, and a written report
+- Tick stats with AOI sync, move enqueue, and flush breakdown, plus a 1 GB packed-bot stress ramp with CPU, Docker RAM, and a written report
 
 ## File map
 
@@ -71,21 +72,27 @@
 - `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
+- `Shared/ContinentOfCY.Shared/World/TownBounds.cs`: shared placeholder town square, X and Z from `-24` to `24`
+- `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, session detach, and outbox flush checks
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, session detach, outbox flush, town-bounds checks, town-only visibility cap, and town versus field move rates
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers and one timed flush
-- `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing and lag lines
+- `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, `TickSample.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing, lag lines, and AOI, move, and flush breakdown
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples. In-network runs use `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`
+- `run-stress-watch.bat` and `docker-compose.stress-watch.yml`: hold an in-network packed crowd so a local Unity client can log in. Default is 400 town bots. `GAME_HOST=game1` lets bots reach the Game Server while it still advertises `127.0.0.1`
 - `docs/reports/packed-crowd-stress.md`: latest host published-port packed-bot findings and problems
-- `docs/reports/packed-crowd-stress-in-network.md`: in-network packed-bot ramp that confirmed 338 bots
+- `docs/reports/packed-crowd-stress-in-network.md`: in-network packed-town ramp that confirmed 502 bots
+- `docs/reports/packed-field-stress-in-network.md`: in-network packed-field ramp that confirmed 128 bots
 - `docs/reports/stress-bot-join-reset.md`: open join-reset diagnosis on the Windows published-port path
 - `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`: in-network stress overlay and harness image
 - `Client/Assets/Scripts/World/MoveStick.cs`, `MoveHold.cs`, and `LocalPath.cs`: mobile Move stick, hold sampling, and client path prediction
-- `Server/ContinentOfCY.Game/SpatialHash.cs` and `AoiService.cs`: nearby queries and enter/leave visibility. AOI spawn and despawn enqueue into the session outbox
-- `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40 and leave radius 46
+- `Server/ContinentOfCY.Game/SpatialHash.cs`, `HashShift.cs`, `AoiTick.cs`, and `AoiService.cs`: 10-unit nearby queries, cell-change events, and enter/leave visibility. AOI spawn and despawn enqueue into the session outbox
+- `Server/ContinentOfCY.Game/ObserverBook.cs`, `MoveRelay.cs`, `AoiCrowd.cs`, `KnownPlayers.cs`, and `CrowdLimits.cs`: reverse observers, town 8-unit and field 16-unit full-rate moves, 10 Hz far moves, the town-only 64-player visibility cap, and the town-slot ranking skip
+- `Server/ContinentOfCY.Game/Interest.cs`: Area of Interest enter radius 40, leave radius 46, and hash cell size 10
 - `start-game-server.bat`: starts an extra Game Server from the existing `continentofcy-game` image
 - `Client/Assets/Scripts/World/GroundMarks.cs`: grid and posts that make movement visible on the large test map
+- `Client/Assets/Scripts/World/PlaceholderTown.cs`: cheap pad and gold border for the Shared town bounds
 - `Client/Assets/Scripts/World/PlaceholderWalls.cs`: placeholder cubes for the Shared obstacle boxes
 - `Client/Assets/Scripts/World/GroundGoal.cs` and `LocalChase.cs`: wall clicks snap to the nearest open cell, and local chase predicts the same firing stand as the Game Server
 - `Client/Assets/Scripts/World/EntityMotion.cs`: local hold-to-move prediction, direct chase prediction, range hold, and remote movement interpolation
@@ -108,4 +115,4 @@
 - `start-servers.bat` starts the same Docker stack. Optional arguments set `GAME1_NAME` and `GAME2_NAME`.
 - `start-game-server.bat NAME PORT` starts another local Game Server from the existing image. The world registers itself and appears in Login.
 - Headless bots: set `BOT_COUNT` and `GAME_SERVER_NAME`, then run `Tools/HeadlessClient`
-- Packed-bot ramp: `run-stress.bat` starts a 1 GB Game Server and reports the healthy concurrent bot count. The latest host published-port ramp confirmed 247 packed bots. Later host joins fail on a Windows `wslrelay` published-port reset; see `docs/reports/stress-bot-join-reset.md`. The in-network ramp confirmed 338 packed bots; see `docs/reports/packed-crowd-stress-in-network.md`
+- Packed-bot ramp: `run-stress.bat` starts a 1 GB Game Server and reports the healthy concurrent bot count. The latest host published-port ramp confirmed 247 packed bots. Later host joins fail on a Windows `wslrelay` published-port reset; see `docs/reports/stress-bot-join-reset.md`. The in-network town ramp confirmed 502 packed bots; see `docs/reports/packed-crowd-stress-in-network.md`. The in-network field ramp confirmed 128 packed bots; see `docs/reports/packed-field-stress-in-network.md`. `STRESS_FIELD=1` walks bots around `(50, 50)`. `run-stress-watch.bat` holds that in-network crowd for a local Unity login. Default watch is 400 town bots; `run-stress-watch.bat 64 field` holds a field crowd

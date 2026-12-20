@@ -42,7 +42,10 @@ public static class TickLogParser
             MaxMs = Double(fields, "maxMs"),
             P95Ms = Double(fields, "p95Ms"),
             MemoryMb = Double(fields, "memMb"),
-            Lagging = Int(fields, "lag") == 1
+            Lagging = Int(fields, "lag") == 1,
+            AoiMs = Double(fields, "aoiMs"),
+            MoveMs = Double(fields, "moveMs"),
+            FlushMs = Double(fields, "flushMs")
         };
     }
 

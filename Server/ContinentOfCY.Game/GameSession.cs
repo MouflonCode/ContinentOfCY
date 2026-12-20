@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using ContinentOfCY.Shared.Net;
 
 namespace ContinentOfCY.Game;
@@ -15,5 +16,6 @@ public sealed class GameSession
     public WorldEntity Entity { get; }
     public int AccountId { get; }
     public HashSet<int> Known { get; } = new();
+    public ConcurrentDictionary<int, int> LastMoveTick { get; } = new();
     public SessionOutbox Outbox { get; } = new();
 }

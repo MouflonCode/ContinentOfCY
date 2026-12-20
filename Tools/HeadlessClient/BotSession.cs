@@ -46,7 +46,7 @@ public sealed class BotSession
             return;
         }
 
-        using var game = await BotTransport.ConnectAsync(enter.Host, enter.Port, cancellationToken);
+        using var game = await BotTransport.ConnectAsync(GameConnectHost(enter), enter.Port, cancellationToken);
         if (!await JoinAsync(game, enter.EnterToken, cancellationToken))
         {
             return;
@@ -83,6 +83,11 @@ public sealed class BotSession
             live.Cancel();
             await drain;
         }
+    }
+
+    private string GameConnectHost(EnterWorldResponse enter)
+    {
+        return string.IsNullOrWhiteSpace(_options.GameHost) ? enter.Host : _options.GameHost;
     }
 
     private void Fail(string message)

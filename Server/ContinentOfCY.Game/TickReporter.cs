@@ -47,6 +47,6 @@ public sealed class TickReporter
     {
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"TICK_STATS online={report.OnlinePlayers} ticks={report.Ticks} late={report.LateTicks} avgMs={report.AvgMs:0.00} maxMs={report.MaxMs:0.00} p95Ms={report.P95Ms:0.00} memMb={report.MemoryMb:0.0} lag={(report.Lagging ? 1 : 0)}");
+            $"TICK_STATS online={report.OnlinePlayers} ticks={report.Ticks} late={report.LateTicks} avgMs={report.AvgMs:0.00} maxMs={report.MaxMs:0.00} p95Ms={report.P95Ms:0.00} memMb={report.MemoryMb:0.0} lag={(report.Lagging ? 1 : 0)} aoiMs={report.AoiMs:0.00} moveMs={report.MoveMs:0.00} flushMs={report.FlushMs:0.00}");
     }
 }

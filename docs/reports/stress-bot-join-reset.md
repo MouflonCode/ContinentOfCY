@@ -92,7 +92,9 @@ A host Login reset plus a successful in-network Login is the signature of this i
 
 The 2026-12-20 run took the in-network path. Host Windows could not reach container IPs. WSL Ubuntu could not reach them either. A container on `continentofcy` reached `login:7100` and `game1:7201`.
 
-Bots ran inside Docker with `LOGIN_HOST=login`. Lorencia-1 advertised `GAME_SERVER_HOST=game1` so the enter response pointed at a host the bot container could reach. That climb passed the old 247-bot published-port cliff. The 1 GB Game Server then confirmed **338** packed bots. 339 failed on tick lag. Details are in [packed-crowd-stress-in-network.md](packed-crowd-stress-in-network.md).
+Bots ran inside Docker with `LOGIN_HOST=login`. Lorencia-1 advertised `GAME_SERVER_HOST=game1` so the enter response pointed at a host the bot container could reach. That climb passed the old 247-bot published-port cliff. The latest in-network town result is in [packed-crowd-stress-in-network.md](packed-crowd-stress-in-network.md). The latest in-network field result is in [packed-field-stress-in-network.md](packed-field-stress-in-network.md).
+
+A local Unity client can watch an in-network crowd without taking the host published-port path for the bots. `run-stress-watch.bat` keeps bots on the Docker network, bots connect with `GAME_HOST=game1`, and Lorencia-1 still advertises `127.0.0.1`. A host join succeeded while 32 watch bots were held.
 
 Still open:
 
@@ -111,4 +113,7 @@ Do not treat a higher bot count as a Game Server win until the join path is no l
 - `docs/reports/packed-crowd-stress.md`
 - `docs/reports/packed-crowd-stress-in-network.md`
 - `docker-compose.stress-in-network.yml`
+- `docker-compose.stress-watch.yml`
+- `run-stress-watch.bat`
 - `Tools/StressTest/Dockerfile.in-network`
+- `Tools/StressTest/StressWatch.cs`

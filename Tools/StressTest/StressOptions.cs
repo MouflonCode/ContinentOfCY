@@ -5,6 +5,7 @@ public sealed class StressOptions
     public string LoginHost { get; set; } = "127.0.0.1";
     public int LoginPort { get; set; } = 7100;
     public string GameServerName { get; set; } = "Lorencia-1";
+    public string GameHost { get; set; } = string.Empty;
     public string ContainerName { get; set; } = "continentofcy-game1-1";
     public int StartBots { get; set; } = 8;
     public int MaxBots { get; set; } = 2048;
@@ -14,20 +15,34 @@ public sealed class StressOptions
     public int JoinConcurrency { get; set; } = 8;
     public long MemoryCapBytes { get; set; } = 1024L * 1024L * 1024L;
     public double MemoryLagRatio { get; set; } = 0.90;
+    public bool Field { get; set; }
+    public float WalkOriginX { get; set; }
+    public float WalkOriginZ { get; set; }
+    public int RelocateSeconds { get; set; }
+    public bool Watch { get; set; }
+    public int WatchBots { get; set; } = 400;
 
     public static StressOptions FromEnv()
     {
+        var field = EnvFlag("STRESS_FIELD");
         return new StressOptions
         {
             LoginHost = Env("LOGIN_HOST", "127.0.0.1"),
             LoginPort = EnvInt("LOGIN_PORT", 7100),
             GameServerName = Env("GAME_SERVER_NAME", "Lorencia-1"),
+            GameHost = Env("GAME_HOST", string.Empty),
             ContainerName = Env("GAME_CONTAINER", "continentofcy-game1-1"),
             StartBots = EnvInt("STRESS_START_BOTS", 8),
             MaxBots = EnvInt("STRESS_MAX_BOTS", 2048),
             HoldSeconds = EnvInt("STRESS_HOLD_SECONDS", 12),
             WarmupSeconds = EnvInt("STRESS_WARMUP_SECONDS", 4),
-            JoinTimeoutSeconds = EnvInt("STRESS_JOIN_TIMEOUT_SECONDS", 90)
+            JoinTimeoutSeconds = EnvInt("STRESS_JOIN_TIMEOUT_SECONDS", 90),
+            Field = field,
+            WalkOriginX = EnvFloat("STRESS_WALK_X", field ? 50f : 0f),
+            WalkOriginZ = EnvFloat("STRESS_WALK_Z", field ? 50f : 0f),
+            RelocateSeconds = EnvInt("STRESS_RELOCATE_SECONDS", field ? 16 : 0),
+            Watch = EnvFlag("STRESS_WATCH"),
+            WatchBots = EnvInt("STRESS_WATCH_BOTS", 400)
         };
     }
 
@@ -40,5 +55,16 @@ public sealed class StressOptions
     private static int EnvInt(string name, int fallback)
     {
         return int.TryParse(Environment.GetEnvironmentVariable(name), out var value) ? value : fallback;
+    }
+
+    private static float EnvFloat(string name, float fallback)
+    {
+        return float.TryParse(Environment.GetEnvironmentVariable(name), out var value) ? value : fallback;
+    }
+
+    private static bool EnvFlag(string name)
+    {
+        var value = Environment.GetEnvironmentVariable(name);
+        return value == "1" || string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
     }
 }

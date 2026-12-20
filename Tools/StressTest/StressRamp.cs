@@ -114,11 +114,22 @@ public sealed class StressRamp
             return await RecordFailureAsync(count, ex.Message, cancellationToken);
         }
 
+        await RelocateAsync(cancellationToken);
         await Task.Delay(TimeSpan.FromSeconds(_options.WarmupSeconds), cancellationToken);
         var since = DateTime.UtcNow.AddSeconds(-1);
         var peak = await HoldAsync(holdSeconds ?? _options.HoldSeconds, cancellationToken);
         var sample = await _probe.SampleAsync(_baselineOnline + count, since, cancellationToken);
         return Record(FromSample(count, sample, peak));
+    }
+
+    private async Task RelocateAsync(CancellationToken cancellationToken)
+    {
+        if (_options.RelocateSeconds <= 0)
+        {
+            return;
+        }
+
+        await Task.Delay(TimeSpan.FromSeconds(_options.RelocateSeconds), cancellationToken);
     }
 
     private async Task<ResourcePeak> HoldAsync(int holdSeconds, CancellationToken cancellationToken)

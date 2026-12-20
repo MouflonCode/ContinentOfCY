@@ -27,8 +27,8 @@ public sealed class BotPlay
 
     private async Task ActAsync(TcpGameConnection game, Random random, CancellationToken cancellationToken)
     {
-        var x = (float)(random.NextDouble() * 10 - 5);
-        var z = (float)(random.NextDouble() * 10 - 5);
+        var x = WalkAxis(random, _options.WalkOriginX);
+        var z = WalkAxis(random, _options.WalkOriginZ);
         await game.SendAsync(Opcode.MoveIntent, new MoveIntent { X = x, Z = z }.ToPayload(), cancellationToken);
         await game.SendAsync(Opcode.AttackIntent, new AttackIntent { TargetId = 1_000_000, SkillId = 0 }.ToPayload(), cancellationToken);
         await ChatAsync(game, cancellationToken);
@@ -42,5 +42,10 @@ public sealed class BotPlay
         }
 
         await game.SendAsync(Opcode.ChatSend, new ChatSend { Text = $"bot {_index} online" }.ToPayload(), cancellationToken);
+    }
+
+    private static float WalkAxis(Random random, float origin)
+    {
+        return origin + (float)(random.NextDouble() * 10 - 5);
     }
 }

@@ -6,8 +6,11 @@ public sealed class BotOptions
     public int LoginPort { get; set; } = 7100;
     public int BotCount { get; set; } = 1;
     public string GameServerName { get; set; } = "Lorencia-1";
+    public string GameHost { get; set; } = string.Empty;
     public string Password { get; set; } = "botpass";
     public string UsernamePrefix { get; set; } = "bot";
     public bool Chat { get; set; } = true;
     public bool Quiet { get; set; }
+    public float WalkOriginX { get; set; }
+    public float WalkOriginZ { get; set; }
 }

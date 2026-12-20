@@ -17,5 +17,8 @@ public sealed class TickReport
     public double AvgMs { get; set; }
     public double MaxMs { get; set; }
     public double P95Ms { get; set; }
+    public double AoiMs { get; set; }
+    public double MoveMs { get; set; }
+    public double FlushMs { get; set; }
     public bool Lagging => LagRules.IsLagging(this);
 }

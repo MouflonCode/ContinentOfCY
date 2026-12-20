@@ -2,6 +2,18 @@ using StressTest;
 
 var options = StressOptions.FromEnv();
 using var cts = new CancellationTokenSource();
+Console.CancelKeyPress += (_, eventArgs) =>
+{
+    eventArgs.Cancel = true;
+    cts.Cancel();
+};
+
+if (options.Watch)
+{
+    await new StressWatch(options).RunAsync(cts.Token);
+    return;
+}
+
 var ramp = new StressRamp(options);
 var healthy = await ramp.RunAsync(cts.Token);
 var reportPath = ReportPath();
