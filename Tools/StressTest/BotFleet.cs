@@ -25,7 +25,10 @@ public sealed class BotFleet
             Chat = false,
             Quiet = true,
             WalkOriginX = options.WalkOriginX,
-            WalkOriginZ = options.WalkOriginZ
+            WalkOriginZ = options.WalkOriginZ,
+            WalkRadius = options.WalkRadius,
+            WalkHoldSeconds = options.WalkHoldSeconds,
+            KeepInTown = options.KeepInTown
         };
     }
 

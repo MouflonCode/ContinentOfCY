@@ -18,6 +18,9 @@ public sealed class StressOptions
     public bool Field { get; set; }
     public float WalkOriginX { get; set; }
     public float WalkOriginZ { get; set; }
+    public float WalkRadius { get; set; } = 5f;
+    public int WalkHoldSeconds { get; set; } = 1;
+    public bool KeepInTown { get; set; }
     public int RelocateSeconds { get; set; }
     public bool Watch { get; set; }
     public int WatchBots { get; set; } = 400;
@@ -40,7 +43,10 @@ public sealed class StressOptions
             Field = field,
             WalkOriginX = EnvFloat("STRESS_WALK_X", field ? 50f : 0f),
             WalkOriginZ = EnvFloat("STRESS_WALK_Z", field ? 50f : 0f),
-            RelocateSeconds = EnvInt("STRESS_RELOCATE_SECONDS", field ? 16 : 0),
+            WalkRadius = EnvFloat("STRESS_WALK_RADIUS", field ? 5f : 22f),
+            WalkHoldSeconds = EnvInt("STRESS_WALK_HOLD_SECONDS", field ? 1 : 8),
+            KeepInTown = !field,
+            RelocateSeconds = EnvInt("STRESS_RELOCATE_SECONDS", field ? 16 : 12),
             Watch = EnvFlag("STRESS_WATCH"),
             WatchBots = EnvInt("STRESS_WATCH_BOTS", 400)
         };

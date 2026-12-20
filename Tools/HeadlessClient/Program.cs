@@ -9,7 +9,10 @@ var options = new BotOptions
     GameHost = Environment.GetEnvironmentVariable("GAME_HOST") ?? string.Empty,
     UsernamePrefix = Environment.GetEnvironmentVariable("BOT_PREFIX") ?? "bot",
     Chat = Environment.GetEnvironmentVariable("BOT_CHAT") != "0",
-    Quiet = Environment.GetEnvironmentVariable("BOT_QUIET") == "1"
+    Quiet = Environment.GetEnvironmentVariable("BOT_QUIET") == "1",
+    WalkRadius = float.TryParse(Environment.GetEnvironmentVariable("WALK_RADIUS"), out var walkRadius) ? walkRadius : 5f,
+    WalkHoldSeconds = int.TryParse(Environment.GetEnvironmentVariable("WALK_HOLD_SECONDS"), out var walkHold) ? walkHold : 1,
+    KeepInTown = Environment.GetEnvironmentVariable("KEEP_IN_TOWN") == "1"
 };
 
 using var cts = new CancellationTokenSource();

@@ -51,7 +51,7 @@ public sealed class StressWatch
 
     private void PrintReady(int count)
     {
-        var place = _options.Field ? "(50, 50)" : "the town origin";
+        var place = _options.Field ? "(50, 50)" : "the town";
         Console.WriteLine();
         Console.WriteLine($"Holding {count} bots around {place}.");
         Console.WriteLine("Log in with Unity at 127.0.0.1:7100 and enter Lorencia-1.");

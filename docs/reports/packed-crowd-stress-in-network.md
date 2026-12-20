@@ -87,7 +87,7 @@ The first climb stopped at 399 because `STRESS_MAX_BOTS=400`. 399 stayed healthy
 - Game Server image included event-driven Area of Interest, the town-only 64-player cap, and the 8-unit town full-rate radius
 - Stress harness ran in a container on the `continentofcy` network with `LOGIN_HOST=login`
 - Postgres `max_connections` was 500 through 449 bots and 800 for the search above 450
-- Bots spawn packed around the origin and walk inside `[-5, 5]`, which is inside the placeholder town
+- This confirm used bots packed around the origin walking inside `[-5, 5]`. Later town stress walks radius 22 inside Shared `TownBounds` so Area of Interest, the town cap, and the 8-unit full-rate radius are exercised across the safe zone.
 - Each step warms up, holds, then samples tick logs plus Docker CPU and RAM
 - Confirm hold is twice the normal hold
 - Game Server tests before the ramp: 88 passed

@@ -13,4 +13,7 @@ public sealed class BotOptions
     public bool Quiet { get; set; }
     public float WalkOriginX { get; set; }
     public float WalkOriginZ { get; set; }
+    public float WalkRadius { get; set; } = 5f;
+    public int WalkHoldSeconds { get; set; } = 1;
+    public bool KeepInTown { get; set; }
 }
