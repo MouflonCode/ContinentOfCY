@@ -34,28 +34,38 @@ public sealed class PlayerDeathTests
     [Fact]
     public void DeadPlayerStaysDownDuringLinger()
     {
-        var world = World();
-        var player = FieldHero(world);
-        Kill(world, player, 1000);
-        world.Presence.Tick(1000);
-        Assert.Equal(0, player.Hp);
-        Assert.Equal(50f, player.X);
-        Assert.Equal(50f, player.Z);
-        Assert.True(player.Present);
+        var slain = KillFieldHero(1000);
+        Assert.Equal(0, slain.Player.Hp);
+        Assert.Equal(50f, slain.Player.X);
+        Assert.Equal(50f, slain.Player.Z);
+        Assert.True(slain.Player.Present);
     }
 
     [Fact]
-    public void DeadPlayerRespawnsAtTownWithFullHealth()
+    public void DeadPlayerRespawnsInTownWithFullHealth()
     {
-        var world = World();
-        var player = FieldHero(world);
-        Kill(world, player, 1000);
-        world.Presence.Tick(3000);
-        Assert.Equal(player.MaxHp, player.Hp);
-        Assert.Equal(SafeAreas.TownSpawnX, player.X);
-        Assert.Equal(SafeAreas.TownSpawnZ, player.Z);
-        Assert.Equal(0, player.DiedAtMs);
-        Assert.Single(world.Presence.PlayerRespawns);
+        var slain = KillFieldHero(3000);
+        Assert.Equal(slain.Player.MaxHp, slain.Player.Hp);
+        AssertWalkableTown(slain.Player.X, slain.Player.Z);
+        Assert.Equal(0, slain.Player.DiedAtMs);
+        Assert.Single(slain.World.Presence.PlayerRespawns);
+    }
+
+    [Fact]
+    public void TownRespawnsUseMoreThanOneWalkablePoint()
+    {
+        var grid = new WalkGrid();
+        var random = new Random(7);
+        var first = SafeRespawn.Pick(grid, random);
+        var foundOther = false;
+        for (var i = 0; i < 24; i++)
+        {
+            var next = SafeRespawn.Pick(grid, random);
+            AssertWalkableTown(next.X, next.Z);
+            foundOther = foundOther || next.X != first.X || next.Z != first.Z;
+        }
+
+        Assert.True(foundOther);
     }
 
     [Fact]
@@ -69,22 +79,35 @@ public sealed class PlayerDeathTests
         Assert.True(LivingBody.CanAct(player));
     }
 
-    [Fact]
-    public void LeaveWhileDeadSavesTownSpawn()
+    private static SlainHero KillFieldHero(long tickMs)
     {
-        var player = new WorldEntity { Kind = EntityKind.Player, Hp = 0, X = 40f, Z = -30f };
-        var point = PlayerDeath.SavePoint(player);
-        Assert.Equal(SafeAreas.TownSpawnX, point.X);
-        Assert.Equal(SafeAreas.TownSpawnZ, point.Z);
+        var world = World();
+        var player = FieldHero(world);
+        Kill(world, player, 1000);
+        world.Presence.Tick(tickMs);
+        return new SlainHero(world, player);
     }
 
     [Fact]
-    public void TownSpawnIsTheCurrentSafeArea()
+    public void LeaveWhileDeadSavesWalkableTownPoint()
+    {
+        var player = new WorldEntity { Kind = EntityKind.Player, Hp = 0, X = 40f, Z = -30f };
+        var point = PlayerDeath.SavePoint(player);
+        AssertWalkableTown(point.X, point.Z);
+    }
+
+    [Fact]
+    public void TownSpawnStaysInsideTheCurrentSafeArea()
     {
         var spawn = SafeAreas.NearestRespawn();
         Assert.Equal(0f, spawn.X);
         Assert.Equal(0f, spawn.Z);
         Assert.True(TownBounds.Contains(spawn.X, spawn.Z));
+    }
+
+    private static void AssertWalkableTown(float x, float z)
+    {
+        Assert.True(SafeRespawn.IsWalkableTown(new WalkGrid(), x, z));
     }
 
     private static AggroWorld Camp()
@@ -117,6 +140,8 @@ public sealed class PlayerDeathTests
             Z = z
         };
     }
+
+    private readonly record struct SlainHero(DeathWorld World, WorldEntity Player);
 
     private sealed class DeathWorld
     {

@@ -16,7 +16,7 @@
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
-- Player death at 0 HP, nearby death animation, and a full-health return to the town safe-area spawn after `DEATH_LINGER_MS`
+- Player death at 0 HP, nearby death animation, and a full-health return to a random walkable town point after `DEATH_LINGER_MS`
 - Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
 - Monster aggro, chase, melee swings, leash, and return to spawn. Chase and return steer directly while the straight line is walkable, otherwise they pathfind around walls.
@@ -63,7 +63,7 @@
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
 - `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn, plus player death linger
 - `Server/ContinentOfCY.Game/PlayerDeathService.cs`, `PlayerDeathTicker.cs`, `PlayerDeath.cs`, `HitDeaths.cs`, and `PlayerRespawnBroadcast.cs`: player death, town safe-area return, and nearby spawn refresh
-- `Shared/ContinentOfCY.Shared/World/SafeAreas.cs`: current safe-area respawn at the town origin
+- `Shared/ContinentOfCY.Shared/World/SafeAreas.cs` and `SafeRespawn.cs`: current safe area and a random walkable town respawn point
 - `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`
 - `Server/ContinentOfCY.Persistence/GameServerRegistry.cs`: live Game Server registration and heartbeat lookup
 - `Server/ContinentOfCY.Game/GameServerKeyStore.cs`: generated persisted Game Server key

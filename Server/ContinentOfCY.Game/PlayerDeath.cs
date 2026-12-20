@@ -5,9 +5,9 @@ namespace ContinentOfCY.Game;
 
 public static class PlayerDeath
 {
-    public static void Restore(WorldEntity player, WalkGrid grid)
+    public static void Restore(WorldEntity player, WalkGrid grid, Random random)
     {
-        var spawn = OpenSpawn(player, grid);
+        var spawn = SafeRespawn.Pick(grid, random);
         player.Hp = player.MaxHp;
         player.X = spawn.X;
         player.Z = spawn.Z;
@@ -24,12 +24,6 @@ public static class PlayerDeath
             return new Waypoint(player.X, player.Z);
         }
 
-        return SafeAreas.NearestRespawn();
-    }
-
-    private static Waypoint OpenSpawn(WorldEntity player, WalkGrid grid)
-    {
-        var spawn = SafeAreas.NearestRespawn();
-        return GridOpen.NearestOrSame(grid, spawn);
+        return SafeRespawn.Pick(new WalkGrid(), new Random());
     }
 }

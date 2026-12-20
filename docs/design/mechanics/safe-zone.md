@@ -18,9 +18,9 @@ Mark a placeholder town region on the same test map so town visibility rules hav
 - Walking across the town edge updates town versus field cap membership and switches that body between the town and field radii. See [Area of Interest](area-of-interest.md).
 - When town slots are full, a closer unknown town player inside enter 22 replaces the farthest unpinned known town player.
 - Town movers within 8 units, self, lock target, and stop snapshots replicate every tick. Other known town movers replicate at 10 Hz. Field movers keep the 16-unit full-rate rule.
-- The placeholder town is the current safe area for player death. After the death linger, the Game Server returns the player to the town spawn at the origin with full HP. Later towns can become additional safe areas, and death will pick the nearest one.
+- The placeholder town is the current safe area for player death. After the death linger, the Game Server returns the player to a random walkable coordinate inside that town with full HP. Later towns can become additional safe areas, and death will pick the nearest one.
 - Combat-off, NPCs, shops, and town art stay later.
 
 ## Slice status
 
-Implemented as Shared town bounds, a Game Server inside query, a Unity ground mark, a town-only 64-player visibility cap, town enter 22 / leave 26, and an 8-unit town full-rate move radius. Combat stays on. Field visibility stays uncapped at enter 40 / leave 46. Field movers keep the 16-unit full-rate rule. Player death returns the character to the town spawn at the origin with full health.
+Implemented as Shared town bounds, a Game Server inside query, a Unity ground mark, a town-only 64-player visibility cap, town enter 22 / leave 26, and an 8-unit town full-rate move radius. Combat stays on. Field visibility stays uncapped at enter 40 / leave 46. Field movers keep the 16-unit full-rate rule. Player death returns the character to a random walkable point inside the town with full health.

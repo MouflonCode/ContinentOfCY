@@ -6,12 +6,14 @@ public sealed class PlayerDeathService
 {
     private readonly GameWorld _world;
     private readonly WalkGrid _grid;
+    private readonly Random _random;
     private readonly List<WorldEntity> _respawns = new();
 
     public PlayerDeathService(GameWorld world, WalkGrid grid)
     {
         _world = world;
         _grid = grid;
+        _random = new Random();
     }
 
     public IReadOnlyList<WorldEntity> Respawns => _respawns;
@@ -34,7 +36,7 @@ public sealed class PlayerDeathService
             return;
         }
 
-        PlayerDeath.Restore(entity, _grid);
+        PlayerDeath.Restore(entity, _grid, _random);
         _world.MoveHash(entity);
         Halt(entity);
         _respawns.Add(entity);
