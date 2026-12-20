@@ -2,7 +2,7 @@
 
 ## Intent
 
-Mark a placeholder town region on the same test map so town visibility rules have a shared place to live. The region is visible on the Unity ground. Combat stays on. Town bodies use the 64-player visibility cap. Field bodies stay uncapped.
+Mark a placeholder town region on the same test map so town visibility rules have a shared place to live. The region is visible on the Unity ground. Combat stays on. Town bodies use the 64-player visibility cap and enter 22 / leave 26. Field bodies stay uncapped and keep enter 40 / leave 46.
 
 ## Rules
 
@@ -12,12 +12,14 @@ Mark a placeholder town region on the same test map so town visibility rules hav
 - The Unity test map draws a cheap ground pad and gold border from those bounds so the region stays readable next to the existing grid, posts, and walls.
 - Combat stays on inside the placeholder town. Attacks, aggro, and dummy fights still work there.
 - A viewer sees at most 64 other players whose bodies are inside the safe zone. Field players stay uncapped.
+- A town player uses enter 22 / leave 26 for every viewer. A field player uses enter 40 / leave 46. Radius follows the target body, so a town viewer can still see a field player at 30 while hiding a town player at 30.
 - A field player at the gate also sees at most 64 town players, plus nearby field players and monsters.
-- Town viewers still see nearby field players and monsters under normal Area of Interest.
-- Walking across the town edge updates town versus field cap membership. See [Area of Interest](area-of-interest.md).
+- Town viewers still see nearby field players and monsters under those field radii.
+- Walking across the town edge updates town versus field cap membership and switches that body between the town and field radii. See [Area of Interest](area-of-interest.md).
+- When town slots are full, a closer unknown town player inside enter 22 replaces the farthest unpinned known town player.
 - Town movers within 8 units, self, lock target, and stop snapshots replicate every tick. Other known town movers replicate at 10 Hz. Field movers keep the 16-unit full-rate rule.
 - Combat-off, NPCs, shops, and town art stay later.
 
 ## Slice status
 
-Implemented as Shared town bounds, a Game Server inside query, a Unity ground mark, a town-only 64-player visibility cap, and an 8-unit town full-rate move radius. Combat stays on. Field visibility stays uncapped. Field movers keep the 16-unit full-rate rule.
+Implemented as Shared town bounds, a Game Server inside query, a Unity ground mark, a town-only 64-player visibility cap, town enter 22 / leave 26, and an 8-unit town full-rate move radius. Combat stays on. Field visibility stays uncapped at enter 40 / leave 46. Field movers keep the 16-unit full-rate rule.

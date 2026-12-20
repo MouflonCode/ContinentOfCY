@@ -8,25 +8,51 @@ public sealed class AoiService
     private readonly ObserverBook _observers;
     private readonly AoiLists _tick = new();
     private readonly AoiTick _pulse;
+    private readonly AoiCellScan _scan;
     private readonly object _gate = new();
+    private bool _tickQuery;
 
     public AoiService(GameWorld world, ObserverBook observers, MoveRelay moves)
     {
         _world = world;
         _observers = observers;
         Moves = moves;
+        Lookup = new AoiLookup(world);
         _pulse = new AoiTick(world, observers, this);
+        _scan = new AoiCellScan(world);
     }
 
     public MoveRelay Moves { get; }
+
+    internal AoiLookup Lookup { get; }
 
     internal PayloadScratch TickPayloads => _tick.Payloads;
 
     public void Sync(List<GameSession> sessions)
     {
+        Sync(sessions, true);
+    }
+
+    public void Sync(List<GameSession> sessions, bool enter)
+    {
         lock (_gate)
         {
-            _pulse.Sync(sessions, _tick);
+            Lookup.Capture(sessions);
+            SyncTick(sessions, enter);
+        }
+    }
+
+    private void SyncTick(List<GameSession> sessions, bool enter)
+    {
+        _tickQuery = true;
+        _scan.Begin();
+        try
+        {
+            _world.RunAoiTick(() => _pulse.Sync(sessions, _tick, enter));
+        }
+        finally
+        {
+            _tickQuery = false;
         }
     }
 
@@ -35,6 +61,7 @@ public sealed class AoiService
         var lists = OffTickLists();
         lock (_gate)
         {
+            Lookup.Capture(lists.Sessions);
             OfferJoined(joined, lists);
         }
 
@@ -46,6 +73,7 @@ public sealed class AoiService
         var lists = OffTickLists();
         lock (_gate)
         {
+            Lookup.Capture(lists.Sessions);
             ForgetWatching(left, lists);
             DropLeft(left, lists);
         }
@@ -57,6 +85,7 @@ public sealed class AoiService
     {
         lock (_gate)
         {
+            Lookup.CaptureEntities();
             SyncSession(session, _tick);
         }
     }
@@ -75,10 +104,25 @@ public sealed class AoiService
         EnterNearby(session, lists);
     }
 
+    private void QueryEnter(GameSession session, AoiLists lists)
+    {
+        if (_tickQuery)
+        {
+            _scan.CopyNearby(session.Entity, lists.Nearby);
+        }
+        else
+        {
+            _world.QueryNearby(session.Entity, Interest.LeaveRadius, lists.Nearby);
+        }
+
+        AoiNearby.KeepVisible(Lookup, session.Entity, lists.Nearby);
+    }
+
     internal void EnterNearby(GameSession session, AoiLists lists)
     {
         lists.ClearQueries();
-        _world.QueryNearby(session.Entity, Interest.LeaveRadius, lists.Nearby);
+        lists.CopyKnown(session);
+        QueryEnter(session, lists);
         EnterMonsters(session, lists);
         EnterPlayers(session, lists);
     }
@@ -94,7 +138,7 @@ public sealed class AoiService
     {
         foreach (var id in lists.Nearby)
         {
-            OfferMonster(session, id, lists.Payloads);
+            OfferMonster(session, id, lists);
         }
     }
 
@@ -102,36 +146,69 @@ public sealed class AoiService
     {
         foreach (var id in lists.Nearby)
         {
-            OfferFieldPlayer(session, id, lists.Payloads);
+            OfferFieldPlayer(session, id, lists);
         }
     }
 
-    private void OfferFieldPlayer(GameSession session, int id, PayloadScratch payloads)
+    private void OfferFieldPlayer(GameSession session, int id, AoiLists lists)
     {
-        var entity = _world.Find(id);
+        var entity = Lookup.Find(id);
         if (AoiCrowd.IsFieldPlayer(entity))
         {
-            Offer(session, entity!, payloads, KnownPlayers.TownCount(session, _world));
+            Offer(session, entity!, lists, TownCount(lists));
         }
     }
 
     private void FillTownSlots(GameSession session, AoiLists lists)
     {
-        var knownTown = KnownPlayers.TownCount(session, _world);
+        var knownTown = TownCount(lists);
         if (!AoiCrowd.HasFreeSlot(knownTown))
         {
+            SwapCloserTown(session, lists);
             return;
         }
 
-        AoiCrowd.RankUnknownPlayers(session, _world, lists.Nearby, lists.Ranks);
+        AoiCrowd.RankUnknownPlayers(session, Lookup, lists);
         OfferRanked(session, lists, knownTown);
+    }
+
+    private void SwapCloserTown(GameSession session, AoiLists lists)
+    {
+        lists.CopyKnown(session);
+        while (TrySwapTown(session, lists))
+        {
+        }
+    }
+
+    private bool TrySwapTown(GameSession session, AoiLists lists)
+    {
+        var pick = AoiTownSwap.Find(session, Lookup, lists);
+        if (!pick.Found)
+        {
+            return false;
+        }
+
+        Drop(session, pick.LeaveId, lists);
+        return AdmitSwap(session, lists, pick.EnterId);
+    }
+
+    private bool AdmitSwap(GameSession session, AoiLists lists, int enterId)
+    {
+        var knownTown = TownCount(lists);
+        if (OfferTownPlayer(session, enterId, lists, knownTown) == knownTown)
+        {
+            return false;
+        }
+
+        lists.RememberKnown(enterId);
+        return true;
     }
 
     private void OfferRanked(GameSession session, AoiLists lists, int knownTown)
     {
         foreach (var rank in lists.Ranks)
         {
-            knownTown = OfferTownPlayer(session, rank.Id, lists.Payloads, knownTown);
+            knownTown = OfferTownPlayer(session, rank.Id, lists, knownTown);
             if (!AoiCrowd.HasFreeSlot(knownTown))
             {
                 return;
@@ -139,70 +216,69 @@ public sealed class AoiService
         }
     }
 
-    private void OfferMonster(GameSession session, int id, PayloadScratch payloads)
+    private void OfferMonster(GameSession session, int id, AoiLists lists)
     {
-        var entity = _world.Find(id);
+        var entity = Lookup.Find(id);
         if (entity != null && !AoiCrowd.IsPlayer(entity))
         {
-            Offer(session, entity, payloads, 0);
+            Offer(session, entity, lists, 0);
         }
     }
 
     internal void OfferPinned(GameSession session, AoiLists lists)
     {
-        var pin = AoiCrowd.LockTargetId(session, _world);
+        var pin = Lookup.LockTargetId(session);
         if (pin != 0)
         {
-            OfferNearby(session, pin, lists.Payloads);
+            OfferNearby(session, pin, lists);
         }
     }
 
-    private void OfferNearby(GameSession session, int id, PayloadScratch payloads)
+    private void OfferNearby(GameSession session, int id, AoiLists lists)
     {
-        var entity = _world.Find(id);
+        var entity = Lookup.Find(id);
         if (entity != null)
         {
-            Offer(session, entity, payloads, KnownPlayers.TownCount(session, _world));
+            Offer(session, entity, lists, TownCount(lists));
         }
     }
 
-    private int OfferTownPlayer(GameSession session, int id, PayloadScratch payloads, int knownTown)
+    private int OfferTownPlayer(GameSession session, int id, AoiLists lists, int knownTown)
     {
-        var entity = _world.Find(id);
+        var entity = Lookup.Find(id);
         if (entity == null)
         {
             return knownTown;
         }
 
-        return Offer(session, entity, payloads, knownTown) ? knownTown + 1 : knownTown;
+        return Offer(session, entity, lists, knownTown) ? knownTown + 1 : knownTown;
     }
 
     internal bool LeaveFar(GameSession session, AoiLists lists)
     {
-        CopyKnown(session, lists.Known);
+        lists.CopyKnown(session);
         var dropped = false;
-        foreach (var id in lists.Known)
+        for (var i = lists.Known.Count - 1; i >= 0; i--)
         {
-            dropped |= DropIfFar(session, id, lists.Payloads);
+            dropped |= DropIfFar(session, lists.Known[i], lists);
         }
 
         return dropped;
     }
 
-    private bool DropIfFar(GameSession session, int id, PayloadScratch payloads)
+    private bool DropIfFar(GameSession session, int id, AoiLists lists)
     {
-        if (AoiView.ShouldKeep(session, _world.Find(id)))
+        if (AoiView.ShouldKeep(session, Lookup.Find(id)))
         {
             return false;
         }
 
-        Drop(session, id, payloads);
+        Drop(session, id, lists);
         return true;
     }
 
     internal void TrimPlayers(GameSession session, AoiLists lists)
     {
-        CopyKnown(session, lists.Known);
         while (OverCap(lists.Known))
         {
             DropFarthest(session, lists);
@@ -211,27 +287,28 @@ public sealed class AoiService
 
     private bool OverCap(List<int> known)
     {
-        return AoiCrowd.CountTownPlayers(_world, known) > CrowdLimits.VisiblePlayers;
+        return AoiCrowd.CountTownPlayers(Lookup, known) > CrowdLimits.VisiblePlayers;
     }
 
     private void DropFarthest(GameSession session, AoiLists lists)
     {
-        var dropId = AoiCrowd.FarthestUnpinned(session, _world, lists.Known);
+        var dropId = AoiCrowd.FarthestUnpinned(session, Lookup, lists.Known);
         if (dropId == 0)
         {
             lists.Known.Clear();
+            lists.KnownSet.Clear();
             return;
         }
 
-        Drop(session, dropId, lists.Payloads);
-        lists.Known.Remove(dropId);
+        Drop(session, dropId, lists);
     }
 
     private void OfferJoined(GameSession joined, AoiLists lists)
     {
         foreach (var session in lists.Sessions)
         {
-            Offer(session, joined.Entity, lists.Payloads, KnownPlayers.TownCount(session, _world));
+            lists.CopyKnown(session);
+            Offer(session, joined.Entity, lists, TownCount(lists));
         }
     }
 
@@ -239,7 +316,7 @@ public sealed class AoiService
     {
         foreach (var session in lists.Sessions)
         {
-            Drop(session, left.Entity.Id, lists.Payloads);
+            Drop(session, left.Entity.Id, lists);
         }
 
         _observers.DropOrigin(left.Entity.Id);
@@ -247,41 +324,42 @@ public sealed class AoiService
 
     private void ForgetWatching(GameSession left, AoiLists lists)
     {
-        CopyKnown(left, lists.Known);
+        lists.CopyKnown(left);
         foreach (var id in lists.Known)
         {
             Forget(left, id);
         }
     }
 
-    private bool Offer(GameSession session, WorldEntity entity, PayloadScratch payloads, int knownTown)
+    private bool Offer(GameSession session, WorldEntity entity, AoiLists lists, int knownTown)
     {
-        if (!CanOffer(session, entity, knownTown))
+        if (!CanOffer(session, entity, lists, knownTown))
         {
             return false;
         }
 
         Remember(session, entity.Id);
-        SessionSend.Enqueue(session, Opcode.EntitySpawn, payloads.WriteSpawn(entity));
-        TrimIfPlayer(session, entity);
+        lists.RememberKnown(entity.Id);
+        SessionSend.Enqueue(session, Opcode.EntitySpawn, lists.Payloads.WriteSpawn(entity));
+        TrimIfPlayer(session, entity, lists);
         return true;
     }
 
-    private bool CanOffer(GameSession session, WorldEntity entity, int knownTown)
+    private bool CanOffer(GameSession session, WorldEntity entity, AoiLists lists, int knownTown)
     {
-        if (!AoiView.ShouldSpawn(session, entity))
+        if (!AoiView.ShouldSpawn(session, entity, lists.KnownSet))
         {
             return false;
         }
 
-        return AoiCrowd.MaySpawn(session, _world, entity, knownTown);
+        return AoiCrowd.MaySpawn(session, Lookup, entity, knownTown);
     }
 
-    private void TrimIfPlayer(GameSession session, WorldEntity entity)
+    private void TrimIfPlayer(GameSession session, WorldEntity entity, AoiLists lists)
     {
         if (AoiCrowd.IsPlayer(entity))
         {
-            TrimPlayers(session, _tick);
+            TrimPlayers(session, lists);
         }
     }
 
@@ -290,14 +368,30 @@ public sealed class AoiService
         Drop(session, entityId, payloads);
     }
 
-    private void Drop(GameSession session, int entityId, PayloadScratch payloads)
+    private void Drop(GameSession session, int entityId, AoiLists lists)
     {
-        if (session.Entity.Id == entityId || !Forget(session, entityId))
+        if (!Drop(session, entityId, lists.Payloads))
         {
             return;
         }
 
+        lists.ForgetKnown(entityId);
+    }
+
+    private bool Drop(GameSession session, int entityId, PayloadScratch payloads)
+    {
+        if (session.Entity.Id == entityId || !Forget(session, entityId))
+        {
+            return false;
+        }
+
         SessionSend.Enqueue(session, Opcode.EntityDespawn, payloads.WriteDespawn(entityId));
+        return true;
+    }
+
+    private int TownCount(AoiLists lists)
+    {
+        return AoiCrowd.CountTownPlayers(Lookup, lists.Known);
     }
 
     private void Remember(GameSession session, int entityId)
@@ -330,15 +424,6 @@ public sealed class AoiService
         lock (session.Known)
         {
             return session.Known.Remove(entityId);
-        }
-    }
-
-    private static void CopyKnown(GameSession session, List<int> into)
-    {
-        into.Clear();
-        lock (session.Known)
-        {
-            into.AddRange(session.Known);
         }
     }
 }

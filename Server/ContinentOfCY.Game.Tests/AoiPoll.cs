@@ -5,12 +5,15 @@ internal sealed class AoiPoll
     private readonly CrowdScene _scene;
     private readonly GameSession _session;
     private readonly HashSet<int> _known;
-    private readonly List<int> _nearby = new();
+    private readonly AoiLookup _lookup;
+    private readonly AoiLists _lists = new();
 
     private AoiPoll(CrowdScene scene, GameSession session, HashSet<int> before)
     {
         _scene = scene;
         _session = session;
+        _lookup = new AoiLookup(scene.World);
+        _lookup.CaptureEntities();
         _known = KeepVisible(before);
     }
 
@@ -49,14 +52,14 @@ internal sealed class AoiPoll
     private HashSet<int> KeepVisible(HashSet<int> before)
     {
         var known = new HashSet<int>(before);
-        known.RemoveWhere(id => !AoiView.ShouldKeep(_session, _scene.World.Find(id)));
+        known.RemoveWhere(id => !AoiView.ShouldKeep(_session, _lookup.Find(id)));
         return known;
     }
 
     private void Trim()
     {
         var ids = new List<int>(_known);
-        while (AoiCrowd.CountTownPlayers(_scene.World, ids) > CrowdLimits.VisiblePlayers)
+        while (AoiCrowd.CountTownPlayers(_lookup, ids) > CrowdLimits.VisiblePlayers)
         {
             DropFarthest(ids);
         }
@@ -64,7 +67,7 @@ internal sealed class AoiPoll
 
     private void DropFarthest(List<int> ids)
     {
-        var dropId = AoiCrowd.FarthestUnpinned(_session, _scene.World, ids);
+        var dropId = AoiCrowd.FarthestUnpinned(_session, _lookup, ids);
         if (dropId == 0)
         {
             ids.Clear();
@@ -77,7 +80,8 @@ internal sealed class AoiPoll
 
     private void Enter()
     {
-        _scene.World.QueryNearby(_session.Entity, Interest.LeaveRadius, _nearby);
+        _scene.World.QueryNearby(_session.Entity, Interest.LeaveRadius, _lists.Nearby);
+        AoiNearby.KeepVisible(_lookup, _session.Entity, _lists.Nearby);
         EnterMonsters();
         EnterPin();
         EnterFieldPlayers();
@@ -86,7 +90,7 @@ internal sealed class AoiPoll
 
     private void EnterMonsters()
     {
-        foreach (var id in _nearby)
+        foreach (var id in _lists.Nearby)
         {
             OfferMonster(id);
         }
@@ -94,7 +98,7 @@ internal sealed class AoiPoll
 
     private void OfferMonster(int id)
     {
-        if (CanSeeMonster(_scene.World.Find(id)))
+        if (CanSeeMonster(_lookup.Find(id)))
         {
             _known.Add(id);
         }
@@ -113,7 +117,7 @@ internal sealed class AoiPoll
     private void EnterPin()
     {
         var pin = AoiCrowd.LockTargetId(_session, _scene.World);
-        if (CanPin(_scene.World.Find(pin)))
+        if (CanPin(_lookup.Find(pin)))
         {
             _known.Add(pin);
         }
@@ -123,12 +127,12 @@ internal sealed class AoiPoll
     {
         return entity != null
             && Interest.CanEnter(_session.Entity, entity)
-            && AoiCrowd.MaySpawn(_session, _scene.World, entity, TownCount());
+            && AoiCrowd.MaySpawn(_session, _lookup, entity, TownCount());
     }
 
     private void EnterFieldPlayers()
     {
-        foreach (var id in _nearby)
+        foreach (var id in _lists.Nearby)
         {
             OfferFieldPlayer(id);
         }
@@ -136,7 +140,7 @@ internal sealed class AoiPoll
 
     private void OfferFieldPlayer(int id)
     {
-        if (CanSeeFieldPlayer(_scene.World.Find(id)))
+        if (CanSeeFieldPlayer(_lookup.Find(id)))
         {
             _known.Add(id);
         }
@@ -153,6 +157,41 @@ internal sealed class AoiPoll
         {
             OfferRanked(rank.Id);
         }
+
+        SwapCloserTown();
+    }
+
+    private void SwapCloserTown()
+    {
+        CopySwapLists();
+        while (TrySwapTown())
+        {
+        }
+    }
+
+    private bool TrySwapTown()
+    {
+        var pick = AoiTownSwap.Find(_session, _lookup, _lists);
+        if (!pick.Found)
+        {
+            return false;
+        }
+
+        _known.Remove(pick.LeaveId);
+        _lists.ForgetKnown(pick.LeaveId);
+        _known.Add(pick.EnterId);
+        _lists.RememberKnown(pick.EnterId);
+        return true;
+    }
+
+    private void CopySwapLists()
+    {
+        _lists.Known.Clear();
+        _lists.KnownSet.Clear();
+        foreach (var id in _known)
+        {
+            _lists.RememberKnown(id);
+        }
     }
 
     private void OfferRanked(int entityId)
@@ -166,7 +205,7 @@ internal sealed class AoiPoll
     private List<CrowdRank> RankUnknownTown()
     {
         var ranks = new List<CrowdRank>();
-        foreach (var id in _nearby)
+        foreach (var id in _lists.Nearby)
         {
             AddUnknownTown(id, ranks);
         }
@@ -177,7 +216,7 @@ internal sealed class AoiPoll
 
     private void AddUnknownTown(int entityId, List<CrowdRank> ranks)
     {
-        var entity = _scene.World.Find(entityId);
+        var entity = _lookup.Find(entityId);
         if (!CanRankTown(entity))
         {
             return;
@@ -198,6 +237,6 @@ internal sealed class AoiPoll
 
     private int TownCount()
     {
-        return AoiCrowd.CountTownPlayers(_scene.World, _known);
+        return AoiCrowd.CountTownPlayers(_lookup, _known);
     }
 }

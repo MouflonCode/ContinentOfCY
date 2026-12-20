@@ -239,7 +239,7 @@ public sealed class WorldView : MonoBehaviour
             return;
         }
 
-        motion.ApplyRemote(position, move.Yaw);
+        motion.ApplyRemote(position, new FacingYaw(move.Yaw));
     }
 
     private void Update()
@@ -258,7 +258,7 @@ public sealed class WorldView : MonoBehaviour
         var motion = body.GetComponent<EntityMotion>();
         if (motion != null)
         {
-            motion.Tick(deltaTime);
+            motion.Tick(new FrameDelta(deltaTime));
         }
     }
 
@@ -314,7 +314,7 @@ public sealed class WorldView : MonoBehaviour
     {
         if (spawn.EntityId != LocalPlayerId && TryGetMotion(spawn.EntityId, out var motion))
         {
-            motion.Snap(new Vector3(spawn.X, 1f, spawn.Z), spawn.Yaw);
+            motion.ApplyRemote(new Vector3(spawn.X, 1f, spawn.Z), new FacingYaw(spawn.Yaw));
         }
 
         UpdateHp(spawn.EntityId, spawn.Hp);

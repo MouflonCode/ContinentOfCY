@@ -19,16 +19,8 @@ public static class SessionSend
 
     public static async Task FlushAsync(GameSession session, CancellationToken cancellationToken)
     {
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeoutMs);
-        try
-        {
-            await session.Outbox.FlushAsync(session.Connection, timeout.Token);
-        }
-        catch (Exception ex) when (Gone(ex))
-        {
-            session.Connection.Close();
-        }
+        using var timeout = Timeout(cancellationToken);
+        await FlushCoreAsync(session, timeout.Token);
     }
 
     public static async Task FlushAllAsync(
@@ -36,13 +28,41 @@ public static class SessionSend
         List<Task> into,
         CancellationToken cancellationToken)
     {
+        using var timeout = Timeout(cancellationToken);
         into.Clear();
         foreach (var session in sessions)
         {
-            into.Add(FlushAsync(session, cancellationToken));
+            QueueFlush(session, into, timeout.Token);
         }
 
         await Task.WhenAll(into);
+    }
+
+    private static void QueueFlush(GameSession session, List<Task> into, CancellationToken cancellationToken)
+    {
+        if (session.Outbox.HasPending)
+        {
+            into.Add(FlushCoreAsync(session, cancellationToken));
+        }
+    }
+
+    private static async Task FlushCoreAsync(GameSession session, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await session.Outbox.FlushAsync(session.Connection, cancellationToken);
+        }
+        catch (Exception ex) when (Gone(ex))
+        {
+            session.Connection.Close();
+        }
+    }
+
+    private static CancellationTokenSource Timeout(CancellationToken cancellationToken)
+    {
+        var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeoutMs);
+        return timeout;
     }
 
     private static bool Gone(Exception ex)

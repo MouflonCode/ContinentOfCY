@@ -7,29 +7,41 @@ public sealed class AoiTick
     private readonly AoiService _aoi;
     private readonly List<HashShift> _shifts = new();
     private readonly List<int> _moved = new();
-    private readonly List<int> _nearby = new();
     private readonly List<int> _watchers = new();
     private readonly HashSet<int> _wake = new();
+    private readonly AoiCellWake _cells;
 
     public AoiTick(GameWorld world, ObserverBook observers, AoiService aoi)
     {
         _world = world;
         _observers = observers;
         _aoi = aoi;
+        _cells = new AoiCellWake(world, aoi.Lookup);
     }
 
-    public void Sync(List<GameSession> sessions, AoiLists lists)
+    public void Sync(List<GameSession> sessions, AoiLists lists, bool enter)
     {
         Drain();
+        _cells.Begin();
         WakeShifts();
         WakeMoved();
         LeaveAll(sessions, lists);
-        EnterWoken(sessions, lists);
+        EnterIfDue(sessions, lists, enter);
     }
 
     private void Drain()
     {
         _world.DrainAoi(_shifts, _moved);
+    }
+
+    private void EnterIfDue(List<GameSession> sessions, AoiLists lists, bool enter)
+    {
+        if (!enter)
+        {
+            return;
+        }
+
+        EnterWoken(sessions, lists);
         _wake.Clear();
     }
 
@@ -71,7 +83,7 @@ public sealed class AoiTick
 
     private void DropWatcher(int observerId, int originId)
     {
-        var session = _world.FindSession(observerId);
+        var session = _aoi.Lookup.FindSession(observerId);
         if (session == null)
         {
             return;
@@ -83,31 +95,13 @@ public sealed class AoiTick
 
     private void WakeEntity(int entityId)
     {
-        var entity = _world.Find(entityId);
+        var entity = _aoi.Lookup.Find(entityId);
         if (entity == null)
         {
             return;
         }
 
-        WakeSelf(entityId);
-        WakeNearby(entity);
-    }
-
-    private void WakeSelf(int entityId)
-    {
-        if (_world.FindSession(entityId) != null)
-        {
-            _wake.Add(entityId);
-        }
-    }
-
-    private void WakeNearby(WorldEntity entity)
-    {
-        _world.QueryNearby(entity, Interest.LeaveRadius, _nearby);
-        foreach (var id in _nearby)
-        {
-            WakeSelf(id);
-        }
+        _cells.Wake(entity, _wake);
     }
 
     private void LeaveAll(List<GameSession> sessions, AoiLists lists)

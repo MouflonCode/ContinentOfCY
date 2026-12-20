@@ -5,6 +5,8 @@ public static class CrowdLimits
     public const int VisiblePlayers = 64;
     public const float FullRateRadius = 16f;
     public const float TownFullRateRadius = 8f;
+    public const float TownEnterRadius = 22f;
+    public const float TownLeaveRadius = 26f;
     public const int FarMovePeriod = 2;
 
     public static bool FullRate(WorldEntity viewer, WorldEntity origin)

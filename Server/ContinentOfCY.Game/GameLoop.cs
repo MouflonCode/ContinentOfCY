@@ -97,8 +97,13 @@ public sealed class GameLoop
         var started = TickClock.Stamp();
         _world.CopySessions(_sessions);
         _moves.Bind(_sessions);
-        _aoi.Sync(_sessions);
+        _aoi.Sync(_sessions, EnterDue());
         _aoiMs = TickClock.ElapsedMs(started);
+    }
+
+    private bool EnterDue()
+    {
+        return _tick % 2 == 0;
     }
 
     private void TimeMoveEnqueue()

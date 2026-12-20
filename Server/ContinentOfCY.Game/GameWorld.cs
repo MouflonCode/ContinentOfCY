@@ -132,6 +132,19 @@ public sealed class GameWorld
         }
     }
 
+    public void RunAoiTick(Action tick)
+    {
+        lock (_gate)
+        {
+            tick();
+        }
+    }
+
+    public void QueryAtTick(Waypoint origin, float radius, List<int> into)
+    {
+        _hash.QueryAt(origin, radius, into);
+    }
+
     public WorldEntity? Find(int id)
     {
         lock (_gate)

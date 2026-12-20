@@ -34,12 +34,12 @@ public static class AoiCrowd
         return entityId != 0 && LockTargetId(session, world) == entityId;
     }
 
-    public static int CountTownPlayers(GameWorld world, IEnumerable<int> known)
+    public static int CountTownPlayers(AoiLookup lookup, IEnumerable<int> known)
     {
         var count = 0;
         foreach (var id in known)
         {
-            count += TownBit(world.Find(id));
+            count += TownBit(lookup.Find(id));
         }
 
         return count;
@@ -50,24 +50,28 @@ public static class AoiCrowd
         return knownTownPlayers < CrowdLimits.VisiblePlayers;
     }
 
-    public static bool MaySpawn(GameSession session, GameWorld world, WorldEntity entity, int knownTownPlayers)
+    public static bool MaySpawn(
+        GameSession session,
+        AoiLookup lookup,
+        WorldEntity entity,
+        int knownTownPlayers)
     {
         if (!IsTownPlayer(entity))
         {
             return true;
         }
 
-        return HasFreeSlot(knownTownPlayers) || IsPinned(session, world, entity.Id);
+        return HasFreeSlot(knownTownPlayers) || lookup.IsPinned(session, entity.Id);
     }
 
-    public static int FarthestUnpinned(GameSession session, GameWorld world, List<int> known)
+    public static int FarthestUnpinned(GameSession session, AoiLookup lookup, List<int> known)
     {
-        var pin = LockTargetId(session, world);
+        var pin = lookup.LockTargetId(session);
         var farthestId = 0;
         var farthest = -1f;
         foreach (var id in known)
         {
-            var farther = RankDrop(session, world, id, new CrowdRank(pin, farthest));
+            var farther = RankDrop(session, lookup, id, new CrowdRank(pin, farthest));
             farthestId = farther.Id != 0 ? farther.Id : farthestId;
             farthest = farther.Id != 0 ? farther.DistanceSquared : farthest;
         }
@@ -75,28 +79,24 @@ public static class AoiCrowd
         return farthestId;
     }
 
-    public static void RankUnknownPlayers(
-        GameSession session,
-        GameWorld world,
-        List<int> nearby,
-        List<CrowdRank> into)
+    public static void RankUnknownPlayers(GameSession session, AoiLookup lookup, AoiLists lists)
     {
-        into.Clear();
-        foreach (var id in nearby)
+        lists.Ranks.Clear();
+        foreach (var id in lists.Nearby)
         {
-            AddUnknownTownPlayer(session, world, id, into);
+            AddUnknownTownPlayer(session, lookup, id, lists);
         }
 
-        into.Sort();
+        lists.Ranks.Sort();
     }
 
     private static CrowdRank RankDrop(
         GameSession session,
-        GameWorld world,
+        AoiLookup lookup,
         int entityId,
         CrowdRank drop)
     {
-        var entity = world.Find(entityId);
+        var entity = lookup.Find(entityId);
         if (!CanDrop(entity, entityId, drop.Id))
         {
             return default;
@@ -113,23 +113,23 @@ public static class AoiCrowd
 
     private static void AddUnknownTownPlayer(
         GameSession session,
-        GameWorld world,
+        AoiLookup lookup,
         int entityId,
-        List<CrowdRank> into)
+        AoiLists lists)
     {
-        var entity = world.Find(entityId);
-        if (!CanAdmit(session, entity))
+        var entity = lookup.Find(entityId);
+        if (!CanAdmit(session, entity, lists.KnownSet))
         {
             return;
         }
 
-        into.Add(new CrowdRank(entityId, Interest.DistanceSquared(session.Entity, entity!)));
+        lists.Ranks.Add(new CrowdRank(entityId, Interest.DistanceSquared(session.Entity, entity!)));
     }
 
-    private static bool CanAdmit(GameSession session, WorldEntity? entity)
+    private static bool CanAdmit(GameSession session, WorldEntity? entity, HashSet<int> known)
     {
         return IsTownPlayer(entity)
-            && AoiView.ShouldSpawn(session, entity!);
+            && AoiView.ShouldSpawn(session, entity!, known);
     }
 
     private static int TownBit(WorldEntity? entity)

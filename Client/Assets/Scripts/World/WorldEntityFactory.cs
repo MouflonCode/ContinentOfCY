@@ -37,7 +37,7 @@ public static class WorldEntityFactory
     private static GameObject CreateRoot(EntitySpawn spawn)
     {
         var root = new GameObject(spawn.Name);
-        root.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z), spawn.Yaw);
+        root.AddComponent<EntityMotion>().Snap(new Vector3(spawn.X, 1f, spawn.Z), new FacingYaw(spawn.Yaw));
         root.AddComponent<EntityPickVolume>().Bind(spawn.EntityId);
         MountSocket.Ensure(root.transform);
         return root;

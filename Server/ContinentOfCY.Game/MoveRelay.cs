@@ -8,6 +8,7 @@ public sealed class MoveRelay
     private readonly ObserverBook _observers;
     private readonly List<int> _ids = new();
     private readonly Dictionary<int, GameSession> _live = new();
+    private readonly Dictionary<int, int> _pins = new();
 
     public MoveRelay(GameWorld world, ObserverBook observers)
     {
@@ -18,9 +19,25 @@ public sealed class MoveRelay
     public void Bind(List<GameSession> sessions)
     {
         _live.Clear();
+        _pins.Clear();
         foreach (var session in sessions)
         {
-            _live[session.Entity.Id] = session;
+            BindSession(session);
+        }
+    }
+
+    private void BindSession(GameSession session)
+    {
+        _live[session.Entity.Id] = session;
+        RememberPin(session);
+    }
+
+    private void RememberPin(GameSession session)
+    {
+        var pin = AoiCrowd.LockTargetId(session, _world);
+        if (pin != 0)
+        {
+            _pins[session.Entity.Id] = pin;
         }
     }
 
@@ -84,7 +101,12 @@ public sealed class MoveRelay
 
     private bool IsLockTarget(GameSession session, WorldEntity origin)
     {
-        return AoiCrowd.IsPinned(session, _world, origin.Id);
+        if (_live.Count == 0)
+        {
+            return AoiCrowd.IsPinned(session, _world, origin.Id);
+        }
+
+        return _pins.TryGetValue(session.Entity.Id, out var pin) && pin == origin.Id;
     }
 
     private static bool IsSelf(GameSession session, WorldEntity origin)

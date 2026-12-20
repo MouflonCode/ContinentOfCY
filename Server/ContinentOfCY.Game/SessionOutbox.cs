@@ -21,6 +21,17 @@ public sealed class SessionOutbox
         }
     }
 
+    public bool HasPending
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _count > 0;
+            }
+        }
+    }
+
     public void Append(Opcode opcode, PacketWriter writer)
     {
         var payloadLength = writer.PayloadLength;

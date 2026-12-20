@@ -75,7 +75,7 @@ public sealed class PlayerCombatService
     private bool ValidTarget(WorldEntity attacker, int targetId)
     {
         var target = _world.Find(targetId);
-        return CombatResolver.CanHurt(target) && Interest.IsNearby(attacker, target!);
+        return CombatResolver.CanHurt(target) && Interest.CanEnter(attacker, target!);
     }
 
     private void TickOne(int attackerId, CombatTick tick)
@@ -131,7 +131,7 @@ public sealed class PlayerCombatService
         return attacker.Present
             && attacker.Hp > 0
             && CombatResolver.CanHurt(target)
-            && Interest.IsNearby(attacker, target)
+            && Interest.CanEnter(attacker, target)
             && SkillCatalog.TryGet(combatLock.SkillId, out skill);
     }
 

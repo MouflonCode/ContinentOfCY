@@ -1,3 +1,5 @@
+using ContinentOfCY.Shared.Messages;
+
 namespace ContinentOfCY.Game;
 
 public static class Interest
@@ -8,17 +10,27 @@ public static class Interest
 
     public static bool IsNearby(WorldEntity a, WorldEntity b)
     {
-        return Within(a, b, Radius);
+        return Within(a, b, EnterOf(b));
     }
 
     public static bool IsVisible(WorldEntity viewer, WorldEntity entity)
     {
-        return entity.Present && Within(viewer, entity, LeaveRadius);
+        return entity.Present && Within(viewer, entity, LeaveOf(entity));
     }
 
     public static bool CanEnter(WorldEntity viewer, WorldEntity entity)
     {
         return entity.Present && entity.Id != viewer.Id && IsNearby(viewer, entity);
+    }
+
+    public static float EnterOf(WorldEntity entity)
+    {
+        return TownPlayer(entity) ? CrowdLimits.TownEnterRadius : Radius;
+    }
+
+    public static float LeaveOf(WorldEntity entity)
+    {
+        return TownPlayer(entity) ? CrowdLimits.TownLeaveRadius : LeaveRadius;
     }
 
     public static bool Within(WorldEntity a, WorldEntity b, float radius)
@@ -31,5 +43,10 @@ public static class Interest
         var dx = a.X - b.X;
         var dz = a.Z - b.Z;
         return (dx * dx) + (dz * dz);
+    }
+
+    private static bool TownPlayer(WorldEntity entity)
+    {
+        return entity.Kind == EntityKind.Player && SafeZone.Contains(entity);
     }
 }
