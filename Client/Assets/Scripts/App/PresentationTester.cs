@@ -1,3 +1,4 @@
+using ContinentOfCY.Shared.Appearance;
 using ContinentOfCY.Shared.Equipment;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -41,7 +42,7 @@ public sealed class PresentationTester : MonoBehaviour
             return;
         }
 
-        GUI.Label(new Rect(20, Screen.height - 28, 780, 22), "Create preview follows Gender, Skin, Eyes, Hair, and Hair Style. Select a roster name to preview that saved look.");
+        GUI.Label(new Rect(20, Screen.height - 28, 780, 22), "Create preview follows Gender, Skin, Eyes, Hair, and Hair Style. Drag to rotate or pan, scroll to zoom. Select a roster name to preview that saved look.");
     }
 
     private void DrawButtons()
@@ -102,6 +103,7 @@ public sealed class PresentationTester : MonoBehaviour
 
         var catalog = AppearanceCatalogSO.LoadOrCreate();
         var next = data.Cycle(field, MaxFor(catalog, field));
+        next.HairStyle = AppearanceHairStyles.Clamp(next.Gender, next.HairStyle);
         World.Look.ApplyAppearance(World.LocalPlayerId, next);
         _status = "Local look G" + next.Gender + " S" + next.Skin + " E" + next.EyeColor + " H" + next.HairColor + " T" + next.HairStyle;
     }

@@ -1,4 +1,5 @@
 using ContinentOfCY.Persistence.Entities;
+using ContinentOfCY.Shared.Appearance;
 using ContinentOfCY.Shared.Messages;
 
 namespace ContinentOfCY.Game;
@@ -15,7 +16,7 @@ public static class CharacterDirectoryMap
             Skin = entity.Skin,
             EyeColor = entity.EyeColor,
             HairColor = entity.HairColor,
-            HairStyle = entity.HairStyle,
+            HairStyle = AppearanceHairStyles.Clamp(entity.Gender, entity.HairStyle),
             Level = entity.Level,
             X = entity.X,
             Z = entity.Z

@@ -1,3 +1,5 @@
+using ContinentOfCY.Shared.Appearance;
+
 public struct CharacterAppearanceData
 {
     public byte Gender;
@@ -17,6 +19,7 @@ public struct CharacterAppearanceData
         if (field == 0)
         {
             Gender = Next(Gender, 1);
+            HairStyle = AppearanceHairStyles.Clamp(Gender, HairStyle);
             return this;
         }
 
@@ -38,7 +41,7 @@ public struct CharacterAppearanceData
             return this;
         }
 
-        HairStyle = Next(HairStyle, maxInclusive);
+        HairStyle = AppearanceHairStyles.Next(Gender, HairStyle);
         return this;
     }
 

@@ -27,8 +27,18 @@ public static class CharacterVisualFactory
 
     private static void BindAppearance(Transform visual, CharacterVisualBinder binder)
     {
+        var look = AppearanceCatalogSO.LoadOrCreate();
+        var modular = ModularAppearanceCatalogSO.Load();
+        if (modular != null && modular.HasBodies())
+        {
+            var modularAppearance = visual.gameObject.AddComponent<ModularAppearanceRenderer>();
+            modularAppearance.Bind(look, modular);
+            binder.Appearance = modularAppearance;
+            return;
+        }
+
         var appearance = visual.gameObject.AddComponent<PlaceholderAppearanceRenderer>();
-        appearance.Bind(AppearanceCatalogSO.LoadOrCreate());
+        appearance.Bind(look);
         binder.Appearance = appearance;
     }
 

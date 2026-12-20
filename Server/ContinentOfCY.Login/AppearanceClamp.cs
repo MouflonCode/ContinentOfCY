@@ -11,6 +11,6 @@ public static class AppearanceClamp
         request.Skin = AppearanceLimits.ClampSkin(request.Skin);
         request.EyeColor = AppearanceLimits.ClampEyeColor(request.EyeColor);
         request.HairColor = AppearanceLimits.ClampHairColor(request.HairColor);
-        request.HairStyle = AppearanceLimits.ClampHairStyle(request.HairStyle);
+        request.HairStyle = AppearanceHairStyles.Clamp(request.Gender, request.HairStyle);
     }
 }

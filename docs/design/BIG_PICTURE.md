@@ -17,7 +17,7 @@ Continent Of CY is a Mu Online 97D-inspired MMORPG. Players hold the ground or c
 
 1. Log in.
 2. Choose a Game Server.
-3. Create or select a character. Create shows gender, skin, eye, hair color, and hair style options with a live 3D preview. Selecting a roster character previews that saved look.
+3. Create or select a character. Create shows gender, skin, eye, hair color, and hair styles on the Universal Base Characters bodies. Male styles are Buzz, Part, Long, and Beard. Female styles are Buzz, Part, Long, and Buns, with a sharp live 3D preview in an idle stance. The preview opens on an upper-body shot of the head and chest, which is also the farthest zoom. Drag the preview left or right to rotate, drag up or down to pan within the upper body, and scroll to zoom in on the face. Skin depth and undertone recolor the body toward the selected swatch without recoloring the underwear. The preview lights follow the camera so that skin stays readable from every angle. Eye color changes only the irises. Selecting a roster character previews that saved look.
 4. Enter the test map.
 5. Move, attack, and chat.
 

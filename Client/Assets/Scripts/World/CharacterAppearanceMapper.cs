@@ -1,3 +1,4 @@
+using ContinentOfCY.Shared.Appearance;
 using ContinentOfCY.Shared.Messages;
 
 public static class CharacterAppearanceMapper
@@ -19,7 +20,7 @@ public static class CharacterAppearanceMapper
         data.Skin = spawn.Skin;
         data.EyeColor = spawn.EyeColor;
         data.HairColor = spawn.HairColor;
-        data.HairStyle = spawn.HairStyle;
+        data.HairStyle = AppearanceHairStyles.Clamp(spawn.Gender, spawn.HairStyle);
         return data;
     }
 
@@ -30,7 +31,7 @@ public static class CharacterAppearanceMapper
         data.Skin = character.Skin;
         data.EyeColor = character.EyeColor;
         data.HairColor = character.HairColor;
-        data.HairStyle = character.HairStyle;
+        data.HairStyle = AppearanceHairStyles.Clamp(character.Gender, character.HairStyle);
         return data;
     }
 }

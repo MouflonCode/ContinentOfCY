@@ -1,5 +1,6 @@
 using ContinentOfCY.Persistence;
 using ContinentOfCY.Persistence.Entities;
+using ContinentOfCY.Shared.Appearance;
 using ContinentOfCY.Shared.Messages;
 using Microsoft.EntityFrameworkCore;
 
@@ -76,7 +77,7 @@ public sealed class CharacterDirectory
             Skin = entity.Skin,
             EyeColor = entity.EyeColor,
             HairColor = entity.HairColor,
-            HairStyle = entity.HairStyle,
+            HairStyle = AppearanceHairStyles.Clamp(entity.Gender, entity.HairStyle),
             Level = entity.Level,
             X = entity.X,
             Z = entity.Z

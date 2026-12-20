@@ -6,7 +6,7 @@ namespace ContinentOfCY.Shared.Appearance
         public const byte MaxSkin = 20;
         public const byte MaxEyeColor = 8;
         public const byte MaxHairColor = 4;
-        public const byte MaxHairStyle = 2;
+        public const byte MaxHairStyle = 4;
 
         public static byte ClampGender(byte value)
         {

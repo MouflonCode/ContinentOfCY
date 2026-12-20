@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47b4a0519e7fa5a42a3d4d53e0f469c0, type: 3}
+  m_Name: ModularAppearanceCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::ModularAppearanceCatalogSO
+  MaleBody: {fileID: 919132149155446097, guid: 38a6615b2c3f19245bfb19c6c861491d, type: 3}
+  FemaleBody: {fileID: 919132149155446097, guid: 5b67f507e0fe689468b5a8339f0a8b84, type: 3}
+  HairBuzzed: {fileID: 919132149155446097, guid: 998dbb4434e944b4aa676a25c7327238, type: 3}
+  HairBuzzedFemale: {fileID: 919132149155446097, guid: 60209b47572d2284284ef13f24b1f9ff, type: 3}
+  HairParted: {fileID: 919132149155446097, guid: 451bd53d0203dcf4892790c4125dfe25, type: 3}
+  HairLong: {fileID: 919132149155446097, guid: 050168014d8178c4ea3d8688e503459c, type: 3}
+  HairBuns: {fileID: 919132149155446097, guid: 48d02ba5cded6bb49872a7bbdb5fa739, type: 3}
+  HairBeard: {fileID: 919132149155446097, guid: 75d4aa24888364a43b6f9592efbbeca6, type: 3}
+  MaleLight: {fileID: 2800000, guid: d4a7183d6ffb79f4b92165633a1175b2, type: 3}
+  MaleDark: {fileID: 2800000, guid: 46dc9b24afdae5145af6599e06e802ab, type: 3}
+  FemaleLight: {fileID: 2800000, guid: d4e5f6dc2bc6b8344bddf8f6062c507b, type: 3}
+  FemaleDark: {fileID: 2800000, guid: bb5dd4a1c2e2a5441802b0ade7a61ae8, type: 3}
+  Idle: {fileID: 7994627924475153551, guid: be5098eee04099449854ca4c5b99b996, type: 3}

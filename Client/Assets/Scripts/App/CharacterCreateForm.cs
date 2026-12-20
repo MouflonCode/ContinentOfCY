@@ -1,4 +1,5 @@
 using System;
+using ContinentOfCY.Shared.Appearance;
 using ContinentOfCY.Shared.Messages;
 using UnityEngine;
 
@@ -39,6 +40,7 @@ public sealed class CharacterCreateForm
         }
 
         Appearance.Gender = (byte)gender;
+        Appearance.HairStyle = AppearanceHairStyles.Clamp(Appearance.Gender, Appearance.HairStyle);
         AppearanceChanged?.Invoke(Appearance);
     }
 
@@ -107,15 +109,13 @@ public sealed class CharacterCreateForm
 
     private void DrawHairStyle(GuiOrigin origin)
     {
-        var catalog = Catalog();
-        var names = catalog.HairStyleNames;
-        var style = GUI.Toolbar(new Rect(origin.X, origin.Y, FormWidth, 24), Appearance.HairStyle, names);
+        var style = CharacterHairStyleBar.Draw(origin, FormWidth, Appearance, Catalog().HairStyleNames);
         if (style == Appearance.HairStyle)
         {
             return;
         }
 
-        Appearance.HairStyle = (byte)style;
+        Appearance.HairStyle = style;
         AppearanceChanged?.Invoke(Appearance);
     }
 

@@ -119,11 +119,15 @@ public sealed class LoginView : MonoBehaviour
 
     private void DrawPreview()
     {
-        GUI.Box(new Rect(430, 90, 320, 500), "Preview");
+        var previewRect = new Rect(442, 118, 296, 456);
+        GUI.Box(new Rect(430, 90, 320, 520), "Preview");
         if (_preview != null && _preview.Texture != null)
         {
-            GUI.DrawTexture(new Rect(442, 118, 296, 456), _preview.Texture, ScaleMode.ScaleToFit, false);
+            GUI.DrawTexture(previewRect, _preview.Texture, ScaleMode.ScaleToFit, false);
+            _preview.HandleGui(previewRect);
         }
+
+        GUI.Label(new Rect(442, 578, 296, 18), "Drag to rotate/pan, scroll to zoom");
     }
 
     private void DrawEnter()

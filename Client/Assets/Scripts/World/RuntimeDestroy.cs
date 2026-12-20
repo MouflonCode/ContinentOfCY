@@ -17,4 +17,16 @@ public static class RuntimeDestroy
 
         Object.DestroyImmediate(target);
     }
+
+    public static void Retire(GameObject target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+
+        target.name = target.name + "Retired";
+        target.SetActive(false);
+        Kill(target);
+    }
 }

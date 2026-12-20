@@ -5,7 +5,7 @@ public static class AppearanceCatalogDefaults
     public const int SkinCount = SkinPalette.Count;
     public const int EyeCount = 9;
     public const int HairCount = 5;
-    public const int HairStyleCount = 3;
+    public const int HairStyleCount = 5;
     public const byte HeterochromiaIndex = 8;
 
     public static readonly string[] SkinDepthNames =
@@ -41,7 +41,7 @@ public static class AppearanceCatalogDefaults
     };
 
     public static readonly string[] HairNames = { "Black", "Brown", "Blonde", "Red", "White" };
-    public static readonly string[] HairStyleNames = { "Crop", "Long", "Tail" };
+    public static readonly string[] HairStyleNames = { "Buzz", "Part", "Long", "Buns", "Beard" };
 
     public static readonly Color[] SkinDepths =
     {

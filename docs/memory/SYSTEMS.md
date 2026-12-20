@@ -4,9 +4,9 @@
 
 - Login and Game Server processes
 - Shared binary protocol
-- Character create and enter world, with catalog swatches, hair style, and a live 3D appearance preview
+- Character create and enter world, with catalog swatches, gender hair styles, a sharp live 3D appearance preview with idle animation on the male and female bodies, an upper-body default shot, drag rotate, upper-body pan, face zoom, skin recolors that match the selected swatch and leave underwear gray, camera-following preview lights, and eye colors that paint only the irises
 - Client disconnect on close, and one live account session per Game Server
-- Player appearance from Gender, Skin, EyeColor, HairColor, and HairStyle on spawn, rendered on a character visual child
+- Player appearance from Gender, Skin, EyeColor, HairColor, and HairStyle on spawn, rendered on a character visual child with Universal Base Characters bodies and hair
 - Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
 - Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
@@ -46,9 +46,13 @@
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child
-- `Client/Assets/Scripts/World/PlaceholderAppearanceRenderer.cs`, `PlaceholderHairWigs.cs`, `AppearanceCatalogSO.cs`, and `CharacterAppearanceMapper.cs`: appearance bytes to placeholder bald body, eye pair, and wig styles
-- `Client/Assets/Scripts/App/CharacterCreatePreview.cs` and `CharacterCreateForm.cs`: face-on live create preview, wrapping catalog swatches, and hair style toolbar
-- `Shared/ContinentOfCY.Shared/Appearance/AppearanceLimits.cs`: shared Gender, Skin, EyeColor, HairColor, and HairStyle clamp limits
+- `Client/Assets/Art/UniversalBaseCharacters/`: CC0 Quaternius Universal Base Characters FBX bodies, hair, and textures
+- `Client/Assets/Art/UniversalAnimationLibrary/`: CC0 Quaternius Universal Animation Library Standard FBX, including `Armature|Idle_Loop`
+- `Client/Assets/Resources/ModularAppearanceCatalog.asset`: male and female bodies, Buzz / Part / Long / Buns / Beard hair, Light / Dark skin maps, and the create-preview idle clip
+- `Client/Assets/Scripts/World/ModularAppearanceRenderer.cs`, `ModularBodyMount.cs`, `ModularHairMount.cs`, `ModularBoneMap.cs`, `ModularLookTint.cs`, `ModularSkinMap.cs`, `ModularEyeMap.cs`, `ModularEyePixels.cs`, `ModularIrisDisk.cs`, `ModularIrisTally.cs`, `ModularIrisPaint.cs`, `ModularTextureRead.cs`, and `ModularAppearanceCatalogSO.cs`: modular skinned appearance, hair rebind, skin recolor toward the catalog swatch, eye/hair tints, underwear-preserving skin maps, and iris-only eye maps
+- `Client/Assets/Scripts/World/PlaceholderAppearanceRenderer.cs`, `PlaceholderHairWigs.cs`, `AppearanceCatalogSO.cs`, and `CharacterAppearanceMapper.cs`: placeholder fallback and appearance catalog mapping
+- `Client/Assets/Scripts/App/CharacterCreatePreview.cs`, `CharacterCreateOrbit.cs`, `CharacterCreateIdle.cs`, `CharacterCreateLights.cs`, `CharacterCreateForm.cs`, `CharacterHairStyleBar.cs`, and `CharacterHairStyleChoice.cs`: sharp upper-body live create preview with idle playback on the male and female bodies, camera-following key and fill lights, drag rotate, upper-body pan, face zoom, wrapping catalog swatches, and a gender-filtered hair style toolbar
+- `Shared/ContinentOfCY.Shared/Appearance/AppearanceLimits.cs` and `AppearanceHairStyles.cs`: shared Gender, Skin, EyeColor, HairColor, and HairStyle clamp limits, HairStyle 0-4, Buns female only, Beard male only
 - `Client/Assets/Scripts/World/SkinPalette.cs`: packs Fair-Deep skin depth and undertone into the Skin byte
 - `Client/Assets/Scripts/World/EquipmentLoadout.cs`, `CharacterSocketRig.cs`, and `ItemVisualCatalogSO.cs`: presentation loadout and slot sockets
 - `Client/Assets/Scripts/World/PlaceholderCharacterAnimPlayer.cs` and `CharacterAnimCatalogSO.cs`: skill AnimationKey playback seam
@@ -81,7 +85,7 @@
 - `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, and town versus field move rates
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, town versus field move rates, and gender hair-style clamps
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers, skip empty flushes, and one shared 1-second flush timeout
 - `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, `TickSample.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing, lag lines, and AOI, move, and flush breakdown
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples. In-network runs use `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`

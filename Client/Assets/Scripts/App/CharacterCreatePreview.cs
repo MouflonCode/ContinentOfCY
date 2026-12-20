@@ -1,13 +1,20 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public sealed class CharacterCreatePreview : MonoBehaviour
 {
     private const int PreviewLayer = 8;
+    private const int TextureWidth = 888;
+    private const int TextureHeight = 1368;
     private static readonly Vector3 PreviewOrigin = new Vector3(0f, -40f, 0f);
 
+    private readonly CharacterCreateOrbit _orbit = new CharacterCreateOrbit();
+    private readonly CharacterCreateIdle _idle = new CharacterCreateIdle();
+    private readonly CharacterCreateLights _lights = new CharacterCreateLights();
     private CharacterVisualBinder _binder;
     private Camera _camera;
     private RenderTexture _texture;
+    private RenderTexture _msaa;
     private int _savedMask;
     private bool _maskSaved;
     public CharacterAppearanceData Appearance { get; private set; }
@@ -18,6 +25,8 @@ public sealed class CharacterCreatePreview : MonoBehaviour
         Appearance = data;
         EnsureRig();
         _binder.ApplyAppearance(data);
+        SetLayer(_binder.gameObject, PreviewLayer);
+        BindIdle();
         enabled = true;
         gameObject.SetActive(true);
     }
@@ -25,6 +34,8 @@ public sealed class CharacterCreatePreview : MonoBehaviour
     public void Hide()
     {
         RestoreMainCamera();
+        _lights.RestoreWorld();
+        _orbit.StopDrag();
         enabled = false;
         if (_camera != null)
         {
@@ -32,23 +43,87 @@ public sealed class CharacterCreatePreview : MonoBehaviour
         }
     }
 
+    public void HandleGui(Rect rect)
+    {
+        if (!enabled)
+        {
+            return;
+        }
+
+        _orbit.HandleGui(rect);
+    }
+
+    private void LateUpdate()
+    {
+        _idle.Tick();
+        _orbit.Apply(_camera, PreviewOrigin);
+        _lights.Follow(_camera);
+    }
+
+    private void OnEnable()
+    {
+        RenderPipelineManager.endCameraRendering += OnEndCamera;
+    }
+
+    private void OnDisable()
+    {
+        RenderPipelineManager.endCameraRendering -= OnEndCamera;
+    }
+
     private void OnDestroy()
     {
         RestoreMainCamera();
+        _lights.RestoreWorld();
         ReleaseTexture();
+    }
+
+    private void OnEndCamera(ScriptableRenderContext context, Camera camera)
+    {
+        if (camera != _camera)
+        {
+            return;
+        }
+
+        ResolvePreview();
     }
 
     private void EnsureRig()
     {
-        if (_binder != null)
+        if (RigReady())
         {
             EnableCamera();
             return;
         }
 
+        ClearRig();
         CreateStage();
         CreateCamera();
         HideMainCameraLayer();
+    }
+
+    private bool RigReady()
+    {
+        return _binder != null && _binder.Appearance != null && _camera != null;
+    }
+
+    private void ClearRig()
+    {
+        DestroyChild("CreatePreviewRoot");
+        DestroyChild("CreatePreviewCamera");
+        DestroyChild("CreatePreviewLight");
+        DestroyChild("CreatePreviewFill");
+        _binder = null;
+        _camera = null;
+        ReleaseTexture();
+    }
+
+    private void DestroyChild(string name)
+    {
+        var child = transform.Find(name);
+        if (child != null)
+        {
+            RuntimeDestroy.Retire(child.gameObject);
+        }
     }
 
     private void CreateStage()
@@ -65,16 +140,54 @@ public sealed class CharacterCreatePreview : MonoBehaviour
     {
         var cameraObject = new GameObject("CreatePreviewCamera");
         cameraObject.transform.SetParent(transform, false);
-        cameraObject.transform.position = PreviewOrigin + new Vector3(0f, 1.35f, 2.4f);
-        cameraObject.transform.LookAt(PreviewOrigin + new Vector3(0f, 0.85f, 0.15f));
         _camera = cameraObject.AddComponent<Camera>();
         _camera.cullingMask = 1 << PreviewLayer;
         _camera.clearFlags = CameraClearFlags.SolidColor;
         _camera.backgroundColor = new Color(0.12f, 0.13f, 0.16f);
         _camera.nearClipPlane = 0.1f;
-        _texture = new RenderTexture(256, 320, 16);
-        _camera.targetTexture = _texture;
+        _camera.fieldOfView = 36f;
+        _camera.allowMSAA = true;
+        _orbit.Apply(_camera, PreviewOrigin);
+        CreateTexture();
+        _lights.Ensure(transform, PreviewLayer);
         EnableCamera();
+    }
+
+    private void CreateTexture()
+    {
+        _msaa = MakeTarget(4);
+        _texture = MakeTarget(1);
+        _camera.targetTexture = _msaa;
+    }
+
+    private static RenderTexture MakeTarget(int antiAliasing)
+    {
+        var texture = new RenderTexture(TextureWidth, TextureHeight, 24, RenderTextureFormat.ARGB32);
+        texture.antiAliasing = antiAliasing;
+        texture.filterMode = FilterMode.Bilinear;
+        texture.Create();
+        return texture;
+    }
+
+    private void ResolvePreview()
+    {
+        if (!CanResolve())
+        {
+            return;
+        }
+
+        Graphics.Blit(_msaa, _texture);
+    }
+
+    private bool CanResolve()
+    {
+        return _msaa != null && _texture != null && _camera != null && _camera.enabled;
+    }
+
+    private void BindIdle()
+    {
+        var modular = ModularAppearanceCatalogSO.Load();
+        _idle.Bind(_binder.transform, modular != null ? modular.Idle : null);
     }
 
     private void EnableCamera()
@@ -85,6 +198,7 @@ public sealed class CharacterCreatePreview : MonoBehaviour
         }
 
         HideMainCameraLayer();
+        _lights.Ensure(transform, PreviewLayer);
     }
 
     private void HideMainCameraLayer()
@@ -116,14 +230,20 @@ public sealed class CharacterCreatePreview : MonoBehaviour
 
     private void ReleaseTexture()
     {
-        if (_texture == null)
+        Release(ref _msaa);
+        Release(ref _texture);
+    }
+
+    private static void Release(ref RenderTexture texture)
+    {
+        if (texture == null)
         {
             return;
         }
 
-        _texture.Release();
-        Destroy(_texture);
-        _texture = null;
+        texture.Release();
+        Destroy(texture);
+        texture = null;
     }
 
     private static void SetLayer(GameObject root, int layer)

@@ -105,6 +105,8 @@ MonoBehaviour:
   - Red
   - White
   HairStyleNames:
-  - Crop
+  - Buzz
+  - Part
   - Long
-  - Tail
+  - Buns
+  - Beard

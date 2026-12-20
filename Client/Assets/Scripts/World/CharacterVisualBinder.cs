@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class CharacterVisualBinder : MonoBehaviour
 {
-    public PlaceholderAppearanceRenderer Appearance;
+    public ICharacterAppearanceRenderer Appearance;
     public CharacterSocketRig Sockets;
     public PlaceholderCharacterAnimPlayer Anim;
     public CharacterAppearanceData AppearanceData;
