@@ -25,6 +25,7 @@ public sealed class GameBootstrap : MonoBehaviour
 
     private async void Start()
     {
+        FramePacing.Apply();
         BuildScene();
         BindUi();
         BindRouters();

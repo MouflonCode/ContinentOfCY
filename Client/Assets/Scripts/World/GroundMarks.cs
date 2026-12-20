@@ -4,7 +4,7 @@ public static class GroundMarks
 {
     private const float MapBound = 100f;
     private const float GridStep = 10f;
-    private const float LineWidth = 0.18f;
+    private const float LineWidth = 0.32f;
     private const float LineHeight = 0.04f;
     private static readonly Color LineColor = new Color(0.22f, 0.28f, 0.18f);
     private static readonly Color OriginColor = new Color(0.85f, 0.75f, 0.25f);

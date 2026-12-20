@@ -26,7 +26,7 @@
 - Floating damage numbers above the target when the local player deals or takes a hit
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
-- Follow camera that always tracks the character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom
+- Follow camera that always tracks the character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom. Client start enables vsync, and the PC pipeline uses 4x MSAA so camera-follow walking stays even on the placeholder grid
 - Local Game Server chat
 - Headless stress clients
 - Per-session outbound buffers and one batched flush per Game Server tick
@@ -69,6 +69,7 @@
 - `Server/ContinentOfCY.Game/JoinService.cs` and `JoinTicket.cs`: consume the enter ticket and keep the account id for session replace
 - `Server/ContinentOfCY.Game/SessionExit.cs`: leave, save position, and replace a leftover account or character session
 - `Client/Assets/Scripts/App/GameBootstrap.cs`: closes Login and Game Server sockets when the client is destroyed or quit
+- `Client/Assets/Scripts/App/FramePacing.cs`: caps the client at 60 and enables vsync so movement presentation stays even. Builds use the monitor refresh because vsync ignores the cap
 - `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
@@ -91,7 +92,7 @@
 - `Server/ContinentOfCY.Game/ObserverBook.cs`, `MoveRelay.cs`, `AoiCrowd.cs`, `AoiTownSwap.cs`, `TownSwapPick.cs`, `KnownPlayers.cs`, and `CrowdLimits.cs`: reverse observers, tick-bind lock-pin snapshots, town 8-unit and field 16-unit full-rate moves, town enter 22 / leave 26, 10 Hz far moves, the town-only 64-player visibility cap, and the closer-player swap when town slots are full
 - `Server/ContinentOfCY.Game/Interest.cs`: field and monster enter radius 40, leave radius 46, per-target town radii, and hash cell size 10
 - `start-game-server.bat`: starts an extra Game Server from the existing `continentofcy-game` image
-- `Client/Assets/Scripts/World/GroundMarks.cs`: grid and posts that make movement visible on the large test map
+- `Client/Assets/Scripts/World/GroundMarks.cs`: thicker 10-unit grid and posts that make movement visible on the large test map
 - `Client/Assets/Scripts/World/PlaceholderTown.cs`: cheap pad and gold border for the Shared town bounds
 - `Client/Assets/Scripts/World/PlaceholderWalls.cs`: placeholder cubes for the Shared obstacle boxes
 - `Client/Assets/Scripts/World/GroundGoal.cs` and `LocalChase.cs`: wall clicks snap to the nearest open cell, and local chase predicts the same firing stand as the Game Server

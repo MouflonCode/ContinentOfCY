@@ -13,6 +13,7 @@ namespace ContinentOfCY.Shared.Net
         private readonly NetworkStream _stream;
         private readonly byte[] _receiveBuffer = new byte[8192];
         private readonly List<byte> _pending = new List<byte>(8192);
+        private byte[] _decodeBuffer = new byte[8192];
         private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
         private bool _disposed;
 
@@ -108,14 +109,24 @@ namespace ContinentOfCY.Shared.Net
                 return false;
             }
 
-            var buffer = _pending.ToArray();
-            if (!PacketCodec.TryDecode(buffer, 0, buffer.Length, out frame, out var consumed))
+            CopyPending();
+            if (!PacketCodec.TryDecode(_decodeBuffer, 0, _pending.Count, out frame, out var consumed))
             {
                 return false;
             }
 
             _pending.RemoveRange(0, consumed);
             return true;
+        }
+
+        private void CopyPending()
+        {
+            if (_decodeBuffer.Length < _pending.Count)
+            {
+                _decodeBuffer = new byte[_pending.Count];
+            }
+
+            _pending.CopyTo(_decodeBuffer);
         }
     }
 }
