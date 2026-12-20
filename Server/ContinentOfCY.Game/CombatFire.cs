@@ -9,17 +9,20 @@ public sealed class CombatFire
     private readonly PresenceService _presence;
     private readonly AggroService _aggro;
     private readonly CombatDelivery _delivery;
+    private readonly ICombatRoll _roll;
 
     public CombatFire(
         CombatSettings settings,
         PresenceService presence,
         AggroService aggro,
-        CombatDelivery delivery)
+        CombatDelivery delivery,
+        ICombatRoll? roll = null)
     {
         _settings = settings;
         _presence = presence;
         _aggro = aggro;
         _delivery = delivery;
+        _roll = roll ?? CombatRoll.Shared;
     }
 
     public bool TryFire(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatTick tick)
@@ -82,6 +85,6 @@ public sealed class CombatFire
 
     private CombatApply Apply(CombatTick tick)
     {
-        return new CombatApply(_presence, _aggro, _delivery.Grid, tick.NowMs);
+        return new CombatApply(_presence, _aggro, _delivery.Grid, tick.NowMs, _roll);
     }
 }

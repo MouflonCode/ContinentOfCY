@@ -33,11 +33,21 @@ public static class CombatTextMapper
 
     private static CombatTextRequest Dealt(CombatEvent combat, Transform target)
     {
+        if (combat.Damage <= 0)
+        {
+            return Miss(target);
+        }
+
         return new CombatTextRequest(CombatTextHead.Position(target), combat.Damage, DamageType.Normal, target);
     }
 
     private static CombatTextRequest Taken(CombatEvent combat, Transform target)
     {
+        if (combat.Damage <= 0)
+        {
+            return Miss(target);
+        }
+
         return new CombatTextRequest(CombatTextHead.Position(target), combat.Damage, DamageType.Incoming, target);
     }
 }

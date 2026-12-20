@@ -7,14 +7,12 @@ public static class CombatHit
 {
     public static CombatEvent? TryApply(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
     {
-        var damage = CombatResolver.TryHit(attacker, target, skill, apply);
-        if (damage == null)
+        if (!CombatResolver.CanStrike(attacker, target, skill.Range, apply.Grid))
         {
             return null;
         }
 
-        Note(attacker, target, apply);
-        return Event(attacker, target, skill.Id, damage.Value);
+        return Land(attacker, target, skill, apply);
     }
 
     public static CombatEvent? TryLand(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
@@ -24,14 +22,12 @@ public static class CombatHit
 
     public static CombatEvent? TryDamage(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
     {
-        var damage = CombatResolver.TryDamage(target, skill.Damage);
-        if (damage == null)
+        if (!CombatResolver.CanHurt(target))
         {
             return null;
         }
 
-        Note(attacker, target, apply);
-        return Event(attacker, target, skill.Id, damage.Value);
+        return Land(attacker, target, skill, apply);
     }
 
     public static CombatEvent Event(WorldEntity attacker, WorldEntity target, int skillId, int damage)
@@ -45,6 +41,41 @@ public static class CombatHit
             SkillId = skillId
         };
     }
+
+    private static CombatEvent? Land(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
+    {
+        var amount = PvmStrike.Resolve(attacker, target, skill, apply.Roll);
+        if (amount < 1)
+        {
+            return Miss(attacker, target, skill, apply);
+        }
+
+        return Hurt(new CombatLand(attacker, target, skill, apply), amount);
+    }
+
+    private static CombatEvent Miss(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
+    {
+        apply.Aggro.NoteHit(target, attacker);
+        return Event(attacker, target, skill.Id, 0);
+    }
+
+    private static CombatEvent? Hurt(CombatLand land, int amount)
+    {
+        var damage = CombatResolver.TryDamage(land.Target, amount);
+        if (damage == null)
+        {
+            return null;
+        }
+
+        Note(land.Attacker, land.Target, land.Apply);
+        return Event(land.Attacker, land.Target, land.Skill.Id, damage.Value);
+    }
+
+    private readonly record struct CombatLand(
+        WorldEntity Attacker,
+        WorldEntity Target,
+        SkillDef Skill,
+        CombatApply Apply);
 
     private static void Note(WorldEntity attacker, WorldEntity target, CombatApply apply)
     {

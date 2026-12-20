@@ -12,8 +12,8 @@ Show Mu-like combat results above the target so hits are readable without watchi
 - Numbers follow the living target, rise while they fade, and hold full opacity for the first part of their life.
 - Rapid multi-hits jitter so they do not stack on one pixel.
 - The Game Server stays authoritative. The client only presents combat results it already receives.
-- Miss text is supported by the client. Combat still always hits, so Miss does not appear until accuracy, agility, or item options can cause a miss.
+- A missed player attack shows Miss above the monster. A missed swing still spends cooldown and deals no damage.
 
 ## Slice status
 
-Implemented for dealt and taken damage. Crit, Magic, Heal, DoT, Immune, and Miss styles exist for later combat outcomes.
+Implemented for dealt damage, taken damage, and PvM misses. Crit, Magic, Heal, DoT, and Immune styles exist for later combat outcomes.

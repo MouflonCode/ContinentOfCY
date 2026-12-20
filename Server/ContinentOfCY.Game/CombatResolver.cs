@@ -8,16 +8,6 @@ public static class CombatResolver
     public const float AttackRange = 2.5f;
     public const int BasicDamage = 12;
 
-    public static int? TryHit(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatApply apply)
-    {
-        if (!CanStrike(attacker, target, skill.Range, apply.Grid))
-        {
-            return null;
-        }
-
-        return Apply(target, skill.Damage);
-    }
-
     public static int? TryDamage(WorldEntity target, int amount)
     {
         if (!CanHurt(target))

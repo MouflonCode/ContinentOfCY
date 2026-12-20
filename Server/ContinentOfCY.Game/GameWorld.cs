@@ -293,6 +293,7 @@ public sealed class GameWorld
             SpawnZ = open.Z,
             Hp = 100,
             MaxHp = 100,
+            AttackRate = PlayerCombatRates.DefaultAttackRate,
             MoveSpeed = MovementTicker.Speed,
             Present = true,
             Gender = character.Gender,

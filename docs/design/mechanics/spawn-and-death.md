@@ -9,7 +9,7 @@ Make monster death and return visible, keep that lifecycle reusable for later en
 - The Game Server owns spawn, death, unspawn, and respawn. Clients only present what the server broadcasts.
 - When a monster reaches 0 HP, it dies in place. The body stays visible for the death linger so the kill can be seen.
 - After the linger, the Game Server unspawns the body with `EntityDespawn`.
-- After the respawn delay, counted from death, the monster spawns again at its spawn point with full HP using `EntitySpawn`.
+- After the respawn delay, counted from death, the monster spawns again at its spawn point with full HP and full MP using `EntitySpawn`.
 - Spawn points, counts, and enemy attributes come from the Game Server spawn file. See [Enemy spawns](enemy-spawns.md).
 - Default timings are 2000 ms linger and 5000 ms respawn. Game Servers read `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`. Respawn delay cannot be shorter than linger.
 - Dead or unspawned monsters cannot be targeted or damaged.

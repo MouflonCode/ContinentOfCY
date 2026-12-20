@@ -27,9 +27,16 @@ public static class EnemyFactory
             MoveSpeed = spawn.Enemy.MoveSpeed,
             Hp = spawn.Enemy.MaxHp,
             MaxHp = spawn.Enemy.MaxHp,
+            Mp = spawn.Enemy.MaxMp,
+            MaxMp = spawn.Enemy.MaxMp,
             Level = spawn.Enemy.Level,
             BaseAttack = spawn.Enemy.BaseAttack,
             DamageRate = spawn.Enemy.DamageRate,
+            Defense = spawn.Enemy.Defense,
+            DefenseRate = spawn.Enemy.DefenseRate,
+            MagicDefense = spawn.Enemy.MagicDefense,
+            ItemRate = spawn.Enemy.ItemRate,
+            MoneyRate = spawn.Enemy.MoneyRate,
             Present = true
         };
     }

@@ -61,6 +61,7 @@ public static class PresenceTicker
     private static void Restore(WorldEntity entity)
     {
         entity.Hp = entity.MaxHp;
+        entity.Mp = entity.MaxMp;
         entity.X = entity.SpawnX;
         entity.Z = entity.SpawnZ;
         entity.DestX = entity.SpawnX;

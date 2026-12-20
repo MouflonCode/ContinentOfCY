@@ -14,12 +14,14 @@ internal sealed class CrowdLoop
         var aggro = new AggroService(scene.World, roam, settings, chasePath);
         var presence = new PresenceService(scene.World, new PresenceSettings(2000, 5000), roam, aggro);
         var playerMoves = new PlayerMoveService(scene.World, new PathFinder(grid));
-        var projectiles = new ProjectileService(scene.World, presence, aggro, grid);
+        var roll = AlwaysHitRoll.Instance;
+        var projectiles = new ProjectileService(scene.World, presence, aggro, grid, roll);
         var fire = new CombatFire(
             settings,
             presence,
             aggro,
-            new CombatDelivery(projectiles, new LineFire(scene.World, grid, presence, aggro), grid));
+            new CombatDelivery(projectiles, new LineFire(scene.World, grid, presence, aggro, roll), grid),
+            roll);
         var combat = new PlayerCombatService(scene.World, scene.World.Locks, fire, new CombatChase(scene.World, chasePath));
         var movers = new WorldMovers(aggro, roam, playerMoves, combat, projectiles);
         Loop = new GameLoop(scene.World, scene.Broadcaster, presence, movers, scene.Aoi);

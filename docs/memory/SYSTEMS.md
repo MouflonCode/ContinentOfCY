@@ -11,13 +11,13 @@
 - Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
 - Hold-to-move and click-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. A left click and release, or a ground tap, keeps walking to that coordinate until arrival. Releasing the mobile Move stick stops the walk. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering.
-- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire. The lock ends when the target dies or leaves view, and a later respawn does not resume chase.
+- Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire. PvM hits roll Attack Success Rate against Defense Rate or Magic Defense, then subtract Defense. A miss shows Miss and deals no damage. The lock ends when the target dies or leaves view, and a later respawn does not resume chase.
 - Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
 - Player death at 0 HP, nearby death animation, and a full-health return to a random walkable town point after `DEATH_LINGER_MS`
-- Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
+- Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes including max MP, Defense, Defense Rate, Magic Defense, Item Rate, and Money Rate
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
 - Monster aggro, chase, melee swings, leash, and return to spawn. Chase and return steer directly while the straight line is walkable, otherwise they pathfind around walls.
 - Event-driven spatial-hash Area of Interest with 10-unit cells, enter and leave spawn/despawn, town enter 22 / leave 26, field and monster enter 40 / leave 46, a 64-player town visibility cap, reverse observer lists, 8-unit town full-rate moves, 16-unit field full-rate moves, 10 Hz far-move replication, a closer-player swap when town slots are full, a per-sync entity and lock-pin snapshot, cell-shared wake and tick enter scans, wake radius that follows the moving body, and a 2-tick enter rebuild
@@ -55,11 +55,11 @@
 - `Client/Assets/Scripts/App/PresentationTester.cs`: Play Mode appearance, loadout, stance, and animation-key checks
 - `Shared/ContinentOfCY.Shared/Equipment/`: reusable equipment slot ids and placeholder visual item ids
 - `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for click and hover
-- `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, range helpers, facing cone and turn, sight checks, firing-stand search, and line-cast helpers
+- `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, range helpers, facing cone and turn, sight checks, firing-stand search, line-cast helpers, and PvM hit-rate rolls
 - `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
 - `Server/ContinentOfCY.Game/PlayerCombatService.cs` and `CombatAim.cs`: combat lock, chase-to-range, turn-to-target, and skill fire
 - `Server/ContinentOfCY.Game/CombatChase.cs` and `ChasePath.cs`: firing-stand chase and wall-aware steering
-- `Server/ContinentOfCY.Game/CombatFire.cs`, `ProjectileService.cs`, and `LineFire.cs`: melee delivery, projectile launch, delayed hit, and line-skill path hits
+- `Server/ContinentOfCY.Game/CombatFire.cs`, `ProjectileService.cs`, `LineFire.cs`, and `PvmStrike.cs`: melee delivery, projectile launch, delayed hit, line-skill path hits, PvM hit chance, and Defense subtraction
 - `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
 - `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn, plus player death linger
 - `Server/ContinentOfCY.Game/PlayerDeathService.cs`, `PlayerDeathTicker.cs`, `PlayerDeath.cs`, `HitDeaths.cs`, and `PlayerRespawnBroadcast.cs`: player death, town safe-area return, and nearby spawn refresh
@@ -74,14 +74,14 @@
 - `Client/Assets/Scripts/App/GameBootstrap.cs`: closes Login and Game Server sockets when the client is destroyed or quit
 - `Client/Assets/Scripts/App/LocalLifeView.cs`: local HP HUD, death input hold, and spawn restore after a safe-area return
 - `Client/Assets/Scripts/App/FramePacing.cs`: caps the client at 60 and enables vsync so movement presentation stays even. Builds use the monitor refresh because vsync ignores the cap
-- `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes
+- `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes including max MP, Defense, Defense Rate, Magic Defense, Item Rate, and Money Rate
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Shared/ContinentOfCY.Shared/World/TownBounds.cs`: shared placeholder town square, X and Z from `-24` to `24`
 - `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, and town versus field move rates
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, and town versus field move rates
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers, skip empty flushes, and one shared 1-second flush timeout
 - `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, `TickSample.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing, lag lines, and AOI, move, and flush breakdown
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples. In-network runs use `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`

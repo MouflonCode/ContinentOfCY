@@ -17,6 +17,11 @@ internal sealed class CombatWorld
     private long _nowMs = 1000;
 
     public CombatWorld()
+        : this(AlwaysHitRoll.Instance)
+    {
+    }
+
+    public CombatWorld(ICombatRoll roll)
     {
         World = new GameWorld(Catalog());
         var grid = new WalkGrid();
@@ -25,8 +30,13 @@ internal sealed class CombatWorld
         var chasePath = new ChasePath(grid, new PathFinder(grid));
         var aggro = new AggroService(World, roam, settings, chasePath);
         var presence = new PresenceService(World, new PresenceSettings(2000, 5000), roam, aggro);
-        _projectiles = new ProjectileService(World, presence, aggro, grid);
-        var fire = new CombatFire(settings, presence, aggro, new CombatDelivery(_projectiles, new LineFire(World, grid, presence, aggro), grid));
+        _projectiles = new ProjectileService(World, presence, aggro, grid, roll);
+        var fire = new CombatFire(
+            settings,
+            presence,
+            aggro,
+            new CombatDelivery(_projectiles, new LineFire(World, grid, presence, aggro, roll), grid),
+            roll);
         Combat = new PlayerCombatService(World, World.Locks, fire, new CombatChase(World, chasePath));
         _moves = new PlayerMoveService(World, new PathFinder(grid));
         Dummy = World.Find(SpawnLimits.FirstMonsterId)!;

@@ -10,14 +10,21 @@ public sealed class ProjectileService
     private readonly PresenceService _presence;
     private readonly AggroService _aggro;
     private readonly WalkGrid _grid;
+    private readonly ICombatRoll _roll;
     private readonly List<ProjectileShot> _shots = new();
 
-    public ProjectileService(GameWorld world, PresenceService presence, AggroService aggro, WalkGrid grid)
+    public ProjectileService(
+        GameWorld world,
+        PresenceService presence,
+        AggroService aggro,
+        WalkGrid grid,
+        ICombatRoll? roll = null)
     {
         _world = world;
         _presence = presence;
         _aggro = aggro;
         _grid = grid;
+        _roll = roll ?? CombatRoll.Shared;
     }
 
     public void Add(ProjectileShot shot)
@@ -51,7 +58,7 @@ public sealed class ProjectileService
             return;
         }
 
-        var hit = CombatHit.TryLand(attacker, target, skill, new CombatApply(_presence, _aggro, _grid, nowMs));
+        var hit = CombatHit.TryLand(attacker, target, skill, new CombatApply(_presence, _aggro, _grid, nowMs, _roll));
         if (hit != null)
         {
             hits.Add(hit);

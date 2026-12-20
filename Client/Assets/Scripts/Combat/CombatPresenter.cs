@@ -36,7 +36,10 @@ public sealed class CombatPresenter : MonoBehaviour
         }
 
         PlayActor(combat.AttackerId, skill);
-        FlashMelee(combat.TargetId, skill.VfxKey);
+        if (combat.Damage > 0)
+        {
+            FlashMelee(combat.TargetId, skill.VfxKey);
+        }
     }
 
     private void PlayActor(int attackerId, SkillDef skill)

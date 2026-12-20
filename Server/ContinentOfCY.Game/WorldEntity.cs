@@ -20,9 +20,17 @@ public sealed class WorldEntity
     public float MoveSpeed { get; set; }
     public int Hp { get; set; }
     public int MaxHp { get; set; }
+    public int Mp { get; set; }
+    public int MaxMp { get; set; }
     public int Level { get; set; }
     public int BaseAttack { get; set; }
     public float DamageRate { get; set; }
+    public int Defense { get; set; }
+    public int DefenseRate { get; set; }
+    public int MagicDefense { get; set; }
+    public float ItemRate { get; set; }
+    public float MoneyRate { get; set; }
+    public int AttackRate { get; set; }
     public bool Present { get; set; }
     public long DiedAtMs { get; set; }
     public byte Gender { get; set; }

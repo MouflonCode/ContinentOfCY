@@ -295,7 +295,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _life.ApplyCombat(combat);
         _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
         ShowCombatText(combat);
-        _hud.AddLine($"Hit {combat.TargetId} for {combat.Damage}");
+        _hud.AddLine(CombatLine(combat));
         _combat.PlayHit(combat);
     }
 
@@ -322,6 +322,16 @@ public sealed class GameBootstrap : MonoBehaviour
         }
 
         _input.DropLockIfTarget(combat.TargetId);
+    }
+
+    private static string CombatLine(CombatEvent combat)
+    {
+        if (combat.Damage <= 0)
+        {
+            return "Miss " + combat.TargetId;
+        }
+
+        return "Hit " + combat.TargetId + " for " + combat.Damage;
     }
 
     private static int JoinCooldownMs(JoinWorldResponse response)

@@ -9,7 +9,7 @@ Let monsters notice a nearby player, close in, and attack, then drop the chase a
 - Each spawn enemy sets `aggroRadius`, `leashRadius`, `homeRadius`, and `moveSpeed`. Omitted values use defaults: aggro 6, leash 12, home 16, and move speed 3.5. Players walk at 6, so a default dummy is slower than the player.
 - A living idle monster aggroes the nearest living player within its `aggroRadius`. `aggroRadius` cannot exceed the Area of Interest enter radius of 40.
 - `leashRadius` must be at least `aggroRadius`. `homeRadius` must be at least `leashRadius`.
-- Hitting a monster also pulls it onto the attacker when that player is within that monster's leash range. A monster that is already walking home ignores new pulls until it arrives.
+- Hitting a monster, including a miss, also pulls it onto the attacker when that player is within that monster's leash range. A monster that is already walking home ignores new pulls until it arrives.
 - While chasing, the monster walks toward the player's current position at its `moveSpeed`. Direct steering stays on while the straight line is walkable. If a wall blocks that line, the monster pathfinds with the same budgeted walk-grid search used for roaming.
 - When the monster is within melee range and has line of sight, it stops, turns toward the player, and swings on the same attack cooldown as players. A swing waits until the monster is facing the player. A thin wall blocks the swing. Damage is `baseAttack * damageRate` from the spawn file, at least 1 when that product is positive.
 - Player HP can reach 0. A dead player is no longer a living target, so chasing monsters drop and return. Death and the safe-area return follow [Spawn and death](spawn-and-death.md).

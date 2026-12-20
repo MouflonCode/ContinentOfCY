@@ -10,15 +10,22 @@ public sealed class LineFire
     private readonly WalkGrid _grid;
     private readonly PresenceService _presence;
     private readonly AggroService _aggro;
+    private readonly ICombatRoll _roll;
     private readonly List<int> _nearby = new();
     private readonly List<LineCandidate> _hits = new();
 
-    public LineFire(GameWorld world, WalkGrid grid, PresenceService presence, AggroService aggro)
+    public LineFire(
+        GameWorld world,
+        WalkGrid grid,
+        PresenceService presence,
+        AggroService aggro,
+        ICombatRoll? roll = null)
     {
         _world = world;
         _grid = grid;
         _presence = presence;
         _aggro = aggro;
+        _roll = roll ?? CombatRoll.Shared;
     }
 
     public void Strike(WorldEntity attacker, WorldEntity target, SkillDef skill, CombatTick tick)
@@ -61,7 +68,7 @@ public sealed class LineFire
     private void Apply(LineSweep sweep, CombatTick tick)
     {
         var pierce = sweep.Skill.Pierce < 1 ? 1 : sweep.Skill.Pierce;
-        var apply = new CombatApply(_presence, _aggro, _grid, tick.NowMs);
+        var apply = new CombatApply(_presence, _aggro, _grid, tick.NowMs, _roll);
         for (var i = 0; i < _hits.Count && i < pierce; i++)
         {
             HitOne(sweep, _hits[i].Monster, apply, tick);
