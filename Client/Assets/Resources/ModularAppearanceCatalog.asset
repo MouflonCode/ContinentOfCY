@@ -14,9 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ModularAppearanceCatalogSO
   MaleBody: {fileID: 919132149155446097, guid: 38a6615b2c3f19245bfb19c6c861491d, type: 3}
   FemaleBody: {fileID: 919132149155446097, guid: 5b67f507e0fe689468b5a8339f0a8b84, type: 3}
+  MaleHead: {fileID: 4300000, guid: f6f3952c16da4d44bb958ad44249fe94, type: 2}
+  FemaleHead: {fileID: 4300000, guid: ded30f7a679904145a7f83a31fb6f7f5, type: 2}
+  MaleOutfit: {fileID: 919132149155446097, guid: 34a27d61bec1c38459455dd05b86965c, type: 3}
+  FemaleOutfit: {fileID: 919132149155446097, guid: 134dc25be8ddae448b82fc72494d74f8, type: 3}
   HairBuzzed: {fileID: 919132149155446097, guid: 998dbb4434e944b4aa676a25c7327238, type: 3}
-  HairBuzzedFemale: {fileID: 919132149155446097, guid: 60209b47572d2284284ef13f24b1f9ff, type: 3}
+  HairBuzzedFemale: {fileID: 1314980405440012101, guid: c6de4a09133aa6146ae3b3ad6ffa271f, type: 3}
   HairParted: {fileID: 919132149155446097, guid: 451bd53d0203dcf4892790c4125dfe25, type: 3}
+  HairPartedFemale: {fileID: 4632315618803347459, guid: 0967b6f3896631540a7581e9e06f834f, type: 3}
   HairLong: {fileID: 919132149155446097, guid: 050168014d8178c4ea3d8688e503459c, type: 3}
   HairBuns: {fileID: 919132149155446097, guid: 48d02ba5cded6bb49872a7bbdb5fa739, type: 3}
   HairBeard: {fileID: 919132149155446097, guid: 75d4aa24888364a43b6f9592efbbeca6, type: 3}
@@ -24,6 +29,8 @@ MonoBehaviour:
   MaleDark: {fileID: 2800000, guid: 46dc9b24afdae5145af6599e06e802ab, type: 3}
   FemaleLight: {fileID: 2800000, guid: d4e5f6dc2bc6b8344bddf8f6062c507b, type: 3}
   FemaleDark: {fileID: 2800000, guid: bb5dd4a1c2e2a5441802b0ade7a61ae8, type: 3}
+  MaleOutfitSkin: {fileID: 2800000, guid: 3b1aaef8641b30f48b043ee62ad5b4fc, type: 3}
+  FemaleOutfitSkin: {fileID: 2800000, guid: 5ca3b29256e70694ea1b4d2345ae2673, type: 3}
   Idle: {fileID: 7994627924475153551, guid: be5098eee04099449854ca4c5b99b996, type: 3}
   Walk: {fileID: -7003542030617561338, guid: be5098eee04099449854ca4c5b99b996, type: 3}
   Run: {fileID: -8815886378510225334, guid: be5098eee04099449854ca4c5b99b996, type: 3}

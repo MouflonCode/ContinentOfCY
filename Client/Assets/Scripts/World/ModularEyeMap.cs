@@ -35,7 +35,21 @@ public static class ModularEyeMap
             return null;
         }
 
-        return eyes.sharedMaterial.mainTexture;
+        return Map(eyes.sharedMaterial);
+    }
+
+    private static Texture Map(Material material)
+    {
+        if (material.HasProperty("_BaseMap"))
+        {
+            var mapped = material.GetTexture("_BaseMap");
+            if (mapped != null)
+            {
+                return mapped;
+            }
+        }
+
+        return material.mainTexture;
     }
 
     private static Texture2D Bake(Texture source, Color iris)

@@ -8,9 +8,14 @@ public sealed class ModularAppearanceCatalogSO : ScriptableObject
 
     public GameObject MaleBody;
     public GameObject FemaleBody;
+    public Mesh MaleHead;
+    public Mesh FemaleHead;
+    public GameObject MaleOutfit;
+    public GameObject FemaleOutfit;
     public GameObject HairBuzzed;
     public GameObject HairBuzzedFemale;
     public GameObject HairParted;
+    public GameObject HairPartedFemale;
     public GameObject HairLong;
     public GameObject HairBuns;
     public GameObject HairBeard;
@@ -18,6 +23,8 @@ public sealed class ModularAppearanceCatalogSO : ScriptableObject
     public Texture MaleDark;
     public Texture FemaleLight;
     public Texture FemaleDark;
+    public Texture MaleOutfitSkin;
+    public Texture FemaleOutfitSkin;
     public AnimationClip Idle;
     public AnimationClip Walk;
     public AnimationClip Run;
@@ -32,9 +39,29 @@ public sealed class ModularAppearanceCatalogSO : ScriptableObject
         return MaleBody != null && FemaleBody != null;
     }
 
+    public bool HasOutfits()
+    {
+        return MaleOutfit != null && FemaleOutfit != null && MaleHead != null && FemaleHead != null;
+    }
+
     public GameObject Body(byte gender)
     {
         return gender == 1 ? FemaleBody : MaleBody;
+    }
+
+    public Mesh Head(byte gender)
+    {
+        return gender == 1 ? FemaleHead : MaleHead;
+    }
+
+    public GameObject Outfit(byte gender)
+    {
+        return gender == 1 ? FemaleOutfit : MaleOutfit;
+    }
+
+    public Texture OutfitSkin(byte gender)
+    {
+        return gender == 1 ? FemaleOutfitSkin : MaleOutfitSkin;
     }
 
     public GameObject Hair(byte gender, byte style)
@@ -42,7 +69,7 @@ public sealed class ModularAppearanceCatalogSO : ScriptableObject
         style = AppearanceHairStyles.Clamp(gender, style);
         if (style == 1)
         {
-            return HairParted;
+            return PartHair(gender);
         }
 
         if (style == 2)
@@ -61,6 +88,16 @@ public sealed class ModularAppearanceCatalogSO : ScriptableObject
         }
 
         return gender == 1 ? HairBuzzedFemale : HairBuzzed;
+    }
+
+    private GameObject PartHair(byte gender)
+    {
+        if (gender == 1 && HairPartedFemale != null)
+        {
+            return HairPartedFemale;
+        }
+
+        return HairParted;
     }
 
     public Texture SkinMap(byte gender, byte skin)

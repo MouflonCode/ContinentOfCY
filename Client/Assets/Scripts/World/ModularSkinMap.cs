@@ -20,6 +20,25 @@ public static class ModularSkinMap
         return baked;
     }
 
+    public static Texture OutfitFor(ModularAppearanceCatalogSO modular, byte gender, byte skin, Color tint)
+    {
+        var map = modular.OutfitSkin(gender);
+        if (map == null)
+        {
+            return null;
+        }
+
+        var key = 1024 + gender * 32 + skin;
+        if (TryGet(key, out var cached))
+        {
+            return cached;
+        }
+
+        var baked = BakeMap(map, map, tint);
+        Cache[key] = baked;
+        return baked;
+    }
+
     private static bool TryGet(int key, out Texture2D cached)
     {
         return Cache.TryGetValue(key, out cached) && cached != null;
@@ -27,8 +46,11 @@ public static class ModularSkinMap
 
     private static Texture2D Bake(ModularAppearanceCatalogSO modular, byte gender, byte skin, Color tint)
     {
-        var clothMap = ClothMap(modular, gender);
-        var skinMap = modular.SkinMap(gender, skin);
+        return BakeMap(ClothMap(modular, gender), modular.SkinMap(gender, skin), tint);
+    }
+
+    private static Texture2D BakeMap(Texture clothMap, Texture skinMap, Color tint)
+    {
         var cloth = ModularTextureRead.Pixels(clothMap, out var width, out var height);
         var body = ModularTextureRead.Pixels(skinMap, out _, out _);
         Paint(body, cloth, tint);

@@ -8,7 +8,7 @@ public sealed class ModularBodyMount
     public Renderer Brows;
     public byte Gender;
 
-    public static ModularBodyMount Attach(Transform parent, GameObject prefab, byte gender)
+    public static ModularBodyMount Attach(Transform parent, GameObject prefab, byte gender, Mesh head)
     {
         var mount = new ModularBodyMount();
         mount.Gender = gender;
@@ -16,6 +16,7 @@ public sealed class ModularBodyMount
         mount.Body = FindRenderer(mount.Root, BodyName(gender));
         mount.Eyes = FindRenderer(mount.Root, "Eyes");
         mount.Brows = FindRenderer(mount.Root, "Eyebrows");
+        WearHead(mount.Body, head);
         return mount;
     }
 
@@ -42,6 +43,15 @@ public sealed class ModularBodyMount
     {
         var found = ModularBoneMap.Find(root, name);
         return found != null ? found.GetComponent<Renderer>() : null;
+    }
+
+    private static void WearHead(Renderer body, Mesh head)
+    {
+        var skin = body as SkinnedMeshRenderer;
+        if (skin != null && head != null)
+        {
+            skin.sharedMesh = head;
+        }
     }
 
     private static string BodyName(byte gender)

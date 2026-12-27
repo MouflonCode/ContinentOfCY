@@ -10,20 +10,25 @@ public static class ModularLookTint
 
     public static void Skin(Renderer renderer, Texture map)
     {
-        Apply(renderer, map, Color.white);
+        Apply(renderer, -1, map, Color.white);
+    }
+
+    public static void SkinSlot(Renderer renderer, int slot, Texture map)
+    {
+        Apply(renderer, slot, map, Color.white);
     }
 
     public static void Eyes(Renderer renderer, Texture map)
     {
-        Apply(renderer, map, Color.white);
+        Apply(renderer, -1, map, Color.white);
     }
 
     public static void Hair(Renderer renderer, Color hair)
     {
-        Apply(renderer, null, hair);
+        Apply(renderer, -1, null, hair);
     }
 
-    private static void Apply(Renderer renderer, Texture map, Color color)
+    private static void Apply(Renderer renderer, int slot, Texture map, Color color)
     {
         if (renderer == null)
         {
@@ -31,16 +36,44 @@ public static class ModularLookTint
         }
 
         EnsureBlock();
-        renderer.GetPropertyBlock(_block);
-        if (map != null)
-        {
-            _block.SetTexture(BaseMapId, map);
-            _block.SetTexture(MainTexId, map);
-        }
-
+        ReadBlock(renderer, slot);
+        WriteMap(map);
         _block.SetColor(BaseColorId, color);
         _block.SetColor(ColorId, color);
-        renderer.SetPropertyBlock(_block);
+        WriteBlock(renderer, slot);
+    }
+
+    private static void ReadBlock(Renderer renderer, int slot)
+    {
+        if (slot < 0)
+        {
+            renderer.GetPropertyBlock(_block);
+            return;
+        }
+
+        renderer.GetPropertyBlock(_block, slot);
+    }
+
+    private static void WriteBlock(Renderer renderer, int slot)
+    {
+        if (slot < 0)
+        {
+            renderer.SetPropertyBlock(_block);
+            return;
+        }
+
+        renderer.SetPropertyBlock(_block, slot);
+    }
+
+    private static void WriteMap(Texture map)
+    {
+        if (map == null)
+        {
+            return;
+        }
+
+        _block.SetTexture(BaseMapId, map);
+        _block.SetTexture(MainTexId, map);
     }
 
     private static void EnsureBlock()
