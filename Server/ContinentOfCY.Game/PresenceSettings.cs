@@ -7,12 +7,17 @@ public sealed class PresenceSettings
 {
     public PresenceSettings(int deathLingerMs, int respawnDelayMs)
     {
+        Apply(deathLingerMs, respawnDelayMs);
+    }
+
+    public int DeathLingerMs { get; private set; }
+    public int RespawnDelayMs { get; private set; }
+
+    public void Apply(int deathLingerMs, int respawnDelayMs)
+    {
         DeathLingerMs = PresenceTiming.EffectiveLingerMs(deathLingerMs);
         RespawnDelayMs = PresenceTiming.EffectiveRespawnDelayMs(DeathLingerMs, respawnDelayMs);
     }
-
-    public int DeathLingerMs { get; }
-    public int RespawnDelayMs { get; }
 
     public static PresenceSettings FromEnv()
     {

@@ -26,6 +26,7 @@ namespace ContinentOfCY.Shared.Protocol
         Heartbeat = 22,
         StopMove = 23,
         WeaponStanceIntent = 24,
-        ProjectileEvent = 25
+        ProjectileEvent = 25,
+        ExperienceEvent = 26
     }
 }

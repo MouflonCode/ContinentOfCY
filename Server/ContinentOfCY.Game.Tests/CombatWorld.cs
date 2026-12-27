@@ -118,6 +118,7 @@ internal sealed class CombatWorld
         {
             Id = 1,
             Name = "Hero",
+            Level = 1,
             X = x,
             Z = z
         };

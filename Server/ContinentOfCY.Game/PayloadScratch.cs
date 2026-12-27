@@ -52,6 +52,13 @@ public sealed class PayloadScratch
         return Writer;
     }
 
+    public PacketWriter WriteExp(ExperienceEvent gain)
+    {
+        Writer.Reset();
+        gain.Write(Writer);
+        return Writer;
+    }
+
     private void CopySpawn(WorldEntity entity)
     {
         _spawn.EntityId = entity.Id;

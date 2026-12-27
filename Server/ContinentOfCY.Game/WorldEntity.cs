@@ -24,6 +24,8 @@ public sealed class WorldEntity
     public int Mp { get; set; }
     public int MaxMp { get; set; }
     public int Level { get; set; }
+    public long Experience { get; set; }
+    public int LastHitPlayerId { get; set; }
     public int BaseAttack { get; set; }
     public float DamageRate { get; set; }
     public int Defense { get; set; }

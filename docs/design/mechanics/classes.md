@@ -16,4 +16,4 @@
 
 ## Slice status
 
-Documented only. Slice characters remain classless.
+Documented only. Slice characters remain classless and can currently level past 10. The permanent class lock stays later. See [Experience](experience.md).

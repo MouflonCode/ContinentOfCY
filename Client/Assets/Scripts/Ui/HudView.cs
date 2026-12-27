@@ -14,6 +14,9 @@ public sealed class HudView : MonoBehaviour
     private bool _cameraOrbit;
     private int _hp = 100;
     private int _maxHp = 100;
+    private int _level = 1;
+    private long _experience;
+    private long _experienceToNext = 100;
     private bool _bound;
     public int SelectedSkillId => _skillBar.SelectedSkillId;
     public byte Stance => _skillBar.Stance;
@@ -63,7 +66,7 @@ public sealed class HudView : MonoBehaviour
         }
 
         var gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
-        return ChatRect().Contains(gui) || ControlRect().Contains(gui) || HpRect().Contains(gui) || _skillBar.Blocks(gui);
+        return ChatRect().Contains(gui) || ControlRect().Contains(gui) || HpRect().Contains(gui) || ExpRect().Contains(gui) || _skillBar.Blocks(gui);
     }
 
     public void AddLine(string line)
@@ -77,6 +80,18 @@ public sealed class HudView : MonoBehaviour
         _hp = hp < 0 ? 0 : hp;
     }
 
+    public void SetProgress(int level, long experience)
+    {
+        SetProgress(level, experience, NextNeed(level));
+    }
+
+    public void SetProgress(int level, long experience, long experienceToNext)
+    {
+        _level = level < 1 ? 1 : level;
+        _experience = experience < 0 ? 0 : experience;
+        _experienceToNext = experienceToNext < 0 ? 0 : experienceToNext;
+    }
+
     private void OnGUI()
     {
         if (!_visible)
@@ -86,6 +101,7 @@ public sealed class HudView : MonoBehaviour
 
         GUI.Label(new Rect(10, 10, 420, 22), _cameraOrbit ? "Camera rotate/zoom: on, middle-drag (F10)" : "Camera rotate/zoom: off (F10)");
         GUI.Label(new Rect(10, 80, 220, 22), "HP: " + _hp + " / " + _maxHp);
+        GUI.Label(ExpRect(), ProgressLine());
         DrawNamePlateControls();
         _skillBar.Draw();
         GUI.Box(ChatRect(), "Chat");
@@ -122,8 +138,28 @@ public sealed class HudView : MonoBehaviour
         return new Rect(10, 10, 280, 70);
     }
 
+    private string ProgressLine()
+    {
+        if (_experienceToNext <= 0)
+        {
+            return "Lv " + _level + "  EXP MAX";
+        }
+
+        return "Lv " + _level + "  EXP " + _experience + " / " + _experienceToNext;
+    }
+
+    private static long NextNeed(int level)
+    {
+        return ContinentOfCY.Shared.Progress.LevelCurve.NeedToAdvance(level);
+    }
+
     private static Rect HpRect()
     {
         return new Rect(10, 80, 220, 22);
+    }
+
+    private static Rect ExpRect()
+    {
+        return new Rect(10, 102, 280, 22);
     }
 }

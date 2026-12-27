@@ -1,3 +1,4 @@
+using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Pathing;
 
 namespace ContinentOfCY.Game;
@@ -9,24 +10,43 @@ public sealed class PresenceService
     private readonly RoamService _roam;
     private readonly AggroService _aggro;
     private readonly PlayerDeathService _players;
+    private readonly KillExpService _kills;
     private readonly List<WorldEntity> _entities = new();
 
     public PresenceService(GameWorld world, PresenceSettings settings, RoamService roam, AggroService aggro)
+        : this(world, settings, roam, aggro, new KillExpService(world, new ExpPartyBook()))
+    {
+    }
+
+    public PresenceService(
+        GameWorld world,
+        PresenceSettings settings,
+        RoamService roam,
+        AggroService aggro,
+        KillExpService kills)
     {
         _world = world;
         _settings = settings;
         _roam = roam;
         _aggro = aggro;
         _players = new PlayerDeathService(world, new WalkGrid());
+        _kills = kills;
     }
 
     public IReadOnlyList<WorldEntity> PlayerRespawns => _players.Respawns;
+    public IReadOnlyList<ExperienceEvent> ExpGains => _kills.Gains;
+
+    public void BeginKillTick()
+    {
+        _kills.BeginTick();
+    }
 
     public void NoteDeath(WorldEntity target, long nowMs)
     {
         if (PresenceTicker.BeginDeath(target, nowMs))
         {
             HaltAi(target);
+            _kills.Award(target);
             return;
         }
 

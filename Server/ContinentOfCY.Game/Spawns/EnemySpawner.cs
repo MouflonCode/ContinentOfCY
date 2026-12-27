@@ -4,8 +4,13 @@ public static class EnemySpawner
 {
     public static List<WorldEntity> CreateLive(SpawnCatalog catalog)
     {
+        return CreateLive(catalog, SpawnLimits.FirstMonsterId);
+    }
+
+    public static List<WorldEntity> CreateLive(SpawnCatalog catalog, int firstId)
+    {
         var enemies = new List<WorldEntity>();
-        var nextId = SpawnLimits.FirstMonsterId;
+        var nextId = firstId;
         foreach (var map in catalog.Maps)
         {
             nextId = AddHostedMap(enemies, map, nextId);

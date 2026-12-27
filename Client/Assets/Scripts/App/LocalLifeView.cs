@@ -35,6 +35,16 @@ public sealed class LocalLifeView
         HoldIfLocalDead(combat);
     }
 
+    public void ApplyExperience(ExperienceEvent gain)
+    {
+        if (!gain.Leveled)
+        {
+            return;
+        }
+
+        _hud.SetHp(gain.Hp, gain.MaxHp);
+    }
+
     private void ShowSpawnHp(EntitySpawn spawn)
     {
         if (!IsLocal(spawn.EntityId))

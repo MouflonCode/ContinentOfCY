@@ -14,6 +14,7 @@ public sealed class GameWorld
     private readonly List<HashShift> _shifts = new();
     private readonly List<int> _moved = new();
     private readonly object _gate = new();
+    private int _nextMonsterId = SpawnLimits.FirstMonsterId;
 
     public PlayerMoveBook Moves { get; } = new();
     public CombatLockBook Locks { get; } = new();
@@ -21,7 +22,7 @@ public sealed class GameWorld
 
     public GameWorld(SpawnCatalog catalog)
     {
-        AddEnemies(EnemySpawner.CreateLive(catalog));
+        AddLiveEnemies(catalog);
     }
 
     public WorldEntity AddPlayer(CharacterInfo character)
@@ -189,6 +190,38 @@ public sealed class GameWorld
         }
     }
 
+    public void CopyMonsterIds(List<int> into)
+    {
+        lock (_gate)
+        {
+            CopyMonsterIdsLocked(into);
+        }
+    }
+
+    public void DropMonster(int entityId)
+    {
+        lock (_gate)
+        {
+            DropMonsterLocked(entityId);
+        }
+    }
+
+    public void AddLiveEnemies(SpawnCatalog catalog)
+    {
+        lock (_gate)
+        {
+            AddLiveLocked(catalog);
+        }
+    }
+
+    public void RecountMaxAggro()
+    {
+        lock (_gate)
+        {
+            RecountAggroLocked();
+        }
+    }
+
     private bool OwnsLocked(GameSession session)
     {
         return _sessions.TryGetValue(session.Entity.Id, out var live) && ReferenceEquals(live, session);
@@ -220,6 +253,13 @@ public sealed class GameWorld
         Locks.Remove(leaving);
     }
 
+    private void AddLiveLocked(SpawnCatalog catalog)
+    {
+        var enemies = EnemySpawner.CreateLive(catalog, _nextMonsterId);
+        AddEnemies(enemies);
+        RememberNextMonster(enemies);
+    }
+
     private void AddEnemies(List<WorldEntity> enemies)
     {
         foreach (var enemy in enemies)
@@ -229,6 +269,69 @@ public sealed class GameWorld
             _roams[enemy.Id] = NewRoam(enemy);
             _aggros[enemy.Id] = new AggroState();
             MaxAggroRadius = Math.Max(MaxAggroRadius, enemy.AggroRadius);
+        }
+    }
+
+    private void RememberNextMonster(List<WorldEntity> enemies)
+    {
+        if (enemies.Count == 0)
+        {
+            return;
+        }
+
+        _nextMonsterId = enemies[^1].Id + 1;
+    }
+
+    private void CopyMonsterIdsLocked(List<int> into)
+    {
+        into.Clear();
+        foreach (var entity in _entities.Values)
+        {
+            AddMonsterId(into, entity);
+        }
+    }
+
+    private static void AddMonsterId(List<int> into, WorldEntity entity)
+    {
+        if (entity.Kind == EntityKind.Monster)
+        {
+            into.Add(entity.Id);
+        }
+    }
+
+    private void DropMonsterLocked(int entityId)
+    {
+        if (!TryMonsterLocked(entityId, out var monster))
+        {
+            return;
+        }
+
+        NoteShift(_hash.Remove(monster));
+        _roams.Remove(entityId);
+        _aggros.Remove(entityId);
+        _entities.Remove(entityId);
+    }
+
+    private bool TryMonsterLocked(int entityId, out WorldEntity monster)
+    {
+        monster = null!;
+        return _entities.TryGetValue(entityId, out monster!) && monster.Kind == EntityKind.Monster;
+    }
+
+    private void RecountAggroLocked()
+    {
+        MaxAggroRadius = 0f;
+        foreach (var entity in _entities.Values)
+        {
+            RaiseAggro(entity);
+        }
+    }
+
+    private void RaiseAggro(WorldEntity entity)
+    {
+        if (entity.Kind == EntityKind.Monster)
+        {
+            MaxAggroRadius = Math.Max(MaxAggroRadius, entity.AggroRadius);
         }
     }
 
@@ -294,6 +397,8 @@ public sealed class GameWorld
             SpawnZ = open.Z,
             Hp = 100,
             MaxHp = 100,
+            Level = character.Level < 1 ? 1 : character.Level,
+            Experience = character.Experience < 0 ? 0 : character.Experience,
             AttackRate = PlayerCombatRates.DefaultAttackRate,
             MoveSpeed = PlayerGait.WalkSpeed,
             Present = true,

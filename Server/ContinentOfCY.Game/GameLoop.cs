@@ -22,6 +22,7 @@ public sealed class GameLoop
     private readonly List<Task> _flushes = new();
     private readonly PayloadScratch _payloads = new();
     private readonly HitDeaths _deaths;
+    private ConfigReload? _reload;
     private int _tick;
     private double _aoiMs;
     private double _moveMs;
@@ -44,6 +45,11 @@ public sealed class GameLoop
     }
 
     public TickStats Ticks { get; } = new();
+
+    public void UseReload(ConfigReload reload)
+    {
+        _reload = reload;
+    }
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
@@ -76,6 +82,8 @@ public sealed class GameLoop
     {
         var nowMs = Environment.TickCount64;
         var deltaSeconds = DeltaSeconds(started, previous);
+        _reload?.ApplyDue();
+        _presence.BeginKillTick();
         _worldMovers.Tick(nowMs, deltaSeconds);
         _deaths.Note(_worldMovers.Hits, nowMs);
         MoveEntities(deltaSeconds);
@@ -94,6 +102,7 @@ public sealed class GameLoop
         PlayerRespawnBroadcast.Enqueue(_broadcaster, _payloads, _presence.PlayerRespawns);
         EnqueueShots();
         EnqueueHits();
+        EnqueueExp();
         TimeMoveEnqueue();
     }
 
@@ -175,6 +184,14 @@ public sealed class GameLoop
     private void EnqueueHit(CombatEvent combat)
     {
         EnqueuePair(combat.AttackerId, combat.TargetId, Opcode.CombatEvent, _payloads.WriteCombat(combat));
+    }
+
+    private void EnqueueExp()
+    {
+        foreach (var gain in _presence.ExpGains)
+        {
+            _broadcaster.EnqueuePlayer(gain.PlayerId, Opcode.ExperienceEvent, _payloads.WriteExp(gain));
+        }
     }
 
     private void EnqueuePair(int attackerId, int targetId, Opcode opcode, PacketWriter payload)

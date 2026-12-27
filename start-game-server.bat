@@ -10,6 +10,7 @@ set "GAME_PORT=%~2"
 set "SPAWN_CONFIG=%~3"
 set "CONTAINER=continentofcy-game-%GAME_PORT%"
 set "VOLUME=continentofcy-key-%GAME_PORT%"
+set "CONFIG_DIR=%cd%\Server\config"
 
 docker image inspect continentofcy-game >nul 2>&1
 if errorlevel 1 (
@@ -33,28 +34,24 @@ echo Starting %GAME_NAME% on port %GAME_PORT%...
 if "%SPAWN_CONFIG%"=="" (
     docker run -d --name "%CONTAINER%" --network continentofcy -p "%GAME_PORT%:%GAME_PORT%" ^
       -v "%VOLUME%:/data" ^
+      -v "%CONFIG_DIR%:/app/config:ro" ^
       -e CY_DB="Host=postgres;Port=5432;Database=continentofcy;Username=cy;Password=cy" ^
       -e GAME_PORT="%GAME_PORT%" ^
       -e GAME_SERVER_NAME="%GAME_NAME%" ^
       -e GAME_SERVER_HOST=127.0.0.1 ^
       -e GAME_SERVER_KEY_PATH=/data/game-server.key ^
-      -e ATTACK_COOLDOWN_MS=800 ^
-      -e MIN_ATTACK_COOLDOWN_MS=250 ^
-      -e DEATH_LINGER_MS=2000 ^
-      -e RESPAWN_DELAY_MS=5000 ^
+      -e GAME_CONFIG=/app/config/default.json ^
       continentofcy-game
 ) else (
     docker run -d --name "%CONTAINER%" --network continentofcy -p "%GAME_PORT%:%GAME_PORT%" ^
       -v "%VOLUME%:/data" ^
+      -v "%CONFIG_DIR%:/app/config:ro" ^
       -e CY_DB="Host=postgres;Port=5432;Database=continentofcy;Username=cy;Password=cy" ^
       -e GAME_PORT="%GAME_PORT%" ^
       -e GAME_SERVER_NAME="%GAME_NAME%" ^
       -e GAME_SERVER_HOST=127.0.0.1 ^
       -e GAME_SERVER_KEY_PATH=/data/game-server.key ^
-      -e ATTACK_COOLDOWN_MS=800 ^
-      -e MIN_ATTACK_COOLDOWN_MS=250 ^
-      -e DEATH_LINGER_MS=2000 ^
-      -e RESPAWN_DELAY_MS=5000 ^
+      -e GAME_CONFIG=/app/config/default.json ^
       -e SPAWN_CONFIG="%SPAWN_CONFIG%" ^
       continentofcy-game
 )
@@ -66,6 +63,7 @@ if errorlevel 1 (
 echo.
 echo %GAME_NAME%: 127.0.0.1:%GAME_PORT%
 echo The Game Server generates its own key and registers with Login.
+echo Edit Server\config\default.json or the chosen spawn file to reload that world without dropping players.
 echo Wait a few seconds, then refresh the Game Server list in the client.
 echo.
 echo For another machine, set GAME_SERVER_HOST to an address the player can reach and point CY_DB at this Postgres.

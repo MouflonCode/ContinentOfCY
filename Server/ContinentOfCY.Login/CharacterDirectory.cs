@@ -79,6 +79,7 @@ public sealed class CharacterDirectory
             HairColor = entity.HairColor,
             HairStyle = AppearanceHairStyles.Clamp(entity.Gender, entity.HairStyle),
             Level = entity.Level,
+            Experience = entity.Experience,
             X = entity.X,
             Z = entity.Z
         };

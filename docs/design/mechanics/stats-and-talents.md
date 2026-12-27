@@ -7,7 +7,7 @@
 - Stamina
 - Energy
 
-These rise uniformly with level. Players do not spend level-up points on stats.
+These rise uniformly with level. Players do not spend level-up points on stats. Level comes from kill experience. See [Experience](experience.md).
 
 ## Combat rates
 
@@ -23,4 +23,4 @@ These rise uniformly with level. Players do not spend level-up points on stats.
 
 ## Slice status
 
-Base stats and talents are still documented only. Players currently use a placeholder Attack Success Rate of 60 so PvM hits can roll against monster Defense Rate and Magic Defense.
+Kill experience and leveling are live. Base stats and talents are still documented only. Players currently use a placeholder Attack Success Rate of 60 so PvM hits can roll against monster Defense Rate and Magic Defense. A level up restores HP. Stats still stay at the slice values.

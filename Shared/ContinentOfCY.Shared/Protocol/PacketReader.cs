@@ -19,6 +19,7 @@ namespace ContinentOfCY.Shared.Protocol
         public bool ReadBool() => _reader.ReadBoolean();
         public ushort ReadUShort() => _reader.ReadUInt16();
         public int ReadInt() => _reader.ReadInt32();
+        public long ReadLong() => _reader.ReadInt64();
         public float ReadFloat() => _reader.ReadSingle();
         public string ReadString() => _reader.ReadString();
 

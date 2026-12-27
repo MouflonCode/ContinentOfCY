@@ -11,6 +11,7 @@ public sealed class CharacterEntity
     public byte HairColor { get; set; }
     public byte HairStyle { get; set; }
     public int Level { get; set; } = 1;
+    public long Experience { get; set; }
     public float X { get; set; }
     public float Z { get; set; }
 }

@@ -68,5 +68,6 @@ public static class PresenceTicker
         entity.DestZ = entity.SpawnZ;
         entity.Present = true;
         entity.DiedAtMs = 0;
+        entity.LastHitPlayerId = 0;
     }
 }

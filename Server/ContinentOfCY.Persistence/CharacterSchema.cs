@@ -10,6 +10,7 @@ public static class CharacterSchema
         await UpgradeServerScopeAsync(db, cancellationToken);
         await EnsureNameIndexAsync(db, cancellationToken);
         await EnsureHairStyleAsync(db, cancellationToken);
+        await EnsureExperienceAsync(db, cancellationToken);
     }
 
     private static async Task UpgradeServerScopeAsync(GameDbContext db, CancellationToken cancellationToken)
@@ -93,6 +94,13 @@ public static class CharacterSchema
     {
         return db.Database.ExecuteSqlRawAsync(
             """ALTER TABLE "Characters" ADD COLUMN IF NOT EXISTS "HairStyle" smallint NOT NULL DEFAULT 0;""",
+            cancellationToken);
+    }
+
+    private static Task EnsureExperienceAsync(GameDbContext db, CancellationToken cancellationToken)
+    {
+        return db.Database.ExecuteSqlRawAsync(
+            """ALTER TABLE "Characters" ADD COLUMN IF NOT EXISTS "Experience" bigint NOT NULL DEFAULT 0;""",
             cancellationToken);
     }
 }

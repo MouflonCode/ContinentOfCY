@@ -99,6 +99,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _gameRouter.Moved += move => _world.Move(move);
         _gameRouter.Combat += HandleCombat;
         _gameRouter.Projectile += HandleProjectile;
+        _gameRouter.Experience += HandleExperience;
         _gameRouter.Chat += chat => _hud.AddLine($"{chat.Sender}: {chat.Text}");
     }
 
@@ -269,6 +270,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _world.SetLocalPlayer(response.Character.Id);
         _world.Spawn(LocalSpawn(response.Character));
         _hud.SetHp(100, 100);
+        _hud.SetProgress(response.Character.Level, response.Character.Experience);
         _input.AttackCooldownMs = JoinCooldownMs(response);
         _loginView.Hide();
         _hud.Show();
@@ -286,6 +288,23 @@ public sealed class GameBootstrap : MonoBehaviour
     {
         _input.DropLockIfTarget(entityId);
         _world.Despawn(entityId);
+    }
+
+    private void HandleExperience(ExperienceEvent gain)
+    {
+        _hud.SetProgress(gain.Level, gain.Experience, gain.ExperienceToNext);
+        _hud.AddLine(ExperienceLine(gain));
+        _life.ApplyExperience(gain);
+    }
+
+    private static string ExperienceLine(ExperienceEvent gain)
+    {
+        if (gain.Leveled)
+        {
+            return "Gained " + gain.Amount + " EXP. Level " + gain.Level;
+        }
+
+        return "Gained " + gain.Amount + " EXP";
     }
 
     private void HandleCombat(CombatEvent combat)

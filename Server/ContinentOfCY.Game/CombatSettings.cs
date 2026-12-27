@@ -7,12 +7,17 @@ public sealed class CombatSettings
 {
     public CombatSettings(int attackCooldownMs, int minAttackCooldownMs)
     {
+        Apply(attackCooldownMs, minAttackCooldownMs);
+    }
+
+    public int AttackCooldownMs { get; private set; }
+    public int MinAttackCooldownMs { get; private set; }
+
+    public void Apply(int attackCooldownMs, int minAttackCooldownMs)
+    {
         MinAttackCooldownMs = minAttackCooldownMs < 1 ? 1 : minAttackCooldownMs;
         AttackCooldownMs = CombatTiming.EffectiveCooldownMs(attackCooldownMs, MinAttackCooldownMs, 0);
     }
-
-    public int AttackCooldownMs { get; }
-    public int MinAttackCooldownMs { get; }
 
     public static CombatSettings FromEnv()
     {

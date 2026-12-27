@@ -12,6 +12,7 @@ namespace ContinentOfCY.Shared.Messages
         public byte HairColor { get; set; }
         public byte HairStyle { get; set; }
         public int Level { get; set; }
+        public long Experience { get; set; }
         public float X { get; set; }
         public float Z { get; set; }
 
@@ -25,6 +26,7 @@ namespace ContinentOfCY.Shared.Messages
             writer.WriteByte(HairColor);
             writer.WriteByte(HairStyle);
             writer.WriteInt(Level);
+            writer.WriteLong(Experience);
             writer.WriteFloat(X);
             writer.WriteFloat(Z);
         }
@@ -41,6 +43,7 @@ namespace ContinentOfCY.Shared.Messages
                 HairColor = reader.ReadByte(),
                 HairStyle = reader.ReadByte(),
                 Level = reader.ReadInt(),
+                Experience = reader.ReadLong(),
                 X = reader.ReadFloat(),
                 Z = reader.ReadFloat()
             };

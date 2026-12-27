@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-27
+
+- Game Servers now reload live settings from a per-server JSON file while players stay connected. `GAME_CONFIG` selects `Server/config/game-1.json`, `game-2.json`, or `default.json`. The file owns `expRate`, attack cooldowns, death linger, respawn delay, tick stats, and the spawn file path. Compose bind-mounts `Server/config` so an edit on the host reaches the running process. `ConfigReload` watches the config and spawn files each tick. A valid spawn change replaces live monsters and keeps player sessions. An invalid reload keeps the previous live values. Process identity such as port, name, advertised host, database, and key path still comes from the environment and still needs a restart. Game Server tests: 139 passed.
+- Monster kills now award Mu-like experience and can raise character level. The Game Server treats the last player who damaged the monster as the killer, applies the classic kill value and level penalty, and levels from the classic Mu curve up to 400. A level up restores HP. Level and experience persist with last position. The Unity HUD shows level and experience, and the chat log notes each gain. The award path already collects party recipients, applies the classic party bonus, and splits by level, while `ExpPartyBook` stays empty until parties exist. Shared `MonsterExp`, `LevelCurve`, and `PartyExpShare` own the formulas. Game Server tests: 131 passed.
+- [Experience](../design/mechanics/experience.md) now documents the kill award flow and how EXP scales: monster-level kill value, the 10-level penalty, the level curve through 400, Dummy hunt tables, and later party pot and split.
+- Each Game Server can set `EXP_RATE`. A rate of 10 awards kill experience 10 times faster on that server. The default is 1. Compose reads `GAME1_EXP_RATE` and `GAME2_EXP_RATE`. Shared `ExpRate` multiplies the final kill share, and `ExpSettings` loads the Game Server value. Game Server tests: 134 passed.
+
+## 2026-12-23
+
+- Female Part and female Buzz now cover the back of the head. The shared parted mesh and the female buzz mesh sat inside the female skull, so the create preview showed a bald occiput. `Hair_SimpleParted_Female` and `Hair_BuzzedFemale_Fit` are fitted prefabs under `Client/Assets/Characters/Hair/`. `ModularAppearanceCatalogSO` picks those prefabs for female Part and female Buzz. Male Part, male Buzz, female Long, and the front hairlines stay on the original meshes.
+- Character art now lives under `Client/Assets/Characters/`, sorted by role instead of import-package folders. Bodies, hair, animations, materials, textures, licenses, outfits, and outfit parts each have their own folder. The unused `Art` folders are gone. The Blender villager source moved to `Client/Assets/Characters/Source/VillagerMale/`.
+- New characters wear the Legacy Peasant outfits from the CC0 Modular Character Outfits Fantasy pack. The Superhero male and female bodies still supply the head, eyes, and brows. Baked head meshes hide the covered torso, and the Peasant meshes rebind to the body bones. Exposed outfit skin uses the Regular male and female maps, tinted toward the selected skin swatch. Ranger outfits and parts are imported for later equipment. `ModularOutfitMount` attaches the starter outfit, and `ModularAppearanceCatalog` holds the head meshes and outfit prefabs.
+
+## 2026-12-22
+
+- Rebuilt the Blender male villager at `Client/Assets/Art/VillagerMale/` as a modular T-pose. Skin uses `Mat_Skin`, eye color uses `Mat_Iris` on separate left and right eyes, and the cream outfit stays on `Mat_Cloth`. Hair and facial hair are sockets only, so those meshes can be added later. Character create and the world still use the Universal Base Characters bodies.
+
 ## 2026-12-20
 
 - World characters now play idle, walk, and run after entering the world. `CharacterLocomotion` samples the Universal Animation Library `Idle_Loop`, `Walk_Loop`, and `Jog_Fwd_Loop` clips onto the modular body. Inside the placeholder town the character walks. Outside town the character walks first, then runs after 1.5 seconds of continuous movement. Stopping, or walking back into town, returns to walk or idle. Shared `PlayerGait` owns walk speed 6, run speed 9, and that delay. The Game Server and the client prediction both use it. Game Server tests: 119 passed.

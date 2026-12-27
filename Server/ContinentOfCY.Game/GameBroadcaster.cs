@@ -22,6 +22,12 @@ public sealed class GameBroadcaster
         EnqueueObserverIds(originId, opcode, payload);
     }
 
+    public void EnqueuePlayer(int playerId, Opcode opcode, PacketWriter payload)
+    {
+        _sent.Clear();
+        EnqueueSelf(playerId, opcode, payload);
+    }
+
     public void EnqueueObservers(EntityPair pair, Opcode opcode, PacketWriter payload)
     {
         _sent.Clear();

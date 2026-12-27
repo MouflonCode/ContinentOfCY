@@ -27,6 +27,7 @@ namespace ContinentOfCY.Shared.Protocol
         public void WriteBool(bool value) => _writer.Write(value);
         public void WriteUShort(ushort value) => _writer.Write(value);
         public void WriteInt(int value) => _writer.Write(value);
+        public void WriteLong(long value) => _writer.Write(value);
         public void WriteFloat(float value) => _writer.Write(value);
 
         public void WriteString(string value)

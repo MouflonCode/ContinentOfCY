@@ -4,9 +4,9 @@
 
 - Login and Game Server processes
 - Shared binary protocol
-- Character create and enter world, with catalog swatches, gender hair styles, a sharp live 3D appearance preview with idle animation on the male and female bodies, an upper-body default shot, drag rotate, upper-body pan, face zoom, skin recolors that match the selected swatch and leave underwear gray, camera-following preview lights, and eye colors that paint only the irises
+- Character create and enter world, with catalog swatches, gender hair styles, a sharp live 3D appearance preview with idle animation on the male and female bodies, an upper-body default shot, drag rotate, upper-body pan, face zoom, skin recolors that match the selected swatch on the head, neck, and exposed outfit skin, camera-following preview lights, and eye colors that paint only the irises
 - Client disconnect on close, and one live account session per Game Server
-- Player appearance from Gender, Skin, EyeColor, HairColor, and HairStyle on spawn, rendered on a character visual child with Universal Base Characters bodies and hair
+- Player appearance from Gender, Skin, EyeColor, HairColor, and HairStyle on spawn, rendered on a character visual child with Universal Base Characters heads, hair, and Legacy Peasant outfits
 - World idle, walk, and run playback on the modular body. Town movement walks. Field movement walks, then runs after 1.5 seconds of continuous travel
 - Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
 - Skill animation keys play on the character visual through a placeholder pulse player
@@ -17,8 +17,9 @@
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
+- Kill experience, classic Mu leveling up to 400, HUD level and experience, a party-ready share path that currently awards the solo killer, and a per-Game Server `expRate` that can reload while players stay connected
 - Player death at 0 HP, nearby death animation, and a full-health return to a random walkable town point after `DEATH_LINGER_MS`
-- Per-Game Server enemy spawn files for maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes including max MP, Defense, Defense Rate, Magic Defense, Item Rate, and Money Rate
+- Per-Game Server config files and enemy spawn files that reload while players stay connected, covering maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes including max MP, Defense, Defense Rate, Magic Defense, Item Rate, and Money Rate
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
 - Monster aggro, chase, melee swings, leash, and return to spawn. Chase and return steer directly while the straight line is walkable, otherwise they pathfind around walls.
 - Event-driven spatial-hash Area of Interest with 10-unit cells, enter and leave spawn/despawn, town enter 22 / leave 26, field and monster enter 40 / leave 46, a 64-player town visibility cap, reverse observer lists, 8-unit town full-rate moves, 16-unit field full-rate moves, 10 Hz far-move replication, a closer-player swap when town slots are full, a per-sync entity and lock-pin snapshot, cell-shared wake and tick enter scans, wake radius that follows the moving body, and a 2-tick enter rebuild
@@ -47,10 +48,17 @@
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child
-- `Client/Assets/Art/UniversalBaseCharacters/`: CC0 Quaternius Universal Base Characters FBX bodies, hair, and textures
-- `Client/Assets/Art/UniversalAnimationLibrary/`: CC0 Quaternius Universal Animation Library Standard FBX, including `Armature|Idle_Loop`, `Armature|Walk_Loop`, and `Armature|Jog_Fwd_Loop`
-- `Client/Assets/Resources/ModularAppearanceCatalog.asset`: male and female bodies, Buzz / Part / Long / Buns / Beard hair, Light / Dark skin maps, and the idle, walk, and run clips
-- `Client/Assets/Scripts/World/ModularAppearanceRenderer.cs`, `ModularBodyMount.cs`, `ModularHairMount.cs`, `ModularBoneMap.cs`, `ModularLookTint.cs`, `ModularSkinMap.cs`, `ModularEyeMap.cs`, `ModularEyePixels.cs`, `ModularIrisDisk.cs`, `ModularIrisTally.cs`, `ModularIrisPaint.cs`, `ModularTextureRead.cs`, and `ModularAppearanceCatalogSO.cs`: modular skinned appearance, hair rebind, skin recolor toward the catalog swatch, eye/hair tints, underwear-preserving skin maps, and iris-only eye maps
+- `Client/Assets/Characters/Bodies/`: Superhero male and female full-body FBX files, plus baked head meshes used while a Peasant outfit covers the torso
+- `Client/Assets/Characters/Hair/`: Buzz, Part, Long, Buns, Beard, and eyebrow meshes. Female Buzz and female Part use fitted prefabs so the rear scalp stays covered
+- `Client/Assets/Characters/Outfits/Peasant/`: Legacy Peasant male and female starter outfits
+- `Client/Assets/Characters/Outfits/Ranger/` and `Client/Assets/Characters/OutfitParts/`: Ranger outfits and Peasant/Ranger parts held for later equipment
+- `Client/Assets/Characters/Textures/`: body, hair, eye, and outfit maps
+- `Client/Assets/Characters/Materials/`: URP materials for bodies, hair, eyes, Peasant, Ranger, and Regular outfit skin
+- `Client/Assets/Characters/Animations/UAL1_Standard.fbx`: CC0 Quaternius Universal Animation Library Standard FBX, including `Armature|Idle_Loop`, `Armature|Walk_Loop`, and `Armature|Jog_Fwd_Loop`
+- `Client/Assets/Characters/Source/VillagerMale/`: modular Blender male villager with separate skin, clothing, eyes, and brows, plus hair and facial-hair sockets. Unrigged T-pose, not yet wired into character create or the world renderer
+- `Client/Assets/Characters/Licenses/`: CC0 notices for the base characters, animation library, and fantasy outfits
+- `Client/Assets/Resources/ModularAppearanceCatalog.asset`: male and female bodies, head meshes, Peasant outfits, male and female Buzz and Part hair, Long / Buns / Beard hair, Light / Dark skin maps, Regular outfit skin maps, and the idle, walk, and run clips
+- `Client/Assets/Scripts/World/ModularAppearanceRenderer.cs`, `ModularBodyMount.cs`, `ModularOutfitMount.cs`, `ModularHairMount.cs`, `ModularBoneMap.cs`, `ModularLookTint.cs`, `ModularSkinMap.cs`, `ModularEyeMap.cs`, `ModularEyePixels.cs`, `ModularIrisDisk.cs`, `ModularIrisTally.cs`, `ModularIrisPaint.cs`, `ModularTextureRead.cs`, and `ModularAppearanceCatalogSO.cs`: modular skinned appearance, Peasant outfit rebind, hair rebind, skin recolor toward the catalog swatch, eye/hair tints, and iris-only eye maps
 - `Client/Assets/Scripts/World/PlaceholderAppearanceRenderer.cs`, `PlaceholderHairWigs.cs`, `AppearanceCatalogSO.cs`, and `CharacterAppearanceMapper.cs`: placeholder fallback and appearance catalog mapping
 - `Client/Assets/Scripts/App/CharacterCreatePreview.cs`, `CharacterCreateOrbit.cs`, `CharacterCreateIdle.cs`, `CharacterCreateLights.cs`, `CharacterCreateForm.cs`, `CharacterHairStyleBar.cs`, and `CharacterHairStyleChoice.cs`: sharp upper-body live create preview with idle playback on the male and female bodies, camera-following key and fill lights, drag rotate, upper-body pan, face zoom, wrapping catalog swatches, and a gender-filtered hair style toolbar
 - `Shared/ContinentOfCY.Shared/Appearance/AppearanceLimits.cs` and `AppearanceHairStyles.cs`: shared Gender, Skin, EyeColor, HairColor, and HairStyle clamp limits, HairStyle 0-4, Buns female only, Beard male only
@@ -62,15 +70,19 @@
 - `Shared/ContinentOfCY.Shared/Equipment/`: reusable equipment slot ids and placeholder visual item ids
 - `Client/Assets/Scripts/World/EntityPickVolume.cs` and `TargetPicker.cs`: taller entity pick boxes and closest-hit targeting for click and hover
 - `Shared/ContinentOfCY.Shared/Combat/`: skill catalog, stance, cooldown floor, range helpers, facing cone and turn, sight checks, firing-stand search, line-cast helpers, and PvM hit-rate rolls
+- `Shared/ContinentOfCY.Shared/Progress/`: classic Mu kill experience, level curve, party share, and server EXP rate
 - `Shared/ContinentOfCY.Shared/Presence/PresenceTiming.cs`: default death linger and respawn delay
 - `Server/ContinentOfCY.Game/PlayerCombatService.cs` and `CombatAim.cs`: combat lock, chase-to-range, turn-to-target, and skill fire
 - `Server/ContinentOfCY.Game/CombatChase.cs` and `ChasePath.cs`: firing-stand chase and wall-aware steering
 - `Server/ContinentOfCY.Game/CombatFire.cs`, `ProjectileService.cs`, `LineFire.cs`, and `PvmStrike.cs`: melee delivery, projectile launch, delayed hit, line-skill path hits, PvM hit chance, and Defense subtraction
-- `Server/ContinentOfCY.Game/CombatSettings.cs`: `ATTACK_COOLDOWN_MS` and `MIN_ATTACK_COOLDOWN_MS`
+- `Server/ContinentOfCY.Game/CombatSettings.cs`: live `attackCooldownMs` and `minAttackCooldownMs`
 - `Server/ContinentOfCY.Game/PresenceService.cs`: dummy death linger, unspawn, and respawn, plus player death linger
+- `Server/ContinentOfCY.Game/KillExpService.cs`, `ExpRecipients.cs`, `ExpPartyBook.cs`, `ExpSettings.cs`, `CharacterProgress.cs`, and `CharacterSave.cs`: kill experience award, solo or party recipients, live per-server `expRate`, level-up, and leave persistence
 - `Server/ContinentOfCY.Game/PlayerDeathService.cs`, `PlayerDeathTicker.cs`, `PlayerDeath.cs`, `HitDeaths.cs`, and `PlayerRespawnBroadcast.cs`: player death, town safe-area return, and nearby spawn refresh
 - `Shared/ContinentOfCY.Shared/World/SafeAreas.cs` and `SafeRespawn.cs`: current safe area and a random walkable town respawn point
-- `Server/ContinentOfCY.Game/PresenceSettings.cs`: `DEATH_LINGER_MS` and `RESPAWN_DELAY_MS`
+- `Server/ContinentOfCY.Game/PresenceSettings.cs`: live `deathLingerMs` and `respawnDelayMs`
+- `Server/config/game-1.json`, `game-2.json`, and `default.json`: per-Game Server live settings and spawn file path
+- `Server/ContinentOfCY.Game/Config/`: config load, env fallback, file stamps, live apply, spawn replace, and tick reload
 - `Server/ContinentOfCY.Persistence/GameServerRegistry.cs`: live Game Server registration and heartbeat lookup
 - `Server/ContinentOfCY.Game/GameServerKeyStore.cs`: generated persisted Game Server key
 - `Server/ContinentOfCY.Game/GameServerHeartbeat.cs`: registration pulse
@@ -80,7 +92,7 @@
 - `Client/Assets/Scripts/App/GameBootstrap.cs`: closes Login and Game Server sockets when the client is destroyed or quit
 - `Client/Assets/Scripts/App/LocalLifeView.cs`: local HP HUD, death input hold, and spawn restore after a safe-area return
 - `Client/Assets/Scripts/App/FramePacing.cs`: caps the client at 60 and enables vsync so movement presentation stays even. Builds use the monitor refresh because vsync ignores the cap
-- `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes including max MP, Defense, Defense Rate, Magic Defense, Item Rate, and Money Rate
+- `Server/config/spawns/game-1.json`, `game-2.json`, `default.json`, and `stress.json`: per-Game Server maps, spawn points, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes including max MP, Defense, Defense Rate, Magic Defense, Item Rate, and Money Rate. The Game Server reloads a changed spawn file while players stay connected
 - `Server/ContinentOfCY.Game/Spawns/`: spawn config load, validation, fallback, and live enemy creation
 - `Shared/ContinentOfCY.Shared/Pathing/`: walk grid, obstacle catalog, nearest open cell, budgeted A*, line of sight, and string-pulled paths used by players and roaming enemies
 - `Shared/ContinentOfCY.Shared/World/TownBounds.cs`: shared placeholder town square, X and Z from `-24` to `24`
@@ -88,7 +100,7 @@
 - `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, `PlayerMoveGait.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, town walk versus field walk-then-run, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, town versus field move rates, player walk and run gait, and gender hair-style clamps
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, town versus field move rates, player walk and run gait, gender hair-style clamps, kill experience, level-up, party share, server EXP rate, and live config or spawn reload
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers, skip empty flushes, and one shared 1-second flush timeout
 - `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, `TickSample.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing, lag lines, and AOI, move, and flush breakdown
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples. In-network runs use `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`
@@ -123,8 +135,8 @@
 
 ## Runtime
 
-- `docker compose up --build` starts Postgres, Login on 7100, Lorencia-1 on 7201, Lorencia-2 on 7202
+- `docker compose up --build` starts Postgres, Login on 7100, Lorencia-1 on 7201, Lorencia-2 on 7202. Compose bind-mounts `Server/config` so Lorencia-1 and Lorencia-2 can reload `game-1.json`, `game-2.json`, and their spawn files while players stay connected.
 - `start-servers.bat` starts the same Docker stack. Optional arguments set `GAME1_NAME` and `GAME2_NAME`.
-- `start-game-server.bat NAME PORT` starts another local Game Server from the existing image. The world registers itself and appears in Login.
+- `start-game-server.bat NAME PORT` starts another local Game Server from the existing image. The world registers itself and appears in Login. The extra world mounts `Server/config` and loads `default.json` unless `SPAWN_CONFIG` selects another spawn file.
 - Headless bots: set `BOT_COUNT` and `GAME_SERVER_NAME`, then run `Tools/HeadlessClient`
 - Packed-bot ramp: `run-stress.bat` starts a 1 GB Game Server and reports the healthy concurrent bot count. The latest host published-port ramp confirmed 247 packed bots. Later host joins fail on a Windows `wslrelay` published-port reset; see `docs/reports/stress-bot-join-reset.md`. The in-network town ramp confirmed 502 packed bots; see `docs/reports/packed-crowd-stress-in-network.md`. The in-network field ramp confirmed 128 packed bots; see `docs/reports/packed-field-stress-in-network.md`. `STRESS_FIELD=1` walks bots around `(50, 50)`. Town stress bots roam with radius 22 inside the safe zone. `run-stress-watch.bat` holds that in-network crowd for a local Unity login. Default watch is 400 town bots; `run-stress-watch.bat 64 field` holds a field crowd

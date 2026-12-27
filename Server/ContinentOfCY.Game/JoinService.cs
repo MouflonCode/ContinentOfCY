@@ -20,7 +20,7 @@ public sealed class JoinService
     {
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
         var ticket = await db.EnterTickets.FirstOrDefaultAsync(x => x.Token == token, cancellationToken);
-        if (ticket == null || ticket.GameServerKey != _gameServerKey || ticket.ExpiresUtc < DateTime.UtcNow)
+        if (ticket == null || !TicketOpen(ticket))
         {
             return null;
         }
@@ -31,18 +31,35 @@ public sealed class JoinService
         return character == null ? null : ToJoinTicket(ticket.AccountId, character);
     }
 
-    public async Task SavePositionAsync(int characterId, float x, float z, CancellationToken cancellationToken)
+    public async Task SaveProgressAsync(CharacterSave save, CancellationToken cancellationToken)
     {
         await using var db = DatabaseBootstrap.CreateContext(_connectionString);
-        var character = await db.Characters.FirstOrDefaultAsync(x => x.Id == characterId, cancellationToken);
+        var character = await db.Characters.FirstOrDefaultAsync(row => row.Id == save.CharacterId, cancellationToken);
         if (character == null)
         {
             return;
         }
 
-        character.X = x;
-        character.Z = z;
+        Write(character, save);
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private bool TicketOpen(EnterTicketEntity ticket)
+    {
+        if (ticket.GameServerKey != _gameServerKey)
+        {
+            return false;
+        }
+
+        return ticket.ExpiresUtc >= DateTime.UtcNow;
+    }
+
+    private static void Write(CharacterEntity character, CharacterSave save)
+    {
+        character.X = save.X;
+        character.Z = save.Z;
+        character.Level = save.Level;
+        character.Experience = save.Experience;
     }
 
     private static JoinTicket ToJoinTicket(int accountId, CharacterEntity character)

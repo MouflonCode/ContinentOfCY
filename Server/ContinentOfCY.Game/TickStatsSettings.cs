@@ -6,10 +6,15 @@ public sealed class TickStatsSettings
 {
     public TickStatsSettings(bool enabled)
     {
-        Enabled = enabled;
+        Apply(enabled);
     }
 
-    public bool Enabled { get; }
+    public bool Enabled { get; private set; }
+
+    public void Apply(bool enabled)
+    {
+        Enabled = enabled;
+    }
 
     public static TickStatsSettings FromEnv()
     {

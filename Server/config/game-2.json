@@ -1,0 +1,9 @@
+{
+  "expRate": 1,
+  "attackCooldownMs": 800,
+  "minAttackCooldownMs": 250,
+  "deathLingerMs": 2000,
+  "respawnDelayMs": 5000,
+  "tickStats": false,
+  "spawnConfig": "spawns/game-2.json"
+}

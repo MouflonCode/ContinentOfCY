@@ -41,15 +41,12 @@ services:
       GAME_SERVER_NAME: ${GAME1_NAME:-Lorencia-1}
       GAME_SERVER_HOST: 127.0.0.1
       GAME_SERVER_KEY_PATH: /data/game-server.key
-      ATTACK_COOLDOWN_MS: "800"
-      MIN_ATTACK_COOLDOWN_MS: "250"
-      DEATH_LINGER_MS: "2000"
-      RESPAWN_DELAY_MS: "5000"
-      SPAWN_CONFIG: /app/config/spawns/game-1.json
+      GAME_CONFIG: /app/config/game-1.json
     ports:
       - "7201:7201"
     volumes:
       - cy_game1_key:/data
+      - ./Server/config:/app/config:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -65,15 +62,12 @@ services:
       GAME_SERVER_NAME: ${GAME2_NAME:-Lorencia-2}
       GAME_SERVER_HOST: 127.0.0.1
       GAME_SERVER_KEY_PATH: /data/game-server.key
-      ATTACK_COOLDOWN_MS: "800"
-      MIN_ATTACK_COOLDOWN_MS: "250"
-      DEATH_LINGER_MS: "2000"
-      RESPAWN_DELAY_MS: "5000"
-      SPAWN_CONFIG: /app/config/spawns/game-2.json
+      GAME_CONFIG: /app/config/game-2.json
     ports:
       - "7202:7202"
     volumes:
       - cy_game2_key:/data
+      - ./Server/config:/app/config:ro
     depends_on:
       postgres:
         condition: service_healthy

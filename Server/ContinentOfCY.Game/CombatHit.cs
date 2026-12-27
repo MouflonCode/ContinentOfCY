@@ -79,7 +79,16 @@ public static class CombatHit
 
     private static void Note(WorldEntity attacker, WorldEntity target, CombatApply apply)
     {
+        NoteKiller(attacker, target);
         apply.Presence.NoteDeath(target, apply.NowMs);
         apply.Aggro.NoteHit(target, attacker);
+    }
+
+    private static void NoteKiller(WorldEntity attacker, WorldEntity target)
+    {
+        if (attacker.Kind == EntityKind.Player && target.Kind == EntityKind.Monster)
+        {
+            target.LastHitPlayerId = attacker.Id;
+        }
     }
 }
