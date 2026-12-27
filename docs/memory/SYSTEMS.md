@@ -8,12 +8,12 @@
 - Client disconnect on close, and one live account session per Game Server
 - Player appearance from Gender, Skin, EyeColor, HairColor, and HairStyle on spawn, rendered on a character visual child with Universal Base Characters heads, hair, and Legacy Peasant outfits
 - World idle, walk, and run playback on the modular body. Town movement walks. Field movement walks, then runs after 1.5 seconds of continuous travel
-- Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair
+- Placeholder equipment loadout and sockets for Head, Armor, Gloves, Boots, MainHand, and OffHand. The stance toggle writes MainHand visual ids. Helmet HideHair hides placeholder hair. The HUD unit frame shows a live 3D head preview that follows appearance and loadout, including a worn helmet. The portrait uses one ornate ring, the level sits in the badge under the face, the name sits in the header, and full health and mana fills match the first two frame wells. Health and mana orbs drain as circular vials with a waving liquid surface
 - Skill animation keys play on the character visual through a placeholder pulse player
 - Account-wide character roster usable on every Game Server
 - Hold-to-move and click-to-move with shared walk-grid pathfinding, string-pulled waypoints, local prediction, and remote interpolation. A left click and release, or a ground tap, keeps walking to that coordinate until arrival. Releasing the mobile Move stick stops the walk. Chase-to-range uses the same AttackStand firing point on the client and Game Server. Open ground keeps direct steering. Town travel walks at 6. Field travel walks at 6, then runs at 9 after 1.5 seconds of continuous movement.
 - Left-click standard attack and right-click selected skill, with click-to-lock, chase-to-range, line of sight, melee hits, delayed projectile damage, and line-skill path hits. Targeting covers the body, health bar, and name plate. Targeted melee, ranged attacks, and spells turn the caster toward the target and wait until facing before they fire. PvM hits roll Attack Success Rate against Defense Rate or Magic Defense, then subtract Defense. A miss shows Miss and deals no damage. The lock ends when the target dies or leaves view, and a later respawn does not resume chase.
-- Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle.
+- Skill bar with Dummy Slash, Dummy Shot, Dummy Bolt, and Dummy Beam, plus a temporary Unarmed / Melee / Bow stance toggle. Digits 0-9 use bound skills. Hover a skill icon and press Ctrl plus a digit to assign that hotkey.
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
@@ -44,8 +44,11 @@
 - `Tools/HeadlessClient`: bots
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera. F10 enables middle-drag rotate and wheel zoom
-- `Client/Assets/Scripts/World/ClickInput.cs`: hold-to-move, click-and-release walk to a ground coordinate, left-click standard attack, right-click selected skill, local chase prediction, and lock drop when the target dies or despawns
-- `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar and stance toggle
+- `Client/Assets/Scripts/World/ClickInput.cs`: hold-to-move, click-and-release walk to a ground coordinate, left-click standard attack, right-click selected skill, number-key skill use, local chase prediction, and lock drop when the target dies or despawns
+- `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar, stance toggle, and skill hotkey book
+- `Client/Assets/Scripts/Ui/SkillHotkeyBook.cs`: skill digit bindings, conflict override, and PlayerPrefs persistence
+- `Client/Assets/Scripts/Ui/CharacterPortraitPreview.cs` and `CharacterPortraitCamera.cs`: live HUD head preview of the local character, including loadout changes such as a helmet
+- `Client/Assets/Scripts/Ui/HudOrbView.cs` and `HudOrbLiquid.cs`: HUD health and mana vials. `Client/Assets/Resources/Ui/Shaders/OrbLiquid.shadergraph` and `OrbLiquid.hlsl` draw the liquid fill. Layout UV y is 0 at the bottom, so the pool stays on the floor of the well and the surface falls as the value drops
 - `Client/Assets/Scripts/Combat/CombatPresenter.cs`: animation and VFX hooks keyed by skill
 - `Client/Assets/Scripts/World/WorldEntityFactory.cs`: empty entity root plus character or monster visual child
 - `Client/Assets/Characters/Bodies/`: Superhero male and female full-body FBX files, plus baked head meshes used while a Peasant outfit covers the torso

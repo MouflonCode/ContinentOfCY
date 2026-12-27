@@ -17,6 +17,7 @@ public sealed class ClickInput : MonoBehaviour
 
     private readonly MoveHold _move = new MoveHold();
     private readonly CombatLock _lock = new CombatLock();
+    private readonly ClickSkillHotkeys _hotkeys = new ClickSkillHotkeys();
     private bool _stickMove;
 
     private void Update()
@@ -28,6 +29,7 @@ public sealed class ClickInput : MonoBehaviour
 
         TrackHover();
         TryMove();
+        TrySkillHotkeys();
         TryAttack();
         PredictChase();
     }
@@ -201,6 +203,34 @@ public sealed class ClickInput : MonoBehaviour
         return Hud != null && Hud.BlocksPointer(screen);
     }
 
+    private void TrySkillHotkeys()
+    {
+        if (_hotkeys.TryAssign(Hud))
+        {
+            return;
+        }
+
+        if (_hotkeys.TryUse(Hud, out var skillId))
+        {
+            UseSkill(skillId);
+        }
+    }
+
+    public void UseSkill(int skillId)
+    {
+        if (Hud != null)
+        {
+            Hud.SelectSkill(skillId);
+        }
+
+        if (!TryHotkeyTarget(out var targetId))
+        {
+            return;
+        }
+
+        BeginAttack(targetId, skillId);
+    }
+
     private void TryAttack()
     {
         if (!TryAttackPress(out var skillId) || Blocked(PointerScreen()))
@@ -214,8 +244,37 @@ public sealed class ClickInput : MonoBehaviour
             return;
         }
 
-        _lock.Begin(targetId.Value, skillId);
-        AttackRequested?.Invoke(targetId.Value, skillId);
+        BeginAttack(targetId.Value, skillId);
+    }
+
+    private void BeginAttack(int targetId, int skillId)
+    {
+        _lock.Begin(targetId, skillId);
+        AttackRequested?.Invoke(targetId, skillId);
+    }
+
+    private bool TryHotkeyTarget(out int targetId)
+    {
+        targetId = 0;
+        var hover = PointerOverWorld() ? FindTarget() : null;
+        if (hover.HasValue)
+        {
+            targetId = hover.Value;
+            return true;
+        }
+
+        return TryLockTarget(out targetId);
+    }
+
+    private bool TryLockTarget(out int targetId)
+    {
+        targetId = _lock.TargetId;
+        return _lock.Active && World.IsLivingTarget(_lock.TargetId);
+    }
+
+    private bool PointerOverWorld()
+    {
+        return PointerSample.TryRead(out var screen, out _, out _) && !Blocked(screen);
     }
 
     private bool TryAttackPress(out int skillId)

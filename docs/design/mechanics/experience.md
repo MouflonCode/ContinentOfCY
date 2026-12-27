@@ -131,7 +131,7 @@ A new character on Lorencia-1 needs 13 Dummy kills to reach level 2. The same ch
 - A level up restores the character to full HP.
 - Talent Points, stat growth, and the level 10 class lock stay later. Slice characters can currently level past 10.
 - Level and experience persist on the character with last position when the session leaves.
-- The local HUD shows level and experience toward the next level. The chat log notes each gain and a level up.
+- The local HUD shows level in the badge under the unit-frame portrait, and experience toward the next level. The chat log notes each gain and a level up.
 - Experience packets go only to the player who gained the experience.
 
 ## Party share

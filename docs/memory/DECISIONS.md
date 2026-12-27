@@ -12,7 +12,7 @@
 - Docker is required for Shared and Server build/run.
 - Code Health minimum is 9.5.
 - Vertical slice uses placeholder art with a URP Lit material so player builds do not strip the default primitive shader.
-- The client camera always follows the local character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom. Left click locks standard attack. Right click locks the selected skill. Targeting covers the body plus the health bar and name plate above it.
+- The client camera always follows the local character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom. Left click locks standard attack. Right click locks the selected skill. Digits 0-9 use the skill bound to that hotkey. Hover a skill icon and press Ctrl plus a digit to assign it. Targeting covers the body plus the health bar and name plate above it.
 - Combat is a data-driven base. Shared skill definitions own kind, delivery, range, damage, cooldown, weapon requirement, line width, pierce count, animation key, and VFX key. The Game Server locks, chases, and dispatches by delivery. The client presents animation and VFX from those keys.
 - One click locks a living enemy. The Game Server walks the player into skill range with a clear shot and repeats on cooldown until the target dies, the target leaves view, the player moves, or the player locks another enemy. The client drops that lock on death or despawn, so a respawned monster with the same entity id is not chased until the player clicks it again.
 - Targeted attacks, including melee, weapon-ranged, and magic projectile or line delivery, turn the caster toward the locked target and fire only while facing it. Area skills later can skip that rule. Facing travels on spawn and move packets so nearby clients see the turn.
@@ -52,4 +52,5 @@
 - Party experience is already the award path. `ExpPartyBook` currently reports no party, so the killer takes the solo award. Later parties fill that book. In-range living members within 10 units share a pot of 160/180/200/220 percent for 2/3/4/5 members, split by level. The kill value uses the average level of those members.
 - Level and experience persist with last position when the session leaves.
 - Each Game Server multiplies kill awards by `expRate` from its config file. The default is 1. A rate below 1 stays 1. `EXP_RATE` remains a startup fallback when the config file omits the field.
+- HUD health and mana orbs drain as circular vials. The liquid texture stays the full well size, and a UI shader sets the fill level with a waving surface. The liquid stays at the bottom of the well and the surface falls from the top. A missing shader falls back to an unstretched clip.
 - Until later milestones, class lock, talents, item plus levels, parties, and friends exist as design docs only.

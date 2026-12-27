@@ -35,7 +35,7 @@ public static class ItemVisualDefaults
         var entry = Make(VisualItemId.PlaceholderHelmet, EquipmentSlot.Head, new Vector3(0.62f, 0.28f, 0.62f), new Color(0.55f, 0.55f, 0.6f));
         entry.Mask = VisualMaskFlags.HideHair;
         entry.Shape = PrimitiveType.Sphere;
-        entry.LocalPosition = new Vector3(0f, 0.95f, 0f);
+        entry.LocalPosition = new Vector3(0f, 0.89f, 0f);
         return entry;
     }
 

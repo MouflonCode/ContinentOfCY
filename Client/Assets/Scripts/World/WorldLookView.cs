@@ -35,6 +35,11 @@ public sealed class WorldLookView
         return WorldPresentation.TryGetAppearance(_entities, entityId, out data);
     }
 
+    public CharacterVisualBinder Binder(int entityId)
+    {
+        return WorldPresentation.Binder(_entities, entityId);
+    }
+
     public void ApplyAppearance(int entityId, CharacterAppearanceData data)
     {
         WorldPresentation.ApplyAppearance(_entities, entityId, data);

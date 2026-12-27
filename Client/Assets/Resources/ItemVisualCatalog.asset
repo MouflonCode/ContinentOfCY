@@ -37,7 +37,7 @@ MonoBehaviour:
     TwoHanded: 0
     Shape: 0
     Scale: {x: 0.62, y: 0.28, z: 0.62}
-    LocalPosition: {x: 0, y: 0.95, z: 0}
+    LocalPosition: {x: 0, y: 0.89, z: 0}
     Color: {r: 0.55, g: 0.55, b: 0.6, a: 1}
     Prefab: {fileID: 0}
   - ItemId: 4

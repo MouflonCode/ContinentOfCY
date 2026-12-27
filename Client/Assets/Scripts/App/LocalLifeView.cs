@@ -43,6 +43,7 @@ public sealed class LocalLifeView
         }
 
         _hud.SetHp(gain.Hp, gain.MaxHp);
+        _hud.SetMana(_hud.MaxMana, _hud.MaxMana);
     }
 
     private void ShowSpawnHp(EntitySpawn spawn)
@@ -53,6 +54,7 @@ public sealed class LocalLifeView
         }
 
         _hud.SetHp(spawn.Hp, spawn.MaxHp);
+        _hud.SetMana(_hud.MaxMana, _hud.MaxMana);
     }
 
     private void ShowLocalHp(CombatEvent combat)
@@ -62,7 +64,7 @@ public sealed class LocalLifeView
             return;
         }
 
-        _hud.SetHp(combat.TargetHp, 100);
+        _hud.SetHp(combat.TargetHp, _hud.MaxHp);
     }
 
     private void HoldIfLocalDead(CombatEvent combat)

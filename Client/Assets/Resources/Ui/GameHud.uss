@@ -1,0 +1,499 @@
+.hud-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.unit-frame {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    width: 430px;
+    height: 130px;
+    flex-direction: row;
+    overflow: visible;
+    background-image: url("Art/HUD/UnitFrames/unit_frame_player.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.portrait-well {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 126px;
+    height: 126px;
+}
+
+.portrait {
+    position: absolute;
+    left: 23px;
+    top: 20px;
+    width: 80px;
+    height: 80px;
+    border-radius: 40px;
+    background-color: rgb(18, 16, 20);
+}
+
+.portrait-ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 126px;
+    height: 126px;
+    background-image: url("Art/HUD/UnitFrames/unit_ring_player.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.unit-name {
+    position: absolute;
+    left: 126px;
+    top: 22px;
+    width: 250px;
+    height: 24px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    color: rgb(236, 214, 150);
+    font-size: 18px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+}
+
+.unit-level {
+    position: absolute;
+    left: 48.5px;
+    top: 97.5px;
+    width: 29px;
+    height: 24px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    color: rgb(236, 214, 150);
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.unit-mini-track {
+    position: absolute;
+    left: 125px;
+    overflow: hidden;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unit-health-track {
+    left: 125.5px;
+    top: 50.5px;
+    width: 266px;
+    height: 19px;
+}
+
+.unit-mana-track {
+    top: 70.5px;
+    width: 265px;
+    height: 14.5px;
+}
+
+.unit-mini-fill {
+    height: 100%;
+    width: 100%;
+}
+
+.health-fill {
+    background-image: url("Art/Bars/bar_fill_health.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.mana-fill {
+    background-image: url("Art/Bars/bar_fill_mana.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.orb {
+    position: absolute;
+    bottom: 18px;
+    width: 250px;
+    height: 250px;
+}
+
+.health-orb {
+    left: 16px;
+}
+
+.mana-orb {
+    right: 16px;
+}
+
+.orb-back,
+.orb-frame,
+.orb-well,
+.orb-glass,
+.orb-clip,
+.orb-fill {
+    position: absolute;
+}
+
+.orb-clip {
+    left: 0;
+    bottom: 0;
+    width: 160px;
+    height: 100%;
+    overflow: hidden;
+}
+
+.orb-back,
+.orb-frame {
+    left: 0;
+    top: 0;
+    width: 250px;
+    height: 236px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.orb-back {
+    background-image: url("Art/HUD/Orbs/orb_frame_back.png");
+}
+
+.health-frame {
+    background-image: url("Art/HUD/Orbs/orb_frame_health.png");
+}
+
+.mana-frame {
+    background-image: url("Art/HUD/Orbs/orb_frame_mana.png");
+}
+
+.orb-well {
+    left: 45px;
+    top: 38px;
+    width: 160px;
+    height: 160px;
+    border-radius: 80px;
+    overflow: hidden;
+    background-color: rgb(12, 8, 10);
+}
+
+.orb-fill {
+    left: 0;
+    bottom: 0;
+    width: 160px;
+    height: 160px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.health-liquid {
+    background-image: url("Art/HUD/Orbs/orb_fill_health.png");
+}
+
+.mana-liquid {
+    background-image: url("Art/HUD/Orbs/orb_fill_mana.png");
+}
+
+.orb-surface {
+    left: 0;
+    width: 160px;
+    height: 18px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.health-surface {
+    background-image: url("Art/HUD/Orbs/orb_surface_health.png");
+}
+
+.mana-surface {
+    background-image: url("Art/HUD/Orbs/orb_surface_mana.png");
+}
+
+.orb-glass {
+    left: 0;
+    top: 0;
+    width: 160px;
+    height: 160px;
+    background-image: url("Art/HUD/Orbs/orb_glass.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.orb-label {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    top: 202px;
+    height: 18px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    color: rgb(236, 220, 180);
+    -unity-text-align: middle-center;
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.skill-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 54px;
+    width: 520px;
+    margin-left: -260px;
+    height: 118px;
+    background-image: url("Art/Frames/hud_base.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-right: 40;
+    -unity-slice-top: 40;
+    -unity-slice-bottom: 40;
+    padding-top: 12px;
+    align-items: center;
+}
+
+.skill-slots {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.skill-slot {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    min-height: 64px;
+    margin-left: 6px;
+    margin-right: 6px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Slots/skill_slot_square.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.skill-slot.selected {
+    background-image: url("Art/Slots/slot_selected.png");
+}
+
+.skill-icon {
+    width: 44px;
+    height: 44px;
+    margin-left: 0;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.skill-hotkey {
+    position: absolute;
+    right: 5px;
+    bottom: 3px;
+    color: rgb(255, 236, 190);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: lower-right;
+}
+
+.stance-row {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 4px;
+}
+
+.stance-button {
+    width: 92px;
+    height: 26px;
+    margin-left: 4px;
+    margin-right: 4px;
+    color: rgb(255, 236, 190);
+    -unity-font-style: bold;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/button_normal.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 16;
+    -unity-slice-right: 16;
+    -unity-slice-top: 10;
+    -unity-slice-bottom: 10;
+    border-width: 0;
+    font-size: 12px;
+}
+
+.stance-button.selected {
+    background-image: url("Art/Buttons/button_pressed.png");
+    color: rgb(255, 236, 180);
+}
+
+.exp-bar {
+    position: absolute;
+    left: 280px;
+    right: 280px;
+    bottom: 12px;
+    height: 28px;
+    background-image: url("Art/Bars/exp_frame.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 16;
+    -unity-slice-right: 16;
+    -unity-slice-top: 8;
+    -unity-slice-bottom: 8;
+    overflow: hidden;
+}
+
+.exp-fill {
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    bottom: 6px;
+    width: 0%;
+    background-image: url("Art/Bars/bar_fill_exp.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.exp-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    color: rgb(236, 220, 170);
+    -unity-text-align: middle-center;
+    font-size: 13px;
+}
+
+.inventory-button {
+    position: absolute;
+    right: 28px;
+    bottom: 278px;
+    width: 56px;
+    height: 56px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Icons/Menu/menu_bag.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+}
+
+.inventory-window {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 760px;
+    height: 460px;
+    margin-left: -380px;
+    margin-top: -230px;
+    background-image: url("Art/Frames/window_frame.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 48;
+    -unity-slice-right: 48;
+    -unity-slice-top: 48;
+    -unity-slice-bottom: 48;
+    padding: 18px;
+}
+
+.window-titlebar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    height: 36px;
+    margin-bottom: 8px;
+}
+
+.window-title {
+    color: rgb(236, 214, 150);
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin-left: 16px;
+}
+
+.window-close {
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/icon_close.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+}
+
+.inventory-body {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.equipment-pane,
+.storage-pane {
+    padding: 8px;
+}
+
+.equipment-pane {
+    width: 280px;
+}
+
+.storage-pane {
+    flex-grow: 1;
+}
+
+.pane-title {
+    color: rgb(210, 190, 140);
+    font-size: 13px;
+    margin-bottom: 8px;
+    -unity-text-align: middle-center;
+}
+
+.equipment-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.equip-slot {
+    width: 72px;
+    height: 72px;
+    margin: 6px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.equip-slot.filled {
+    background-color: rgba(210, 170, 60, 0.45);
+    border-width: 2px;
+    border-color: rgb(220, 180, 80);
+}
+
+.helm { background-image: url("Art/Equipment/Combined/equip_slot_helm.png"); }
+.armor { background-image: url("Art/Equipment/Combined/equip_slot_armor.png"); }
+.gloves { background-image: url("Art/Equipment/Combined/equip_slot_gloves.png"); }
+.boots { background-image: url("Art/Equipment/Combined/equip_slot_boots.png"); }
+.weapon { background-image: url("Art/Equipment/Combined/equip_slot_weapon.png"); }
+.shield { background-image: url("Art/Equipment/Combined/equip_slot_shield.png"); }
+
+.bag-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.bag-slot {
+    width: 48px;
+    height: 48px;
+    margin: 3px;
+    background-image: url("Art/Slots/slot_normal.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}

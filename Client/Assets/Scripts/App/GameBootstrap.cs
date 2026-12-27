@@ -80,6 +80,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _tester.Login = _loginView;
         _tester.Combat = _combat;
         _tester.Hud = _hud;
+        _hud.World = _world;
         _camera.World = _world;
         _camera.WorldCamera = Camera.main;
         _camera.OrbitChanged += _hud.SetCameraOrbit;
@@ -269,7 +270,9 @@ public sealed class GameBootstrap : MonoBehaviour
 
         _world.SetLocalPlayer(response.Character.Id);
         _world.Spawn(LocalSpawn(response.Character));
+        _hud.SetIdentity(response.Character.Name);
         _hud.SetHp(100, 100);
+        _hud.SetMana(HudVitals.DefaultMana, HudVitals.DefaultMaxMana);
         _hud.SetProgress(response.Character.Level, response.Character.Experience);
         _input.AttackCooldownMs = JoinCooldownMs(response);
         _loginView.Hide();

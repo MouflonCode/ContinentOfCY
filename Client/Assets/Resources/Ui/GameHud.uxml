@@ -1,0 +1,96 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/Resources/Ui/GameHud.uss?fileID=7433441132597879392&amp;guid=97ea042220a2fe8459558e092a85c8b8&amp;type=3#GameHud"/>
+    <ui:VisualElement name="hud-root" picking-mode="Ignore" class="hud-root">
+        <ui:VisualElement name="unit-frame" picking-mode="Position" class="unit-frame">
+            <ui:VisualElement name="portrait-well" class="portrait-well">
+                <ui:VisualElement name="portrait" class="portrait" style="height: 93px; width: 93px; left: 16px; top: 16px;"/>
+                <ui:VisualElement name="portrait-ring" picking-mode="Ignore" class="portrait-ring"/>
+                <ui:Label name="unit-level" text="1" class="unit-level"/>
+            </ui:VisualElement>
+            <ui:Label name="unit-name" text="Hero" class="unit-name"/>
+            <ui:VisualElement name="unit-health" class="unit-mini-track unit-health-track">
+                <ui:VisualElement name="unit-health-fill" class="unit-mini-fill health-fill"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="unit-mana" class="unit-mini-track unit-mana-track">
+                <ui:VisualElement name="unit-mana-fill" class="unit-mini-fill mana-fill"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="health-orb" picking-mode="Position" class="orb health-orb">
+            <ui:VisualElement name="health-back" picking-mode="Ignore" class="orb-back"/>
+            <ui:VisualElement name="health-well" class="orb-well">
+                <ui:VisualElement name="health-clip" class="orb-clip">
+                    <ui:VisualElement name="health-fill" class="orb-fill health-liquid"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="health-surface" picking-mode="Ignore" class="orb-surface health-surface"/>
+                <ui:VisualElement name="health-glass" picking-mode="Ignore" class="orb-glass"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="health-frame" picking-mode="Ignore" class="orb-frame health-frame"/>
+            <ui:Label name="health-label" text="100 / 100" class="orb-label"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="mana-orb" picking-mode="Position" class="orb mana-orb">
+            <ui:VisualElement name="mana-back" picking-mode="Ignore" class="orb-back"/>
+            <ui:VisualElement name="mana-well" class="orb-well">
+                <ui:VisualElement name="mana-clip" class="orb-clip">
+                    <ui:VisualElement name="mana-fill" class="orb-fill mana-liquid"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="mana-surface" picking-mode="Ignore" class="orb-surface mana-surface"/>
+                <ui:VisualElement name="mana-glass" picking-mode="Ignore" class="orb-glass"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="mana-frame" picking-mode="Ignore" class="orb-frame mana-frame"/>
+            <ui:Label name="mana-label" text="50 / 50" class="orb-label"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="skill-bar" picking-mode="Position" class="skill-bar">
+            <ui:VisualElement name="skill-slots" class="skill-slots">
+                <ui:Button name="skill-0" class="skill-slot">
+                    <ui:VisualElement name="skill-0-icon" picking-mode="Ignore" class="skill-icon"/>
+                    <ui:Label name="skill-0-hotkey" picking-mode="Ignore" class="skill-hotkey"/>
+                </ui:Button>
+                <ui:Button name="skill-1" class="skill-slot">
+                    <ui:VisualElement name="skill-1-icon" picking-mode="Ignore" class="skill-icon"/>
+                    <ui:Label name="skill-1-hotkey" picking-mode="Ignore" class="skill-hotkey"/>
+                </ui:Button>
+                <ui:Button name="skill-2" class="skill-slot">
+                    <ui:VisualElement name="skill-2-icon" picking-mode="Ignore" class="skill-icon"/>
+                    <ui:Label name="skill-2-hotkey" picking-mode="Ignore" class="skill-hotkey"/>
+                </ui:Button>
+                <ui:Button name="skill-3" class="skill-slot">
+                    <ui:VisualElement name="skill-3-icon" picking-mode="Ignore" class="skill-icon"/>
+                    <ui:Label name="skill-3-hotkey" picking-mode="Ignore" class="skill-hotkey"/>
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="stance-row" class="stance-row">
+                <ui:Button name="stance-unarmed" text="Unarmed" class="stance-button"/>
+                <ui:Button name="stance-melee" text="Melee" class="stance-button"/>
+                <ui:Button name="stance-bow" text="Bow" class="stance-button"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="exp-bar" picking-mode="Position" class="exp-bar">
+            <ui:VisualElement name="exp-fill" class="exp-fill"/>
+            <ui:Label name="exp-label" text="EXP 0 / 100" class="exp-label"/>
+        </ui:VisualElement>
+        <ui:Button name="inventory-button" picking-mode="Position" class="inventory-button"/>
+        <ui:VisualElement name="inventory-window" picking-mode="Position" class="inventory-window hidden">
+            <ui:VisualElement name="inventory-titlebar" class="window-titlebar">
+                <ui:Label name="inventory-title" text="INVENTORY" class="window-title"/>
+                <ui:Button name="inventory-close" class="window-close"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="inventory-body" class="inventory-body">
+                <ui:VisualElement name="equipment-pane" class="equipment-pane">
+                    <ui:Label text="EQUIPMENT" class="pane-title"/>
+                    <ui:VisualElement name="equipment-grid" class="equipment-grid">
+                        <ui:VisualElement name="equip-head" class="equip-slot helm"/>
+                        <ui:VisualElement name="equip-armor" class="equip-slot armor"/>
+                        <ui:VisualElement name="equip-gloves" class="equip-slot gloves"/>
+                        <ui:VisualElement name="equip-mainhand" class="equip-slot weapon"/>
+                        <ui:VisualElement name="equip-offhand" class="equip-slot shield"/>
+                        <ui:VisualElement name="equip-boots" class="equip-slot boots"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="storage-pane" class="storage-pane">
+                    <ui:Label text="STORAGE" class="pane-title"/>
+                    <ui:VisualElement name="bag-grid" class="bag-grid"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

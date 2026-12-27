@@ -24,6 +24,7 @@ public sealed class CharacterCreatePreview : MonoBehaviour
     {
         Appearance = data;
         EnsureRig();
+        SetRootActive(true);
         _binder.ApplyAppearance(data);
         SetLayer(_binder.gameObject, PreviewLayer);
         BindIdle();
@@ -40,6 +41,17 @@ public sealed class CharacterCreatePreview : MonoBehaviour
         if (_camera != null)
         {
             _camera.enabled = false;
+        }
+
+        SetRootActive(false);
+    }
+
+    private void SetRootActive(bool active)
+    {
+        var root = transform.Find("CreatePreviewRoot");
+        if (root != null)
+        {
+            root.gameObject.SetActive(active);
         }
     }
 

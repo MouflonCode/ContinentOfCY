@@ -1,80 +1,62 @@
 using System;
 using ContinentOfCY.Shared.Combat;
-using UnityEngine;
 
 public sealed class SkillBarView
 {
     public event Action<int> SkillChosen;
     public event Action<byte> StanceChosen;
+    private readonly SkillHotkeyBook _hotkeys = new SkillHotkeyBook();
+    private HudSkillBarBinder _bar;
     public int SelectedSkillId { get; private set; } = CharacterSkills.DefaultSelected();
     public byte Stance { get; private set; } = WeaponStance.Unarmed;
+    public int HoveredSkillId => _bar != null ? _bar.HoveredSkillId : 0;
 
-    public void Draw()
+    public void Bind(HudSkillBarBinder bar)
     {
-        DrawSkills();
-        DrawStances();
-    }
-
-    public bool Blocks(Vector2 gui)
-    {
-        return BarRect().Contains(gui);
-    }
-
-    private void DrawSkills()
-    {
-        GUI.Box(BarRect(), "Skills");
-        for (var i = 0; i < CharacterSkills.Bar.Length; i++)
-        {
-            DrawSkill(i, CharacterSkills.Bar[i]);
-        }
-    }
-
-    private void DrawSkill(int index, int skillId)
-    {
-        if (!SkillCatalog.TryGet(skillId, out var skill))
+        if (bar == null)
         {
             return;
         }
 
-        var label = skill.Id == SelectedSkillId ? "[" + skill.Name + "]" : skill.Name;
-        if (GUI.Button(SkillRect(index), label))
-        {
-            SelectedSkillId = skill.Id;
-            SkillChosen?.Invoke(skill.Id);
-        }
+        _hotkeys.Load();
+        _bar = bar;
+        bar.SkillChosen += OnSkill;
+        bar.StanceChosen += OnStance;
+        bar.BindHotkeys(_hotkeys);
+        SelectedSkillId = bar.SelectedSkillId;
+        Stance = bar.Stance;
     }
 
-    private void DrawStances()
+    public int SkillIdForHotkey(int digit)
     {
-        DrawStance(0, WeaponStance.Unarmed, "Unarmed");
-        DrawStance(1, WeaponStance.Melee, "Melee");
-        DrawStance(2, WeaponStance.Bow, "Bow");
+        return _hotkeys.SkillFor(digit);
     }
 
-    private void DrawStance(int index, byte stance, string name)
+    public void AssignHoveredHotkey(int digit)
     {
-        var label = Stance == stance ? "[" + name + "]" : name;
-        if (!GUI.Button(StanceRect(index), label))
+        if (HoveredSkillId == 0)
         {
             return;
         }
 
+        _hotkeys.Assign(HoveredSkillId, digit);
+        _bar?.PaintHotkeys();
+    }
+
+    public void SelectSkill(int skillId)
+    {
+        _bar?.ChooseSkill(skillId);
+    }
+
+    private void OnSkill(int skillId)
+    {
+        SelectedSkillId = skillId;
+        SkillChosen?.Invoke(skillId);
+    }
+
+    private void OnStance(byte stance)
+    {
         Stance = stance;
         StanceChosen?.Invoke(stance);
-    }
-
-    public static Rect BarRect()
-    {
-        return new Rect((Screen.width - 700f) * 0.5f, Screen.height - 118f, 700f, 108f);
-    }
-
-    private static Rect SkillRect(int index)
-    {
-        return new Rect(BarRect().x + 12f + index * 170f, BarRect().y + 24f, 160f, 32f);
-    }
-
-    private static Rect StanceRect(int index)
-    {
-        return new Rect(BarRect().x + 12f + index * 170f, BarRect().y + 64f, 160f, 32f);
     }
 }
