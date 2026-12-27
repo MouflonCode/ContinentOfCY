@@ -1,64 +1,93 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public sealed class HudChatOverlay
 {
     public event Action<string> Submitted;
-    private string _chat = string.Empty;
-    private string _log = string.Empty;
+    private readonly HudChatPlace _place = new HudChatPlace();
+    private readonly HudChatDrag _drag;
+    private readonly HudChatLog _log = new HudChatLog();
+    private readonly HudChatField _field = new HudChatField();
+    private readonly List<HudChatLine> _pending = new List<HudChatLine>();
+    private HudChatTabs _tabs;
+    private VisualElement _root;
 
-    public void AddLine(string line)
+    public HudChatOverlay()
     {
-        _log += line + "\n";
+        _drag = new HudChatDrag(_place);
+        _field.Submitted += text => Submitted?.Invoke(text);
     }
 
-    public bool Blocks(Vector2 gui)
+    public void Bind(VisualElement root)
     {
-        return ChatRect().Contains(gui);
-    }
-
-    public void Draw()
-    {
-        GUI.Box(ChatRect(), "Chat");
-        GUI.Label(LogRect(), _log);
-        DrawField();
-        DrawSend();
-    }
-
-    private void DrawField()
-    {
-        GUI.SetNextControlName(HudChatGate.FieldName);
-        _chat = GUI.TextField(FieldRect(), _chat);
-    }
-
-    private void DrawSend()
-    {
-        if (!GUI.Button(SendRect(), "Send") || _chat.Length == 0)
+        if (root == null || root == _root)
         {
             return;
         }
 
-        Submitted?.Invoke(_chat);
-        _chat = string.Empty;
+        _root = root;
+        BindWindow(root);
+        Flush();
     }
 
-    private static Rect ChatRect()
+    public void SetHero(string name)
     {
-        return new Rect(270, Screen.height - 270, 420, 150);
+        _log.SetHero(name);
     }
 
-    private static Rect LogRect()
+    public void AddLine(HudChatLine line)
     {
-        return new Rect(280, Screen.height - 250, 400, 90);
+        Add(line);
     }
 
-    private static Rect FieldRect()
+    public void Add(HudChatKind kind, string text)
     {
-        return new Rect(280, Screen.height - 155, 300, 24);
+        Add(new HudChatLine(kind, string.Empty, text));
     }
 
-    private static Rect SendRect()
+    private void Add(HudChatLine line)
     {
-        return new Rect(590, Screen.height - 155, 80, 24);
+        if (_root == null)
+        {
+            _pending.Add(line);
+            return;
+        }
+
+        _log.Add(line);
+    }
+
+    public bool Blocks(Vector2 screen)
+    {
+        return _drag.Blocks(screen);
+    }
+
+    public void Tick()
+    {
+        _drag.Tick();
+        _field.Tick();
+    }
+
+    private void BindWindow(VisualElement root)
+    {
+        var window = root.Q("chat-window");
+        _place.Bind(root, window);
+        _drag.Bind(window);
+        _tabs = new HudChatTabs(root);
+        _tabs.Changed += _log.Rebuild;
+        _log.Bind(root.Q<ScrollView>("chat-log"), _tabs);
+        HudChatFocus.ReleaseChrome(root);
+        _field.Bind(root, root.Q<TextField>("chat-field"), root.Q<Button>("chat-send"));
+    }
+
+    private void Flush()
+    {
+        for (var i = 0; i < _pending.Count; i++)
+        {
+            _log.Add(_pending[i]);
+        }
+
+        _pending.Clear();
     }
 }

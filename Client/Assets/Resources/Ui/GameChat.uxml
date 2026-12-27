@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/Resources/Ui/GameChat.uss?fileID=7433441132597879392&amp;guid=829a3f8717c8ffa4b82a21472e3a250a&amp;type=3#GameChat"/>
+    <ui:VisualElement name="chat-root" picking-mode="Ignore" class="chat-root">
+        <ui:VisualElement name="chat-window" picking-mode="Position" class="chat-window">
+            <ui:VisualElement name="chat-titlebar" class="chat-titlebar">
+                <ui:Label name="chat-title" text="CHAT" class="chat-title"/>
+            </ui:VisualElement>
+            <ui:ScrollView name="chat-log" class="chat-log"/>
+            <ui:VisualElement name="chat-tabs" class="chat-tabs">
+                <ui:Button name="chat-tab-say" text="Say" class="chat-tab selected"/>
+                <ui:Button name="chat-tab-whisper" text="Whisper" class="chat-tab selected"/>
+                <ui:Button name="chat-tab-post" text="Post" class="chat-tab selected"/>
+                <ui:Button name="chat-tab-system" text="System" class="chat-tab selected"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="chat-compose" class="chat-compose">
+                <ui:TextField name="chat-field" class="chat-field"/>
+                <ui:Button name="chat-send" text="Send" class="chat-send"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

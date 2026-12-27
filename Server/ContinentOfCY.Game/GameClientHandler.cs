@@ -116,7 +116,7 @@ public sealed class GameClientHandler
                 SetStance(session, WeaponStanceIntent.FromPayload(frame.Payload));
                 break;
             case Opcode.ChatSend:
-                await ChatAsync(session, ChatSend.FromPayload(frame.Payload), cancellationToken);
+                await _gate.Chat.HandleAsync(session, ChatSend.FromPayload(frame.Payload), cancellationToken);
                 break;
         }
     }
@@ -151,18 +151,5 @@ public sealed class GameClientHandler
     private void SetStance(GameSession session, WeaponStanceIntent intent)
     {
         _combat.SetStance(session.Entity, intent.Stance);
-    }
-
-    private async Task ChatAsync(GameSession session, ChatSend chat, CancellationToken cancellationToken)
-    {
-        var text = chat.Text.Trim();
-        if (text.Length == 0 || text.Length > 120)
-        {
-            return;
-        }
-
-        var broadcast = new ChatBroadcast { Sender = session.Entity.Name, Text = text };
-        var packet = new OutboundPacket(Opcode.ChatBroadcast, broadcast.ToPayload());
-        await _gate.Broadcaster.SendAllAsync(packet, cancellationToken);
     }
 }

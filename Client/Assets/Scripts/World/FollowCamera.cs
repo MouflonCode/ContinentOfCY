@@ -62,7 +62,7 @@ public sealed class FollowCamera : MonoBehaviour
 
     private void ReadToggle()
     {
-        if (!Keyboard.current.f10Key.wasPressedThisFrame)
+        if (HudChatGate.Focused() || !Keyboard.current.f10Key.wasPressedThisFrame)
         {
             return;
         }

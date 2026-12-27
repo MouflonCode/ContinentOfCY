@@ -18,7 +18,7 @@ Show each player only the nearby players, monsters, and later NPCs, so one Game 
 - The Game Server enqueues those nearby packets during the tick and flushes one write per session that has pending frames.
 - Attacks succeed only if the target is present, in range, and inside the attacker's Area of Interest enter radius for that target body. A town target outside 22 cannot stay locked.
 - Player leave despawns that character only to observers who knew them. Closing the client, or entering with another character on the same account, counts as leave.
-- Chat stays local to every session on that Game Server.
+- Nearby Say uses the speaker's Area of Interest leave radius. Post still reaches every session on that Game Server. Whisper reaches one named character on that Game Server.
 - Per-player work stays proportional to nearby entities. The live enemy cap is 4096.
 
 ## Slice status

@@ -13,7 +13,7 @@ public sealed class PresentationTester : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current == null || World == null)
+        if (!CanReadKeys())
         {
             return;
         }
@@ -159,6 +159,21 @@ public sealed class PresentationTester : MonoBehaviour
         }
 
         return 1;
+    }
+
+    private bool CanReadKeys()
+    {
+        if (Keyboard.current == null)
+        {
+            return false;
+        }
+
+        if (World == null)
+        {
+            return false;
+        }
+
+        return !HudChatGate.Focused();
     }
 
     private static bool Pressed(UnityEngine.InputSystem.Controls.KeyControl key)

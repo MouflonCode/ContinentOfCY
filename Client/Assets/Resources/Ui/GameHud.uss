@@ -127,7 +127,7 @@
 
 .orb {
     position: absolute;
-    bottom: 18px;
+    bottom: -11px;
     width: 250px;
     height: 250px;
 }
@@ -383,7 +383,7 @@
 .inventory-button {
     position: absolute;
     right: 28px;
-    bottom: 278px;
+    bottom: 249px;
     width: 56px;
     height: 56px;
     background-color: rgba(0, 0, 0, 0);

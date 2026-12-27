@@ -1,0 +1,200 @@
+.chat-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.chat-window {
+    position: absolute;
+    left: 16px;
+    bottom: 251px;
+    width: 492px;
+    height: 268px;
+    padding-left: 22px;
+    padding-right: 20px;
+    padding-top: 18px;
+    padding-bottom: 18px;
+    background-color: rgba(8, 6, 10, 0.78);
+    background-image: url("Art/Frames/chat_frame.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 40;
+    -unity-slice-right: 40;
+    -unity-slice-top: 40;
+    -unity-slice-bottom: 40;
+}
+
+.chat-titlebar {
+    height: 22px;
+    margin-bottom: 4px;
+    justify-content: center;
+}
+
+.chat-title {
+    color: rgb(236, 214, 150);
+    font-size: 14px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 2px;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.chat-log {
+    flex-grow: 1;
+    margin-bottom: 6px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.chat-log .unity-scroll-view__content-container {
+    padding-right: 4px;
+}
+
+.chat-line {
+    white-space: normal;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 2px;
+    padding-left: 2px;
+    padding-right: 2px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 14px;
+    color: rgb(236, 228, 210);
+    -unity-text-align: upper-left;
+}
+
+.chat-log .unity-scroller--vertical {
+    width: 12px;
+    margin-left: 4px;
+}
+
+.chat-log .unity-scroller__low-button,
+.chat-log .unity-scroller__high-button {
+    display: none;
+}
+
+.chat-log .unity-base-slider__tracker {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/scroll_track.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+}
+
+.chat-log .unity-base-slider__dragger {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/scroll_handle.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+    width: 12px;
+}
+
+.chat-tabs {
+    flex-direction: row;
+    height: 26px;
+    margin-bottom: 6px;
+}
+
+.chat-tab {
+    width: 84px;
+    height: 26px;
+    margin-left: 0;
+    margin-right: 6px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    color: rgb(176, 164, 140);
+    font-size: 12px;
+    -unity-font-style: bold;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/tab_inactive.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 20;
+    -unity-slice-bottom: 20;
+    border-width: 0;
+}
+
+.chat-tab.selected {
+    color: rgb(255, 236, 190);
+    background-image: url("Art/Buttons/tab_active.png");
+}
+
+.chat-compose {
+    flex-direction: row;
+    height: 32px;
+    align-items: center;
+}
+
+.chat-field {
+    flex-grow: 1;
+    height: 32px;
+    margin-left: 0;
+    margin-right: 6px;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.chat-field .unity-text-element--placeholder {
+    color: rgb(140, 128, 108);
+}
+
+.chat-field .unity-base-text-field__input {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/input_field.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-top: 20;
+    -unity-slice-bottom: 20;
+    border-width: 0;
+    color: rgb(236, 228, 210);
+    font-size: 13px;
+    padding-left: 10px;
+    padding-right: 8px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.chat-send {
+    width: 78px;
+    height: 32px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    color: rgb(255, 236, 190);
+    font-size: 12px;
+    -unity-font-style: bold;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/button_normal.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 16;
+    -unity-slice-right: 16;
+    -unity-slice-top: 10;
+    -unity-slice-bottom: 10;
+    border-width: 0;
+}
+
+.chat-send:hover {
+    background-image: url("Art/Buttons/button_hover.png");
+}

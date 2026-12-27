@@ -9,6 +9,8 @@
 
 These rise uniformly with level. Players do not spend level-up points on stats. Level comes from kill experience. See [Experience](experience.md).
 
+A Class Reset keeps the four base stats that belong to the character's current level. The new class reads those same numbers through its own gear, skills, and talents. See [Classes](classes.md).
+
 ## Combat rates
 
 - Attack Success Rate later comes from level and stats. This slice uses a placeholder Attack Success Rate of 60 for every player.
@@ -20,6 +22,7 @@ These rise uniformly with level. Players do not spend level-up points on stats. 
 - From level 10 to 400, points are spent in the chosen class tree.
 - Tree branches raise weapon proficiency, spells, or class buffs.
 - Default award: 1 Talent Point per level.
+- A Class Reset returns spent Talent Points so the player can spend them in the new class tree.
 
 ## Slice status
 

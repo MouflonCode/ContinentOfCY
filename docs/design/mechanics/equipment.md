@@ -10,6 +10,7 @@
 ## Power
 
 - Equipment can buff base stats.
+- Class gear requires the matching locked class. After a Class Reset, the player switches to the new class set. See [Classes](classes.md).
 - Later attack-speed bonuses can shorten skill cooldowns, but swings still wait for the configured minimum cooldown.
 - Buffs increase with item level.
 - All items can reach +15.

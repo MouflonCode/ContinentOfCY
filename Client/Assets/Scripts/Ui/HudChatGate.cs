@@ -1,11 +1,19 @@
-using UnityEngine;
-
 public static class HudChatGate
 {
-    public const string FieldName = "hud-chat";
+    private static bool _focused;
 
     public static bool Focused()
     {
-        return GUI.GetNameOfFocusedControl() == FieldName;
+        return _focused;
+    }
+
+    public static void SetFocused(bool focused)
+    {
+        _focused = focused;
+    }
+
+    public static void ClearFocus()
+    {
+        _focused = false;
     }
 }

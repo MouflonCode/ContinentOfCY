@@ -1,8 +1,10 @@
 using System;
+using ContinentOfCY.Shared.Messages;
 using ContinentOfCY.Shared.Progress;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[DefaultExecutionOrder(-20)]
 public sealed class HudView : MonoBehaviour
 {
     public event Action<string> ChatSubmitted;
@@ -13,6 +15,7 @@ public sealed class HudView : MonoBehaviour
     private readonly HudChatOverlay _chat = new HudChatOverlay();
     private readonly HudDebugOverlay _debug = new HudDebugOverlay();
     private GameHudHost _host;
+    private GameChatHost _chatHost;
     private string _hero = "Hero";
     private bool _visible;
     private int _hp = 100;
@@ -38,9 +41,12 @@ public sealed class HudView : MonoBehaviour
     {
         NamePlateSettings.Load();
         EnsureHost();
+        EnsureChat();
         BindBar();
+        BindChat();
         _visible = true;
         _host.SetVisible(true);
+        _chatHost.SetVisible(true);
         Paint();
     }
 
@@ -72,17 +78,28 @@ public sealed class HudView : MonoBehaviour
         }
 
         var gui = GuiPoint(screenPosition);
-        return _chat.Blocks(gui) || _debug.Blocks(gui) || HostBlocks(screenPosition);
+        return _chat.Blocks(screenPosition) || ChatBlocks(screenPosition) || _debug.Blocks(gui) || HostBlocks(screenPosition);
     }
 
-    public void AddLine(string line)
+    public void AddChat(ChatBroadcast chat)
     {
-        _chat.AddLine(line);
+        _chat.AddLine(HudChatMap.From(chat));
+    }
+
+    public void AddSystem(string line)
+    {
+        _chat.Add(HudChatKind.System, line);
+    }
+
+    public void AddCombat(string line)
+    {
+        _chat.Add(HudChatKind.Combat, line);
     }
 
     public void SetIdentity(string name)
     {
         _hero = string.IsNullOrEmpty(name) ? "Hero" : name;
+        _chat.SetHero(_hero);
         Paint();
     }
 
@@ -121,6 +138,7 @@ public sealed class HudView : MonoBehaviour
         }
 
         RestoreToolkit();
+        _chat.Tick();
         ReadHotkeys();
         ReadNamePlateKey();
     }
@@ -129,11 +147,11 @@ public sealed class HudView : MonoBehaviour
     {
         if (!_visible)
         {
+            HudChatGate.ClearFocus();
             return;
         }
 
         _debug.Draw();
-        _chat.Draw();
     }
 
     private void EnsureHost()
@@ -158,6 +176,9 @@ public sealed class HudView : MonoBehaviour
     private void RestoreToolkit()
     {
         EnsureHost();
+        EnsureChat();
+        BindChat();
+        _chatHost.SetVisible(true);
         if (_host.Binder == null)
         {
             return;
@@ -183,6 +204,32 @@ public sealed class HudView : MonoBehaviour
 
         _skillBar.Bind(_host.Binder.Skills);
         _boundBinder = _host.Binder;
+    }
+
+    private void EnsureChat()
+    {
+        _chatHost = FindChat();
+        _chatHost.Ensure();
+    }
+
+    private GameChatHost FindChat()
+    {
+        var host = _chatHost != null ? _chatHost : GetComponent<GameChatHost>();
+        if (host == null)
+        {
+            host = gameObject.AddComponent<GameChatHost>();
+        }
+
+        _chatHost = host;
+        return host;
+    }
+
+    private void BindChat()
+    {
+        if (_chatHost != null)
+        {
+            _chat.Bind(_chatHost.Root);
+        }
     }
 
     private void Paint()
@@ -226,7 +273,17 @@ public sealed class HudView : MonoBehaviour
 
     private void ReadNamePlateKey()
     {
-        if (Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)
+        if (HudChatGate.Focused())
+        {
+            return;
+        }
+
+        if (Keyboard.current == null)
+        {
+            return;
+        }
+
+        if (Keyboard.current.f8Key.wasPressedThisFrame)
         {
             NamePlateSettings.CycleStyle();
         }
@@ -245,6 +302,11 @@ public sealed class HudView : MonoBehaviour
     private bool HostBlocks(Vector2 screenPosition)
     {
         return _host != null && _host.BlocksPointer(screenPosition);
+    }
+
+    private bool ChatBlocks(Vector2 screenPosition)
+    {
+        return _chatHost != null && _chatHost.BlocksPointer(screenPosition);
     }
 
     private static Vector2 GuiPoint(Vector2 screenPosition)

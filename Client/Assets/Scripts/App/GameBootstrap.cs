@@ -101,7 +101,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _gameRouter.Combat += HandleCombat;
         _gameRouter.Projectile += HandleProjectile;
         _gameRouter.Experience += HandleExperience;
-        _gameRouter.Chat += chat => _hud.AddLine($"{chat.Sender}: {chat.Text}");
+        _gameRouter.Chat += chat => _hud.AddChat(chat);
     }
 
     private async Task ConnectLoginAsync()
@@ -277,6 +277,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _input.AttackCooldownMs = JoinCooldownMs(response);
         _loginView.Hide();
         _hud.Show();
+        _hud.AddSystem("Welcome to Continent Of CY");
         _camera.EnabledInput = true;
         _life.EnterWorld();
     }
@@ -296,7 +297,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private void HandleExperience(ExperienceEvent gain)
     {
         _hud.SetProgress(gain.Level, gain.Experience, gain.ExperienceToNext);
-        _hud.AddLine(ExperienceLine(gain));
+        _hud.AddSystem(ExperienceLine(gain));
         _life.ApplyExperience(gain);
     }
 
@@ -317,7 +318,7 @@ public sealed class GameBootstrap : MonoBehaviour
         _life.ApplyCombat(combat);
         _world.NamePlates.RevealCombat(combat.AttackerId, combat.TargetId);
         ShowCombatText(combat);
-        _hud.AddLine(CombatLine(combat));
+        _hud.AddCombat(CombatLine(combat));
         _combat.PlayHit(combat);
     }
 

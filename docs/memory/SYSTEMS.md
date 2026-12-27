@@ -17,7 +17,7 @@
 - Placeholder combat presentation: animation pulse on the character visual, melee flash, arrow, magic bolt, and line beam.
 - Shared obstacle boxes on the walk grid, placeholder wall cubes, click-on-wall walk to the nearest open cell, and blocked-shot chase to a firing stand.
 - Visible dummy death, unspawn, and respawn on a reusable monster lifecycle
-- Kill experience, classic Mu leveling up to 400, HUD level and experience, a party-ready share path that currently awards the solo killer, and a per-Game Server `expRate` that can reload while players stay connected
+- Kill experience, classic Mu leveling up to 400, HUD level and experience with the EXP bar lined up with the health and mana orb plaques, a party-ready share path that currently awards the solo killer, and a per-Game Server `expRate` that can reload while players stay connected
 - Player death at 0 HP, nearby death animation, and a full-health return to a random walkable town point after `DEATH_LINGER_MS`
 - Per-Game Server config files and enemy spawn files that reload while players stay connected, covering maps, coordinates, counts, roam radius, aggro radius, leash radius, home radius, move speed, and enemy attributes including max MP, Defense, Defense Rate, Magic Defense, Item Rate, and Money Rate
 - Idle enemy roaming with staggered thinks and budgeted grid pathfinding
@@ -30,7 +30,7 @@
 - Name plates: players and NPCs always, monsters on hover, target, or combat
 - Name plates default to a smaller Mu-like cyan name on a translucent dark plate; style and size are remembered on the client
 - Follow camera that always tracks the character. Camera rotate and zoom start off each session. F10 toggles middle-drag rotate and wheel zoom. Client start enables vsync, and the PC pipeline uses 4x MSAA so camera-follow walking stays even on the placeholder grid
-- Local Game Server chat
+- Per-Game Server chat with nearby Say, whisper, post, and System notes. Plain text reaches players inside the speaker's Area of Interest leave radius. `/w Name message` whispers one character on that world. `/post message` reaches the whole Game Server. The Unity chat window uses the dark-fantasy `chat_frame`, sits above the health orb, and can be dragged. Enter starts editing in the field when it is idle. Enter again, or Send, posts a non-empty line. Enter after focus leaves chat. Say lines show a gold sender name. Whisper lines use yellow. Post lines show a `[Post]` tag. System and combat notes use gold and amber. Say, Whisper, Post, and System tabs filter a scrollable log. Chat presses and drags stay HUD input even when the field is idle, so the character keeps its current walk, chase, attack, or idle. While the chat field is focused, typing stays in chat and gameplay hotkeys wait. Party, guild, alliance, and friends stay later.
 - Headless stress clients
 - Per-session outbound buffers and one batched flush per Game Server tick
 - Tick stats with AOI sync, move enqueue, and flush breakdown, plus a 1 GB packed-bot stress ramp with CPU, Docker RAM, and a written report
@@ -45,6 +45,9 @@
 - `Client/Assets/Scripts`: Unity client
 - `Client/Assets/Scripts/World/FollowCamera.cs`: orbit follow camera. F10 enables middle-drag rotate and wheel zoom
 - `Client/Assets/Scripts/World/ClickInput.cs`: hold-to-move, click-and-release walk to a ground coordinate, left-click standard attack, right-click selected skill, number-key skill use, local chase prediction, and lock drop when the target dies or despawns
+- `Shared/ContinentOfCY.Shared/Chat/`: `ChatChannel`, `ChatParser`, command prefixes, whisper name split, and chat limits. `ChatBroadcast` now carries channel, sender, target, and text.
+- `Server/ContinentOfCY.Game/ChatService.cs`, `ChatSay.cs`, `ChatWhisper.cs`, `ChatPost.cs`, `ChatLater.cs`, `ChatHear.cs`, `ChatFind.cs`, and `ChatDeliver.cs`: nearby Say, whisper, post, System replies, and reserved party/guild/alliance replies.
+- `Client/Assets/Scripts/Ui/GameChatHost.cs`, `GameChatPanel.cs`, `HudChatOverlay.cs`, `HudChatPlace.cs`, `HudChatDrag.cs`, `HudChatLog.cs`, `HudChatField.cs`, `HudChatFocus.cs`, `HudChatGate.cs`, `HudChatTabs.cs`, `HudChatTab.cs`, `HudChatMap.cs`, `HudChatLine.cs`, and `HudChatInk.cs`: dark-fantasy chat window on its own UI Toolkit document above the health orb, frame drag, Enter-to-edit and Enter-to-send-then-leave, Say/Whisper/Post/System filters, colored scrollable log, and pointer capture so chat clicks do not move or retarget the character. Layout lives in `Client/Assets/Resources/Ui/GameChat.uxml` and `GameChat.uss`.
 - `Client/Assets/Scripts/Ui/SkillBarView.cs`: skill bar, stance toggle, and skill hotkey book
 - `Client/Assets/Scripts/Ui/SkillHotkeyBook.cs`: skill digit bindings, conflict override, and PlayerPrefs persistence
 - `Client/Assets/Scripts/Ui/CharacterPortraitPreview.cs` and `CharacterPortraitCamera.cs`: live HUD head preview of the local character, including loadout changes such as a helmet
@@ -103,7 +106,7 @@
 - `Server/ContinentOfCY.Game/SafeZone.cs`: Game Server query for whether a point or entity is inside the town region
 - `Server/ContinentOfCY.Game/PlayerMoveBook.cs`, `PlayerMoveService.cs`, `PlayerMoveGait.cs`, and `RoamService.cs`: player hold-to-move and click-to-move state, path following, town walk versus field walk-then-run, and idle roam AI
 - `Server/ContinentOfCY.Game/AggroService.cs`, `AggroAcquire.cs`, and `AggroCombat.cs`: player-driven aggro, chase, monster swings, leash, and return home
-- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, town versus field move rates, player walk and run gait, gender hair-style clamps, kill experience, level-up, party share, server EXP rate, and live config or spawn reload
+- `Server/ContinentOfCY.Game.Tests/`: aggro, chase, leash, facing, strike, PvM hit chance, Defense subtraction, player death and safe-area return, session detach, outbox flush, town-bounds checks, town-only visibility cap, town versus field Area of Interest radii, town versus field move rates, player walk and run gait, gender hair-style clamps, kill experience, level-up, party share, server EXP rate, live config or spawn reload, chat command parsing, nearby Say, whisper, post, and later party-prefix replies
 - `Server/ContinentOfCY.Game/SessionOutbox.cs` and `SessionSend.cs`: per-session frame buffers, skip empty flushes, and one shared 1-second flush timeout
 - `Server/ContinentOfCY.Game/TickStats.cs`, `TickWindow.cs`, `TickSample.cs`, and `TickReporter.cs`: optional `TICK_STATS` tick timing, lag lines, and AOI, move, and flush breakdown
 - `Tools/StressTest/` and `run-stress.bat`: 1 GB packed-bot ramp with tick, CPU, and Docker RAM samples. In-network runs use `docker-compose.stress-in-network.yml` and `Tools/StressTest/Dockerfile.in-network`
