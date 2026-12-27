@@ -36,6 +36,7 @@ public sealed class ModularBodyMount
         instance.transform.localPosition = new Vector3(0f, -0.9f, 0f);
         instance.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
         instance.transform.localScale = Vector3.one;
+        CharacterClipPose.Prepare(instance);
         return instance.transform;
     }
 

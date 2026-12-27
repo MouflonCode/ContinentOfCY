@@ -57,7 +57,7 @@ public sealed class CharacterCreateIdle
             return;
         }
 
-        _clip.SampleAnimation(_root.gameObject, _time);
+        CharacterClipPose.Sample(_root.gameObject, _clip, _time);
     }
 
     private bool CanSample()

@@ -11,37 +11,18 @@ public sealed class HudChatInk
 
     public string Paint(HudChatLine line)
     {
+        var tint = HudChatPalette.For(line.Kind);
         if (Named(line.Kind))
         {
-            return PaintNamed(line);
+            return Line(HeadingFor(line), line.Text, tint);
         }
 
-        return Escape(line.Text);
+        return Line(NoteHeading(line.Kind), line.Text, tint);
     }
 
     public static Color ColorFor(HudChatKind kind)
     {
-        if (kind == HudChatKind.Combat)
-        {
-            return new Color(0.91f, 0.66f, 0.38f);
-        }
-
-        if (kind == HudChatKind.Whisper)
-        {
-            return new Color(0.95f, 0.86f, 0.42f);
-        }
-
-        if (kind == HudChatKind.Post)
-        {
-            return new Color(0.98f, 0.90f, 0.55f);
-        }
-
-        if (kind == HudChatKind.System)
-        {
-            return new Color(0.93f, 0.84f, 0.59f);
-        }
-
-        return new Color(0.93f, 0.89f, 0.82f);
+        return HudChatPalette.BodyColor(kind);
     }
 
     public static string Escape(string text)
@@ -61,39 +42,40 @@ public sealed class HudChatInk
             || kind == HudChatKind.Guild;
     }
 
-    private string PaintNamed(HudChatLine line)
+    private string HeadingFor(HudChatLine line)
     {
         if (line.Kind == HudChatKind.Whisper)
         {
-            return PaintWhisper(line);
+            return WhisperHeading(line);
         }
 
         if (line.Kind == HudChatKind.Post)
         {
-            return PaintPost(line);
+            return "[Post] " + line.Sender;
         }
 
-        return PaintSay(line);
+        return line.Sender;
     }
 
-    private static string PaintSay(HudChatLine line)
-    {
-        return "<color=#ECD696>" + Escape(line.Sender) + "</color>: " + Escape(line.Text);
-    }
-
-    private static string PaintPost(HudChatLine line)
-    {
-        return "<color=#F4D98A>[Post] " + Escape(line.Sender) + "</color>: " + Escape(line.Text);
-    }
-
-    private string PaintWhisper(HudChatLine line)
+    private string WhisperHeading(HudChatLine line)
     {
         if (Own(line))
         {
-            return "<color=#F2DC78>To " + Escape(line.Target) + "</color>: " + Escape(line.Text);
+            return "To " + line.Target;
         }
 
-        return "<color=#F2DC78>" + Escape(line.Sender) + " whispers</color>: " + Escape(line.Text);
+        return line.Sender + " whispers";
+    }
+
+    private static string NoteHeading(HudChatKind kind)
+    {
+        return kind == HudChatKind.Combat ? "Combat" : "System";
+    }
+
+    private static string Line(string heading, string text, HudChatTint tint)
+    {
+        return "<color=" + tint.Heading + "><b>" + Escape(heading) + ":</b></color> <color="
+            + tint.Body + ">" + Escape(text) + "</color>";
     }
 
     private bool Own(HudChatLine line)
