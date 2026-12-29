@@ -1,4 +1,3 @@
-using ContinentOfCY.Shared.Combat;
 using UnityEngine;
 
 public sealed class CharacterVisualBinder : MonoBehaviour
@@ -31,7 +30,6 @@ public sealed class CharacterVisualBinder : MonoBehaviour
 
     public void ApplyStance(byte stance)
     {
-        StanceLoadout.WriteMainHand(Loadout, stance);
         ApplyLoadout(Loadout);
     }
 
@@ -43,6 +41,6 @@ public sealed class CharacterVisualBinder : MonoBehaviour
     public void ClearLoadout()
     {
         Loadout.Clear();
-        ApplyStance(WeaponStance.Unarmed);
+        ApplyLoadout(Loadout);
     }
 }

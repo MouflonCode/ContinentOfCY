@@ -108,6 +108,23 @@
     border-color: rgb(220, 180, 80);
 }
 
+.equip-slot-ok {
+    background-color: rgba(70, 160, 70, 0.5);
+}
+
+.equip-slot-bad {
+    background-color: rgba(170, 55, 45, 0.5);
+}
+
+.equip-slot-item {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
 .helm { background-image: url("Art/Equipment/Combined/equip_slot_helm.png"); }
 .armor { background-image: url("Art/Equipment/Combined/equip_slot_armor.png"); }
 .gloves { background-image: url("Art/Equipment/Combined/equip_slot_gloves.png"); }

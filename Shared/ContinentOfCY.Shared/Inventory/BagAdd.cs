@@ -2,9 +2,9 @@ namespace ContinentOfCY.Shared.Inventory
 {
     internal static class BagAdd
     {
-        public static int Run(InventoryBag bag, int itemId, int count)
+        public static int Run(InventoryBag bag, string key, int count)
         {
-            if (!ItemCatalog.TryGet(itemId, out var def) || count < 1)
+            if (!ItemCatalog.TryGet(key, out var def) || count < 1)
             {
                 return count < 0 ? 0 : count;
             }
@@ -30,7 +30,7 @@ namespace ContinentOfCY.Shared.Inventory
 
         private static int Pour(ItemDef def, BagItem item, int left)
         {
-            if (item.ItemId != def.Id)
+            if (!CanPour(def, item))
             {
                 return 0;
             }
@@ -38,6 +38,19 @@ namespace ContinentOfCY.Shared.Inventory
             var take = BagCount.Take(left, BagCount.Room(def, item));
             item.Count += take;
             return take;
+        }
+
+        private static bool CanPour(ItemDef def, BagItem item)
+        {
+            return item.Key == def.Key
+                && item.ItemLevel == ItemLevel.Min
+                && EmptyOptions(item);
+        }
+
+        private static bool EmptyOptions(BagItem item)
+        {
+            return (item.OptionKeys == null || item.OptionKeys.Length == 0)
+                && string.IsNullOrEmpty(item.Skill);
         }
 
         private static int PlaceRest(InventoryBag bag, ItemDef def, int left)

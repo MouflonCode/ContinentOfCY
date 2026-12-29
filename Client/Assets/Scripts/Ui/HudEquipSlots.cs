@@ -1,54 +1,90 @@
 using ContinentOfCY.Shared.Equipment;
+using ContinentOfCY.Shared.Inventory;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 public sealed class HudEquipSlots
 {
-    private readonly VisualElement _head;
-    private readonly VisualElement _armor;
-    private readonly VisualElement _gloves;
-    private readonly VisualElement _boots;
-    private readonly VisualElement _mainHand;
-    private readonly VisualElement _offHand;
+    private readonly VisualElement[] _slots = new VisualElement[EquipmentSlot.Count];
+    private EquipmentWear _wear;
+    private InventoryBag _bag;
 
     public HudEquipSlots(VisualElement root)
     {
-        _head = root.Q("equip-head");
-        _armor = root.Q("equip-armor");
-        _gloves = root.Q("equip-gloves");
-        _boots = root.Q("equip-boots");
-        _mainHand = root.Q("equip-mainhand");
-        _offHand = root.Q("equip-offhand");
+        _slots[EquipmentSlot.Head] = root.Q("equip-head");
+        _slots[EquipmentSlot.Armor] = root.Q("equip-armor");
+        _slots[EquipmentSlot.Gloves] = root.Q("equip-gloves");
+        _slots[EquipmentSlot.Boots] = root.Q("equip-boots");
+        _slots[EquipmentSlot.MainHand] = root.Q("equip-mainhand");
+        _slots[EquipmentSlot.OffHand] = root.Q("equip-offhand");
     }
 
-    public void Bind(EquipmentLoadout loadout)
+    public EquipmentWear Wear => _wear;
+    public InventoryBag Bag => _bag;
+
+    public void Bind(InventoryBag bag, EquipmentWear wear)
     {
-        Paint(_head, loadout, EquipmentSlot.Head);
-        Paint(_armor, loadout, EquipmentSlot.Armor);
-        Paint(_gloves, loadout, EquipmentSlot.Gloves);
-        Paint(_boots, loadout, EquipmentSlot.Boots);
-        Paint(_mainHand, loadout, EquipmentSlot.MainHand);
-        Paint(_offHand, loadout, EquipmentSlot.OffHand);
+        _bag = bag;
+        _wear = wear;
+        Paint();
     }
 
-    private static void Paint(VisualElement slot, EquipmentLoadout loadout, byte equipmentSlot)
+    public void Paint()
     {
-        if (slot == null)
+        ClearMarks();
+        for (byte slot = 0; slot < EquipmentSlot.Count; slot++)
         {
-            return;
+            HudEquipPaint.Slot(_slots[slot], _wear, slot);
+        }
+    }
+
+    public bool TrySlot(Vector2 panel, out byte slot)
+    {
+        for (byte i = 0; i < EquipmentSlot.Count; i++)
+        {
+            if (Contains(_slots[i], panel))
+            {
+                slot = i;
+                return true;
+            }
         }
 
-        var filled = loadout != null && loadout.Get(equipmentSlot) != VisualItemId.None;
-        slot.EnableInClassList("filled", filled);
-        slot.tooltip = Tooltip(equipmentSlot, filled);
+        slot = 0;
+        return false;
     }
 
-    private static string Tooltip(byte slot, bool filled)
+    public bool TryWorn(Vector2 panel, out byte slot, out BagItem item)
     {
-        var name = SlotName(slot);
-        return filled ? name : "Empty " + name;
+        item = null;
+        if (!TrySlot(panel, out slot) || _wear == null)
+        {
+            return false;
+        }
+
+        item = _wear.Get(slot);
+        return item != null;
     }
 
-    private static string SlotName(byte slot)
+    public VisualElement View(byte slot)
+    {
+        return EquipmentSlot.IsKnown(slot) ? _slots[slot] : null;
+    }
+
+    public void Preview(byte slot, bool fits)
+    {
+        ClearMarks();
+        HudEquipPaint.Mark(View(slot), fits);
+    }
+
+    public void ClearMarks()
+    {
+        for (byte slot = 0; slot < EquipmentSlot.Count; slot++)
+        {
+            HudEquipPaint.Mark(_slots[slot], null);
+        }
+    }
+
+    public static string SlotName(byte slot)
     {
         if (slot == EquipmentSlot.Head)
         {
@@ -70,11 +106,11 @@ public sealed class HudEquipSlots
             return "Boots";
         }
 
-        if (slot == EquipmentSlot.MainHand)
-        {
-            return "Weapon";
-        }
+        return slot == EquipmentSlot.MainHand ? "Weapon" : "Shield";
+    }
 
-        return "Shield";
+    private static bool Contains(VisualElement slot, Vector2 panel)
+    {
+        return slot != null && slot.worldBound.Contains(panel);
     }
 }

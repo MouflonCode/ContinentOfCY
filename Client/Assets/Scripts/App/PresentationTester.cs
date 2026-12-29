@@ -1,5 +1,6 @@
 using ContinentOfCY.Shared.Appearance;
 using ContinentOfCY.Shared.Equipment;
+using ContinentOfCY.Shared.Inventory;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -111,10 +112,10 @@ public sealed class PresentationTester : MonoBehaviour
     private void ApplyPlaceholderLoadout()
     {
         var loadout = new EquipmentLoadout();
-        loadout.Set(EquipmentSlot.Head, VisualItemId.PlaceholderHelmet);
-        loadout.Set(EquipmentSlot.Armor, VisualItemId.PlaceholderArmor);
-        loadout.Set(EquipmentSlot.MainHand, VisualItemId.PlaceholderSword);
-        loadout.Set(EquipmentSlot.OffHand, VisualItemId.PlaceholderShield);
+        loadout.Set(EquipmentSlot.Head, ItemKey.PlaceholderHelmet);
+        loadout.Set(EquipmentSlot.Armor, ItemKey.PlaceholderArmor);
+        loadout.Set(EquipmentSlot.MainHand, ItemKey.PlaceholderSword);
+        loadout.Set(EquipmentSlot.OffHand, ItemKey.PlaceholderShield);
         World.Look.ApplyLoadout(World.LocalPlayerId, loadout);
         _status = "Placeholder helmet, armor, sword, and shield applied. Helmet hides hair.";
     }
@@ -127,7 +128,7 @@ public sealed class PresentationTester : MonoBehaviour
             World.Look.SetWeaponStance(World.LocalPlayerId, Hud.Stance);
         }
 
-        _status = "Loadout cleared. Stance toggle still writes MainHand.";
+        _status = "Loadout cleared. Equipped weapons write MainHand.";
     }
 
     private void ReportAnimKey()

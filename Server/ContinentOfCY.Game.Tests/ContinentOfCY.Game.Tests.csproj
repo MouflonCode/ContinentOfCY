@@ -12,5 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ContinentOfCY.Game\ContinentOfCY.Game.csproj" />
+    <None Include="..\..\Shared\items.json" CopyToOutputDirectory="PreserveNewest" Link="items.json" />
+    <None Include="..\..\Shared\item_option_pools.json" CopyToOutputDirectory="PreserveNewest" Link="item_option_pools.json" />
   </ItemGroup>
 </Project>

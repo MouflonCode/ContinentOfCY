@@ -11,17 +11,20 @@ namespace ContinentOfCY.Shared.Inventory
 
         public static void Fill(InventoryBag bag)
         {
-            bag.Add(ItemId.PlaceholderSword, 1);
-            bag.Add(ItemId.PlaceholderShield, 1);
-            bag.Add(ItemId.PlaceholderHelmet, 1);
-            bag.Add(ItemId.PlaceholderArmor, 1);
-            bag.Add(ItemId.PlaceholderGloves, 1);
-            bag.Add(ItemId.PlaceholderBoots, 1);
-            bag.Add(ItemId.PlaceholderBow, 1);
-            bag.Add(ItemId.SmallHealingPotion, 50);
-            bag.Add(ItemId.SmallManaPotion, 30);
-            bag.Add(ItemId.JewelOfBless, 3);
-            bag.Add(ItemId.Arrows, 120);
+            bag.Add(ItemKey.PlaceholderSword, 1);
+            bag.Add(ItemKey.PlaceholderSword, 1);
+            bag.Add(ItemKey.PlaceholderShield, 1);
+            bag.Add(ItemKey.PlaceholderHelmet, 1);
+            bag.Add(ItemKey.PlaceholderArmor, 1);
+            bag.Add(ItemKey.PlaceholderGloves, 1);
+            bag.Add(ItemKey.PlaceholderBoots, 1);
+            bag.Add(ItemKey.PlaceholderBow, 1);
+            bag.Add(ItemKey.TraineeBow, 1);
+            bag.Add(ItemKey.Quiver, 1);
+            bag.Add(ItemKey.SmallHealingPotion, 50);
+            bag.Add(ItemKey.SmallManaPotion, 30);
+            bag.Add(ItemKey.JewelOfBless, 3);
+            bag.Add(ItemKey.BasicArrow, 120);
         }
     }
 }

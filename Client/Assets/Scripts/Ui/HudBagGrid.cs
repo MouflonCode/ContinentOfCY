@@ -24,6 +24,7 @@ public sealed class HudBagGrid
     public VisualElement Items => _items;
     public InventoryBag Bag => _bag;
     public bool Dragging => _drag.Dragging;
+    public HudBagDrag Drag => _drag;
 
     public void Bind(InventoryBag bag)
     {
@@ -71,7 +72,7 @@ public sealed class HudBagGrid
         }
 
         var instanceId = (int)view.userData;
-        return _bag.TryGet(instanceId, out item) && ItemCatalog.TryGet(item.ItemId, out def);
+        return _bag.TryGet(instanceId, out item) && ItemCatalog.TryGet(item.Key, out def);
     }
 
     public VisualElement ViewOf(int instanceId)
@@ -150,7 +151,7 @@ public sealed class HudBagGrid
 
     private void AddItem(BagItem item)
     {
-        if (!ItemCatalog.TryGet(item.ItemId, out var def))
+        if (!ItemCatalog.TryGet(item.Key, out var def))
         {
             return;
         }

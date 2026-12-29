@@ -73,6 +73,12 @@ public sealed class HudView : MonoBehaviour
         _skillBar.SelectSkill(skillId);
     }
 
+    public void ShowStance(byte stance)
+    {
+        _skillBar.ShowStance(stance);
+        StanceChosen?.Invoke(stance);
+    }
+
     public bool BlocksPointer(Vector2 screenPosition)
     {
         if (!_visible)
@@ -233,6 +239,7 @@ public sealed class HudView : MonoBehaviour
     {
         _inventoryHost = FindInventory();
         _inventoryHost.World = World;
+        _inventoryHost.Hud = this;
         _inventoryHost.Ensure();
     }
 

@@ -5,7 +5,7 @@ using UnityEngine;
 [Serializable]
 public sealed class ItemVisualEntry
 {
-    public int ItemId;
+    public string ItemKey = string.Empty;
     public byte Slot = EquipmentSlot.MainHand;
     public VisualMaskFlags Mask = VisualMaskFlags.None;
     public bool TwoHanded;

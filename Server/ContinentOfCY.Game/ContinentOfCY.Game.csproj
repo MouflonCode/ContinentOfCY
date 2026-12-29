@@ -12,5 +12,7 @@
   <ItemGroup>
     <None Include="..\config\*.json" CopyToOutputDirectory="PreserveNewest" Link="config\%(Filename)%(Extension)" />
     <None Include="..\config\spawns\*.json" CopyToOutputDirectory="PreserveNewest" Link="config\spawns\%(Filename)%(Extension)" />
+    <None Include="..\..\Shared\items.json" CopyToOutputDirectory="PreserveNewest" Link="items.json" />
+    <None Include="..\..\Shared\item_option_pools.json" CopyToOutputDirectory="PreserveNewest" Link="item_option_pools.json" />
   </ItemGroup>
 </Project>

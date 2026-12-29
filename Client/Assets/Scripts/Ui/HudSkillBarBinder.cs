@@ -34,7 +34,6 @@ public sealed class HudSkillBarBinder
         _melee = root.Q<Button>("stance-melee");
         _bow = root.Q<Button>("stance-bow");
         BindSkills();
-        BindStances();
         Paint();
     }
 
@@ -53,9 +52,14 @@ public sealed class HudSkillBarBinder
 
     public void ChooseStance(byte stance)
     {
+        ShowStance(stance);
+        StanceChosen?.Invoke(stance);
+    }
+
+    public void ShowStance(byte stance)
+    {
         _stance = stance;
         Paint();
-        StanceChosen?.Invoke(stance);
     }
 
     private void BindSkills()
@@ -86,21 +90,6 @@ public sealed class HudSkillBarBinder
         if (_hovered == skillId)
         {
             _hovered = 0;
-        }
-    }
-
-    private void BindStances()
-    {
-        BindStance(_unarmed, WeaponStance.Unarmed);
-        BindStance(_melee, WeaponStance.Melee);
-        BindStance(_bow, WeaponStance.Bow);
-    }
-
-    private void BindStance(Button button, byte stance)
-    {
-        if (button != null)
-        {
-            button.clicked += () => ChooseStance(stance);
         }
     }
 

@@ -1,3 +1,4 @@
+using ContinentOfCY.Shared.Inventory;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,7 +10,10 @@ public sealed class GameInventoryHost : MonoBehaviour
     private HudInventoryView _view;
     private VisualElement _boundRoot;
     private bool _visible;
+    private byte _stance = 255;
+    private int _wearStamp = int.MinValue;
     public WorldView World;
+    public HudView Hud;
     public HudInventoryView Inventory => _view;
 
     public void Ensure()
@@ -106,7 +110,10 @@ public sealed class GameInventoryHost : MonoBehaviour
         _view = new HudInventoryView(_root);
         _view.ToggleRequested += _view.Toggle;
         _view.CloseRequested += _view.Close;
+        _view.WearChanged += SyncLoadout;
         _boundRoot = _root;
+        _stance = 255;
+        _wearStamp = int.MinValue;
     }
 
     private void SyncLoadout()
@@ -117,7 +124,35 @@ public sealed class GameInventoryHost : MonoBehaviour
         }
 
         var binder = World.Look.Binder(World.LocalPlayerId);
-        _view.BindLoadout(binder != null ? binder.Loadout : null);
+        if (binder == null)
+        {
+            return;
+        }
+
+        _view.BindLoadout(binder.Loadout);
+        var stamp = HudLoadoutStamp.Hash(binder.Loadout);
+        if (stamp != _wearStamp)
+        {
+            _wearStamp = stamp;
+            World.Look.ApplyLoadout(World.LocalPlayerId, binder.Loadout);
+        }
+
+        SyncStance();
+    }
+
+    private void SyncStance()
+    {
+        var stance = ItemEquipStance.FromWear(_view.Wear);
+        if (stance == _stance)
+        {
+            return;
+        }
+
+        _stance = stance;
+        if (Hud != null)
+        {
+            Hud.ShowStance(stance);
+        }
     }
 
     private void ShowRoot(bool visible)

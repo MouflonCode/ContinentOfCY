@@ -42,11 +42,15 @@ services:
       GAME_SERVER_HOST: 127.0.0.1
       GAME_SERVER_KEY_PATH: /data/game-server.key
       GAME_CONFIG: /app/config/game-1.json
+      ITEM_CATALOG: /app/items.json
+      ITEM_OPTION_POOLS: /app/item_option_pools.json
     ports:
       - "7201:7201"
     volumes:
       - cy_game1_key:/data
       - ./Server/config:/app/config:ro
+      - ./Shared/items.json:/app/items.json:ro
+      - ./Shared/item_option_pools.json:/app/item_option_pools.json:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -63,11 +67,15 @@ services:
       GAME_SERVER_HOST: 127.0.0.1
       GAME_SERVER_KEY_PATH: /data/game-server.key
       GAME_CONFIG: /app/config/game-2.json
+      ITEM_CATALOG: /app/items.json
+      ITEM_OPTION_POOLS: /app/item_option_pools.json
     ports:
       - "7202:7202"
     volumes:
       - cy_game2_key:/data
       - ./Server/config:/app/config:ro
+      - ./Shared/items.json:/app/items.json:ro
+      - ./Shared/item_option_pools.json:/app/item_option_pools.json:ro
     depends_on:
       postgres:
         condition: service_healthy

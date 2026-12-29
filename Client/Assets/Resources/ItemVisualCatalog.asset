@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ItemVisualCatalog
   m_EditorClassIdentifier: Assembly-CSharp::ItemVisualCatalogSO
   Entries:
-  - ItemId: 1
+  - ItemKey: placeholder_sword
     Slot: 4
     Mask: 0
     TwoHanded: 0
@@ -22,7 +22,7 @@ MonoBehaviour:
     LocalPosition: {x: 0.45, y: 0.2, z: 0.2}
     Color: {r: 0.75, g: 0.75, b: 0.8, a: 1}
     Prefab: {fileID: 0}
-  - ItemId: 2
+  - ItemKey: placeholder_bow
     Slot: 4
     Mask: 0
     TwoHanded: 1
@@ -31,7 +31,7 @@ MonoBehaviour:
     LocalPosition: {x: 0.4, y: 0.15, z: 0.15}
     Color: {r: 0.45, g: 0.28, b: 0.12, a: 1}
     Prefab: {fileID: 0}
-  - ItemId: 3
+  - ItemKey: placeholder_helmet
     Slot: 0
     Mask: 1
     TwoHanded: 0
@@ -40,7 +40,7 @@ MonoBehaviour:
     LocalPosition: {x: 0, y: 0.89, z: 0}
     Color: {r: 0.55, g: 0.55, b: 0.6, a: 1}
     Prefab: {fileID: 0}
-  - ItemId: 4
+  - ItemKey: placeholder_armor
     Slot: 1
     Mask: 0
     TwoHanded: 0
@@ -49,7 +49,7 @@ MonoBehaviour:
     LocalPosition: {x: 0, y: 0.15, z: 0}
     Color: {r: 0.42, g: 0.38, b: 0.34, a: 1}
     Prefab: {fileID: 0}
-  - ItemId: 5
+  - ItemKey: placeholder_gloves
     Slot: 2
     Mask: 0
     TwoHanded: 0
@@ -58,7 +58,7 @@ MonoBehaviour:
     LocalPosition: {x: 0.42, y: 0.05, z: 0.1}
     Color: {r: 0.5, g: 0.42, b: 0.32, a: 1}
     Prefab: {fileID: 0}
-  - ItemId: 6
+  - ItemKey: placeholder_boots
     Slot: 3
     Mask: 0
     TwoHanded: 0
@@ -67,7 +67,7 @@ MonoBehaviour:
     LocalPosition: {x: 0.16, y: -0.85, z: 0.08}
     Color: {r: 0.28, g: 0.2, b: 0.14, a: 1}
     Prefab: {fileID: 0}
-  - ItemId: 7
+  - ItemKey: placeholder_shield
     Slot: 5
     Mask: 0
     TwoHanded: 0
@@ -76,3 +76,120 @@ MonoBehaviour:
     LocalPosition: {x: -0.45, y: 0.15, z: 0.15}
     Color: {r: 0.55, g: 0.42, b: 0.22, a: 1}
     Prefab: {fileID: 0}
+  - ItemKey: long_axe
+    Slot: 4
+    Mask: 0
+    TwoHanded: 1
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 8047764633477264512, guid: 90c2fb0638604bbc9132aed8c68372a9, type: 3}
+  - ItemKey: quiver
+    Slot: 5
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: -0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 2418651357176561697, guid: 0420ab100db84e88ad86bca24272e1d5, type: 3}
+  - ItemKey: wooden_shield
+    Slot: 5
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: -0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 2410114350040114610, guid: c6f132c10e144467ade6bef68ee3e53e, type: 3}
+  - ItemKey: trainee_bow
+    Slot: 4
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 4228365931688133127, guid: afaa6f983a984b5aa047b91eeb3cbff1, type: 3}
+  - ItemKey: fist_claw
+    Slot: 4
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 9184912300063974634, guid: 21adf319329c4287ad394d203014ed8a, type: 3}
+  - ItemKey: great_hammer
+    Slot: 4
+    Mask: 0
+    TwoHanded: 1
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 2939461966237491692, guid: 44a642eba3b34b0e98db9a36c99b6f2d, type: 3}
+  - ItemKey: great_scythe
+    Slot: 4
+    Mask: 0
+    TwoHanded: 1
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 4926703055965546900, guid: 8f3bd66bcd924ab4b9f4070135769350, type: 3}
+  - ItemKey: trainee_spellbook
+    Slot: 4
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 8512130858803666336, guid: 27a829f3f712415281c0db847afd2385, type: 3}
+  - ItemKey: iron_shield
+    Slot: 5
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: -0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 2127511244522234257, guid: bc5d078c070040f8a8aac7e59d79c0a3, type: 3}
+  - ItemKey: iron_sword
+    Slot: 4
+    Mask: 0
+    TwoHanded: 1
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 8133399767090564659, guid: 9e3c8ec31c8c47db9b2944579c9ca36d, type: 3}
+  - ItemKey: holy_cross_staff
+    Slot: 4
+    Mask: 0
+    TwoHanded: 1
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 4761580129063501969, guid: 3e90fa7d5c5d4eb99b21c471ec5b7577, type: 3}
+  - ItemKey: trainee_wand
+    Slot: 4
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 8151969592506029295, guid: a77f015211374ce6ab6facac14eb1523, type: 3}
+  - ItemKey: silver_sword
+    Slot: 4
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 5648164778633679083, guid: b6cee5ac8a8b48f6bfd222f3bef400d0, type: 3}

@@ -5,6 +5,7 @@ using UnityEngine.UIElements;
 public sealed class HudBagDrag
 {
     private readonly HudBagGrid _grid;
+    private HudEquipSlots _equip;
     private VisualElement _view;
     private BagItem _item;
     private ItemDef _def;
@@ -15,6 +16,8 @@ public sealed class HudBagDrag
     private int _pointer = -1;
     private bool _dragging;
     private bool _fits;
+    private byte _equipSlot;
+    private bool _overEquip;
 
     public HudBagDrag(HudBagGrid grid)
     {
@@ -34,6 +37,11 @@ public sealed class HudBagDrag
         grid.RegisterCallback<PointerMoveEvent>(OnMove);
         grid.RegisterCallback<PointerUpEvent>(OnUp);
         grid.RegisterCallback<PointerCaptureOutEvent>(OnLost);
+    }
+
+    public void BindEquip(HudEquipSlots equip)
+    {
+        _equip = equip;
     }
 
     private void OnDown(PointerDownEvent evt)
@@ -108,6 +116,11 @@ public sealed class HudBagDrag
 
     private void Preview(Vector2 position)
     {
+        if (OverEquip(position))
+        {
+            return;
+        }
+
         if (!GrabCell(position, out var cellX, out var cellY) || _grid.Bag == null)
         {
             Hold();
@@ -115,6 +128,25 @@ public sealed class HudBagDrag
         }
 
         Show(cellX - _grabX, cellY - _grabY);
+    }
+
+    private bool OverEquip(Vector2 position)
+    {
+        _overEquip = _equip != null && _equip.TrySlot(position, out _equipSlot);
+        if (!_overEquip)
+        {
+            if (_equip != null)
+            {
+                _equip.ClearMarks();
+            }
+
+            return false;
+        }
+
+        _fits = ItemEquipMove.CanEquip(_grid.Bag, _equip.Wear, _item.InstanceId, _equipSlot);
+        _grid.ClearPreview();
+        _equip.Preview(_equipSlot, _fits);
+        return true;
     }
 
     private void Show(int x, int y)
@@ -135,6 +167,12 @@ public sealed class HudBagDrag
 
     private void Commit()
     {
+        if (_overEquip)
+        {
+            CommitEquip();
+            return;
+        }
+
         if (_fits && _grid.Bag.TryMove(_item.InstanceId, _originX, _originY))
         {
             Sync();
@@ -142,6 +180,20 @@ public sealed class HudBagDrag
         }
 
         Restore();
+    }
+
+    private void CommitEquip()
+    {
+        if (_fits && ItemEquipMove.TryEquip(_grid.Bag, _equip.Wear, _item.InstanceId, _equipSlot))
+        {
+            _grid.Paint();
+            _equip.Paint();
+            HudInventoryView.NotifyWear();
+            return;
+        }
+
+        Restore();
+        _equip.ClearMarks();
     }
 
     private void Sync()
@@ -186,7 +238,13 @@ public sealed class HudBagDrag
         }
 
         _grid.ClearPreview();
+        if (_equip != null)
+        {
+            _equip.ClearMarks();
+        }
+
         _dragging = false;
+        _overEquip = false;
         _pointer = -1;
         _fits = false;
         _view = null;

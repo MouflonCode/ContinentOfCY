@@ -11,6 +11,7 @@ var advertiseHost = Env.Get("GAME_SERVER_HOST", "127.0.0.1");
 
 await DatabaseBootstrap.EnsureCreatedAsync(connectionString, CancellationToken.None);
 var key = GameServerKeyStore.Resolve();
+ItemCatalogStartup.Load();
 var loaded = LoadConfig();
 var world = new GameWorld(loaded.Spawns);
 var observers = new ObserverBook();

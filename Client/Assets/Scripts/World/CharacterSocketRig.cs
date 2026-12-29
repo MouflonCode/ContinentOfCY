@@ -54,14 +54,32 @@ public sealed class CharacterSocketRig : MonoBehaviour
             return VisualMaskFlags.None;
         }
 
-        var itemId = loadout.Get(slot);
-        if (itemId == VisualItemId.None || !catalog.TryGet(itemId, out var entry))
+        var itemKey = loadout.Get(slot);
+        if (string.IsNullOrEmpty(itemKey) || !catalog.TryGet(itemKey, out var entry))
         {
             return VisualMaskFlags.None;
         }
 
         _attached[slot] = ItemVisualFactory.Create(entry, _sockets[slot]);
+        HoldOffhand(slot, entry, _attached[slot]);
         return entry.Mask;
+    }
+
+    private static void HoldOffhand(byte slot, ItemVisualEntry entry, GameObject visual)
+    {
+        if (!NeedsMirror(slot, entry, visual))
+        {
+            return;
+        }
+
+        var hold = visual.transform.localPosition;
+        hold.x = -Mathf.Abs(hold.x);
+        visual.transform.localPosition = hold;
+    }
+
+    private static bool NeedsMirror(byte slot, ItemVisualEntry entry, GameObject visual)
+    {
+        return visual != null && slot == EquipmentSlot.OffHand && entry.Slot == EquipmentSlot.MainHand;
     }
 
     private void Detach(byte slot)

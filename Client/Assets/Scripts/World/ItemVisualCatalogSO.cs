@@ -7,7 +7,7 @@ public sealed class ItemVisualCatalogSO : ScriptableObject
     private const string ResourcePath = "ItemVisualCatalog";
 
     public List<ItemVisualEntry> Entries = new List<ItemVisualEntry>();
-    private readonly Dictionary<int, ItemVisualEntry> _lookup = new Dictionary<int, ItemVisualEntry>();
+    private readonly Dictionary<string, ItemVisualEntry> _lookup = new Dictionary<string, ItemVisualEntry>();
 
     public static ItemVisualCatalogSO LoadOrCreate()
     {
@@ -28,34 +28,45 @@ public sealed class ItemVisualCatalogSO : ScriptableObject
         AddEntries();
     }
 
-    public bool TryGet(int itemId, out ItemVisualEntry entry)
+    public bool TryGet(string itemKey, out ItemVisualEntry entry)
     {
         if (_lookup.Count == 0)
         {
             Build();
         }
 
-        return _lookup.TryGetValue(itemId, out entry);
+        if (string.IsNullOrEmpty(itemKey))
+        {
+            entry = null;
+            return false;
+        }
+
+        return _lookup.TryGetValue(itemKey, out entry);
     }
 
-    public VisualMaskFlags MaskFor(int itemId)
+    public VisualMaskFlags MaskFor(string itemKey)
     {
-        return TryGet(itemId, out var entry) ? entry.Mask : VisualMaskFlags.None;
+        return TryGet(itemKey, out var entry) ? entry.Mask : VisualMaskFlags.None;
     }
 
-    public bool IsTwoHanded(int itemId)
+    public bool IsTwoHanded(string itemKey)
     {
-        return TryGet(itemId, out var entry) && entry.TwoHanded;
+        return TryGet(itemKey, out var entry) && entry.TwoHanded;
     }
 
     private void EnsureEntries()
     {
-        if (Entries != null && Entries.Count > 0)
+        if (Entries == null)
         {
-            return;
+            Entries = new List<ItemVisualEntry>();
         }
 
-        Entries = new List<ItemVisualEntry>(ItemVisualDefaults.Create());
+        if (Entries.Count == 0)
+        {
+            Entries.AddRange(ItemVisualDefaults.Create());
+        }
+
+        ItemVisualFromItems.Merge(Entries);
     }
 
     private void AddEntries()
@@ -68,12 +79,12 @@ public sealed class ItemVisualCatalogSO : ScriptableObject
 
     private void AddEntry(ItemVisualEntry entry)
     {
-        if (entry == null || entry.ItemId == 0)
+        if (entry == null || string.IsNullOrEmpty(entry.ItemKey))
         {
             return;
         }
 
-        _lookup[entry.ItemId] = entry;
+        _lookup[entry.ItemKey] = entry;
     }
 
     private static ItemVisualCatalogSO CreateFallback()

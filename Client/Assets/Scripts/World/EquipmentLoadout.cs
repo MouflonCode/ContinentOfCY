@@ -2,30 +2,30 @@ using ContinentOfCY.Shared.Equipment;
 
 public sealed class EquipmentLoadout
 {
-    private readonly int[] _items = new int[EquipmentSlot.Count];
+    private readonly string[] _items = new string[EquipmentSlot.Count];
 
     public VisualMaskFlags Mask { get; private set; }
 
-    public int Get(byte slot)
+    public string Get(byte slot)
     {
-        return EquipmentSlot.IsKnown(slot) ? _items[slot] : VisualItemId.None;
+        return EquipmentSlot.IsKnown(slot) ? Key(_items[slot]) : string.Empty;
     }
 
-    public void Set(byte slot, int itemId)
+    public void Set(byte slot, string itemKey)
     {
         if (!EquipmentSlot.IsKnown(slot))
         {
             return;
         }
 
-        _items[slot] = itemId;
+        _items[slot] = Key(itemKey);
     }
 
     public void Clear()
     {
         for (var i = 0; i < _items.Length; i++)
         {
-            _items[i] = VisualItemId.None;
+            _items[i] = string.Empty;
         }
 
         Mask = VisualMaskFlags.None;
@@ -46,5 +46,10 @@ public sealed class EquipmentLoadout
 
         copy.SetMask(Mask);
         return copy;
+    }
+
+    private static string Key(string itemKey)
+    {
+        return itemKey ?? string.Empty;
     }
 }

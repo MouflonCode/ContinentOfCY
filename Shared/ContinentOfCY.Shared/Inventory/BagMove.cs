@@ -31,7 +31,7 @@ namespace ContinentOfCY.Shared.Inventory
         private static bool Ready(InventoryBag bag, int instanceId, out BagItem item, out ItemDef def)
         {
             def = null!;
-            return bag.TryGet(instanceId, out item) && ItemCatalog.TryGet(item.ItemId, out def);
+            return bag.TryGet(instanceId, out item) && ItemCatalog.TryGet(item.Key, out def);
         }
 
         private static bool TryMerge(InventoryBag bag, BagItem item, int x, int y)
@@ -62,7 +62,7 @@ namespace ContinentOfCY.Shared.Inventory
 
         private static bool CanMergeAt(InventoryBag bag, BagItem item, BagSpot spot)
         {
-            return ItemCatalog.Stackable(item.ItemId)
+            return ItemCatalog.Stackable(item.Key)
                 && bag.TryGetAt(spot.X, spot.Y, out var other)
                 && CanMerge(item, other);
         }
@@ -70,7 +70,7 @@ namespace ContinentOfCY.Shared.Inventory
         private static bool CanMerge(BagItem item, BagItem other)
         {
             return item.InstanceId != other.InstanceId
-                && other.ItemId == item.ItemId
+                && BagOptionMatch.Same(item, other)
                 && BagCount.Room(Def(item), other) > 0;
         }
 
@@ -97,7 +97,7 @@ namespace ContinentOfCY.Shared.Inventory
 
         private static ItemDef Def(BagItem item)
         {
-            ItemCatalog.TryGet(item.ItemId, out var def);
+            ItemCatalog.TryGet(item.Key, out var def);
             return def;
         }
     }

@@ -5,10 +5,15 @@ namespace ContinentOfCY.Game.Tests;
 
 public sealed class InventoryBagTests
 {
+    public InventoryBagTests()
+    {
+        ItemCatalogFixture.EnsureLoaded();
+    }
+
     [Fact]
     public void SwordUsesATallMuFootprint()
     {
-        var sword = Need(ItemId.PlaceholderSword);
+        var sword = Need(ItemKey.PlaceholderSword);
         Assert.Equal(1, sword.Width);
         Assert.Equal(3, sword.Height);
         Assert.False(sword.Stackable);
@@ -17,7 +22,7 @@ public sealed class InventoryBagTests
     [Fact]
     public void ArmorUsesAWideMuFootprint()
     {
-        var armor = Need(ItemId.PlaceholderArmor);
+        var armor = Need(ItemKey.PlaceholderArmor);
         Assert.Equal(2, armor.Width);
         Assert.Equal(3, armor.Height);
         Assert.False(armor.Stackable);
@@ -26,7 +31,7 @@ public sealed class InventoryBagTests
     [Fact]
     public void PotionStacksUpTo9999()
     {
-        var potion = Need(ItemId.SmallHealingPotion);
+        var potion = Need(ItemKey.SmallHealingPotion);
         Assert.True(potion.Stackable);
         Assert.Equal(InventoryLimits.MaxStack, potion.MaxStack);
     }
@@ -35,7 +40,7 @@ public sealed class InventoryBagTests
     public void GearDoesNotStack()
     {
         var bag = new InventoryBag();
-        bag.Add(ItemId.PlaceholderSword, 2);
+        bag.Add(ItemKey.PlaceholderSword, 2);
         Assert.Equal(2, bag.Count);
         Assert.False(bag.TryMove(bag[0].InstanceId, bag[1].X, bag[1].Y));
     }
@@ -44,8 +49,8 @@ public sealed class InventoryBagTests
     public void SamePotionsJoinOneStack()
     {
         var bag = new InventoryBag();
-        bag.Add(ItemId.SmallHealingPotion, 50);
-        bag.Add(ItemId.SmallHealingPotion, 20);
+        bag.Add(ItemKey.SmallHealingPotion, 50);
+        bag.Add(ItemKey.SmallHealingPotion, 20);
         Assert.Equal(1, bag.Count);
         Assert.Equal(70, bag[0].Count);
     }
@@ -55,7 +60,7 @@ public sealed class InventoryBagTests
     {
         var bag = StackedPair();
         Assert.Equal(2, bag.Count);
-        Assert.Equal(ItemId.JewelOfBless, bag[0].ItemId);
+        Assert.Equal(ItemKey.JewelOfBless, bag[0].Key);
     }
 
     [Fact]
@@ -63,7 +68,7 @@ public sealed class InventoryBagTests
     {
         var bag = StackedPair();
         Assert.Equal(120, bag[1].Count);
-        Assert.Equal(ItemId.Arrows, bag[1].ItemId);
+        Assert.Equal(ItemKey.BasicArrow, bag[1].Key);
     }
 
     [Fact]
@@ -130,44 +135,76 @@ public sealed class InventoryBagTests
     {
         var bag = StarterBag.Create();
         Assert.True(bag.TryGetAt(0, 0, out var first));
-        Assert.Equal(ItemId.PlaceholderSword, first.ItemId);
+        Assert.Equal(ItemKey.PlaceholderSword, first.Key);
         Assert.Equal(first.InstanceId, bag.Occupant(0, 2));
+    }
+
+    [Fact]
+    public void StarterBagItemsStayPlusZeroWithNoOptions()
+    {
+        var bag = StarterBag.Create();
+        Assert.Equal(0, bag[0].ItemLevel);
+        Assert.Empty(bag[0].OptionKeys);
+        Assert.Equal(string.Empty, bag[0].Skill);
+    }
+
+    [Fact]
+    public void StackMergeNeedsMatchingInstanceOptions()
+    {
+        var bag = new InventoryBag();
+        Assert.True(bag.TryPlace(Potion(0, Array.Empty<string>(), 0, 0)));
+        Assert.True(bag.TryPlace(Potion(1, Array.Empty<string>(), 2, 0)));
+        Assert.False(bag.TryMove(bag[1].InstanceId, 0, 0));
+        Assert.Equal(2, bag.Count);
+    }
+
+    private static BagItem Potion(int itemLevel, string[] options, int x, int y)
+    {
+        return new BagItem
+        {
+            Key = ItemKey.SmallHealingPotion,
+            Count = 4,
+            X = x,
+            Y = y,
+            ItemLevel = itemLevel,
+            OptionKeys = options
+        };
     }
 
     private static InventoryBag StackedPair()
     {
         var bag = new InventoryBag();
-        bag.Add(ItemId.JewelOfBless, 3);
-        bag.Add(ItemId.Arrows, 120);
+        bag.Add(ItemKey.JewelOfBless, 3);
+        bag.Add(ItemKey.BasicArrow, 120);
         return bag;
     }
 
     private static InventoryBag OverflowArrows()
     {
         var bag = new InventoryBag();
-        bag.Add(ItemId.Arrows, InventoryLimits.MaxStack);
-        bag.Add(ItemId.Arrows, 5);
+        bag.Add(ItemKey.BasicArrow, InventoryLimits.MaxStack);
+        bag.Add(ItemKey.BasicArrow, 5);
         return bag;
     }
 
     private static InventoryBag ArmorBag()
     {
         var bag = new InventoryBag();
-        bag.Add(ItemId.PlaceholderArmor, 1);
+        bag.Add(ItemKey.PlaceholderArmor, 1);
         return bag;
     }
 
     private static InventoryBag TwoManaPiles()
     {
         var bag = new InventoryBag();
-        bag.TryPlace(ItemId.SmallManaPotion, 10, 0, 0);
-        bag.TryPlace(ItemId.SmallManaPotion, 6, 2, 0);
+        bag.TryPlace(ItemKey.SmallManaPotion, 10, 0, 0);
+        bag.TryPlace(ItemKey.SmallManaPotion, 6, 2, 0);
         return bag;
     }
 
-    private static ItemDef Need(int itemId)
+    private static ItemDef Need(string key)
     {
-        Assert.True(ItemCatalog.TryGet(itemId, out var item));
+        Assert.True(ItemCatalog.TryGet(key, out var item));
         return item;
     }
 }

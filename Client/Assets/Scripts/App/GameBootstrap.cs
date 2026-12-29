@@ -27,6 +27,7 @@ public sealed class GameBootstrap : MonoBehaviour
     private async void Start()
     {
         FramePacing.Apply();
+        ItemCatalogFiles.Load();
         BuildScene();
         BindUi();
         BindRouters();
@@ -190,7 +191,6 @@ public sealed class GameBootstrap : MonoBehaviour
 
     private async void OnStanceChosen(byte stance)
     {
-        _world.Look.SetWeaponStance(_world.LocalPlayerId, stance);
         if (_game != null)
         {
             await _game.SendAsync(Opcode.WeaponStanceIntent, new WeaponStanceIntent { Stance = stance }.ToPayload());

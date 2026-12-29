@@ -1,0 +1,102 @@
+{
+  "sword": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "skill": "slash",
+    "options": [
+      { "key": "physical_attack", "stat": "physicalAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "axe": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "skill": "hack",
+    "options": [
+      { "key": "physical_attack", "stat": "physicalAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "staff": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "skill": "power_wave",
+    "options": [
+      { "key": "magic_attack", "stat": "magicAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "hammer": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "physical_attack", "stat": "physicalAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "scythe": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "physical_attack", "stat": "physicalAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "bow": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "physical_attack", "stat": "physicalAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "claw": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "physical_attack", "stat": "physicalAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "wand": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "magic_attack", "stat": "magicAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "spellbook": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "magic_attack", "stat": "magicAttack", "value": 4 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 },
+      { "key": "defense", "stat": "defense", "value": 2 }
+    ]
+  },
+  "armor": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "defense", "stat": "defense", "value": 2 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 }
+    ]
+  },
+  "shield": {
+    "maxDropOptions": 4,
+    "maxOptions": 7,
+    "options": [
+      { "key": "defense", "stat": "defense", "value": 2 },
+      { "key": "max_hp", "stat": "maxHp", "value": 8 }
+    ]
+  }
+}

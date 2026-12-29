@@ -39,14 +39,19 @@ namespace ContinentOfCY.Shared.Inventory
             return TryGet(_cells.At(x, y), out item);
         }
 
-        public int Add(int itemId, int count)
+        public int Add(string key, int count)
         {
-            return BagAdd.Run(this, itemId, count);
+            return BagAdd.Run(this, key, count);
         }
 
-        public bool TryPlace(int itemId, int count, int x, int y)
+        public bool TryPlace(string key, int count, int x, int y)
         {
-            return ItemCatalog.TryGet(itemId, out var def) && BagPlace.Run(this, def, count, x, y);
+            return ItemCatalog.TryGet(key, out var def) && BagPlace.Run(this, def, count, x, y);
+        }
+
+        public bool TryPlace(BagItem item)
+        {
+            return item != null && ItemCatalog.TryGet(item.Key, out var def) && BagPlace.Run(this, def, item);
         }
 
         public bool TryMove(int instanceId, int x, int y)
@@ -57,6 +62,26 @@ namespace ContinentOfCY.Shared.Inventory
         public bool CanMove(int instanceId, int x, int y)
         {
             return BagMove.Can(this, instanceId, x, y);
+        }
+
+        public bool TryTake(int instanceId, out BagItem item)
+        {
+            return BagHold.TryTake(this, instanceId, out item);
+        }
+
+        public bool TryReturn(BagItem item)
+        {
+            return BagHold.TryReturn(this, item);
+        }
+
+        public bool TryReturnAt(BagItem item, int x, int y)
+        {
+            return BagHold.TryReturnAt(this, item, x, y);
+        }
+
+        public bool CanReturnAt(BagItem item, int x, int y)
+        {
+            return BagHold.CanReturnAt(this, item, x, y);
         }
 
         internal List<BagItem> Items => _items;

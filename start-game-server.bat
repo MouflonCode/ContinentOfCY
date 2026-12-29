@@ -11,6 +11,8 @@ set "SPAWN_CONFIG=%~3"
 set "CONTAINER=continentofcy-game-%GAME_PORT%"
 set "VOLUME=continentofcy-key-%GAME_PORT%"
 set "CONFIG_DIR=%cd%\Server\config"
+set "ITEMS_JSON=%cd%\Shared\items.json"
+set "OPTION_POOLS_JSON=%cd%\Shared\item_option_pools.json"
 
 docker image inspect continentofcy-game >nul 2>&1
 if errorlevel 1 (
@@ -35,17 +37,23 @@ if "%SPAWN_CONFIG%"=="" (
     docker run -d --name "%CONTAINER%" --network continentofcy -p "%GAME_PORT%:%GAME_PORT%" ^
       -v "%VOLUME%:/data" ^
       -v "%CONFIG_DIR%:/app/config:ro" ^
+      -v "%ITEMS_JSON%:/app/items.json:ro" ^
+      -v "%OPTION_POOLS_JSON%:/app/item_option_pools.json:ro" ^
       -e CY_DB="Host=postgres;Port=5432;Database=continentofcy;Username=cy;Password=cy" ^
       -e GAME_PORT="%GAME_PORT%" ^
       -e GAME_SERVER_NAME="%GAME_NAME%" ^
       -e GAME_SERVER_HOST=127.0.0.1 ^
       -e GAME_SERVER_KEY_PATH=/data/game-server.key ^
       -e GAME_CONFIG=/app/config/default.json ^
+      -e ITEM_CATALOG=/app/items.json ^
+      -e ITEM_OPTION_POOLS=/app/item_option_pools.json ^
       continentofcy-game
 ) else (
     docker run -d --name "%CONTAINER%" --network continentofcy -p "%GAME_PORT%:%GAME_PORT%" ^
       -v "%VOLUME%:/data" ^
       -v "%CONFIG_DIR%:/app/config:ro" ^
+      -v "%ITEMS_JSON%:/app/items.json:ro" ^
+      -v "%OPTION_POOLS_JSON%:/app/item_option_pools.json:ro" ^
       -e CY_DB="Host=postgres;Port=5432;Database=continentofcy;Username=cy;Password=cy" ^
       -e GAME_PORT="%GAME_PORT%" ^
       -e GAME_SERVER_NAME="%GAME_NAME%" ^
@@ -53,6 +61,8 @@ if "%SPAWN_CONFIG%"=="" (
       -e GAME_SERVER_KEY_PATH=/data/game-server.key ^
       -e GAME_CONFIG=/app/config/default.json ^
       -e SPAWN_CONFIG="%SPAWN_CONFIG%" ^
+      -e ITEM_CATALOG=/app/items.json ^
+      -e ITEM_OPTION_POOLS=/app/item_option_pools.json ^
       continentofcy-game
 )
 if errorlevel 1 (

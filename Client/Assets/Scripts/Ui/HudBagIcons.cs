@@ -23,7 +23,7 @@ public static class HudBagIcons
     {
         if (item.Kind == ItemKind.Potion)
         {
-            return Potion(item.Id);
+            return Potion(item.Key);
         }
 
         if (item.Kind == ItemKind.Jewel)
@@ -39,36 +39,41 @@ public static class HudBagIcons
         return Gear(item);
     }
 
-    private static string Potion(int itemId)
+    private static string Potion(string itemKey)
     {
-        return itemId == ItemId.SmallManaPotion
+        return itemKey == ItemKey.SmallManaPotion
             ? "Ui/Art/Icons/Stats/stat_mana"
             : "Ui/Art/Equipment/Emblems/equip_ghost_flask";
     }
 
     private static string Gear(ItemDef item)
     {
-        if (item.Id == ItemId.PlaceholderHelmet)
+        if (item.Key == ItemKey.PlaceholderHelmet)
         {
             return "Ui/Art/Equipment/Emblems/equip_ghost_helm";
         }
 
-        if (item.Id == ItemId.PlaceholderArmor)
+        if (item.Key == ItemKey.PlaceholderArmor)
         {
             return "Ui/Art/Equipment/Emblems/equip_ghost_armor";
         }
 
-        if (item.Id == ItemId.PlaceholderGloves)
+        if (item.Key == ItemKey.PlaceholderGloves)
         {
             return "Ui/Art/Equipment/Emblems/equip_ghost_gloves";
         }
 
-        if (item.Id == ItemId.PlaceholderBoots)
+        if (item.Key == ItemKey.PlaceholderBoots)
         {
             return "Ui/Art/Equipment/Emblems/equip_ghost_boots";
         }
 
-        if (item.Kind == ItemKind.Shield)
+        return OffhandOrWeapon(item);
+    }
+
+    private static string OffhandOrWeapon(ItemDef item)
+    {
+        if (item.Kind == ItemKind.Shield || item.Kind == ItemKind.Quiver)
         {
             return "Ui/Art/Equipment/Emblems/equip_ghost_shield";
         }

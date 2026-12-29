@@ -1,109 +1,26 @@
-using ContinentOfCY.Shared.Equipment;
-
 namespace ContinentOfCY.Shared.Inventory
 {
     public static class ItemCatalog
     {
-        private static readonly ItemDef[] Items =
-        {
-            new ItemDef
-            {
-                Id = ItemId.PlaceholderSword,
-                Name = "Placeholder Sword",
-                Kind = ItemKind.Weapon,
-                Width = 1,
-                Height = 3,
-                MaxStack = InventoryLimits.Single,
-                VisualId = ItemId.PlaceholderSword,
-                EquipSlot = EquipmentSlot.MainHand
-            },
-            new ItemDef
-            {
-                Id = ItemId.PlaceholderBow,
-                Name = "Placeholder Bow",
-                Kind = ItemKind.Weapon,
-                Width = 2,
-                Height = 3,
-                MaxStack = InventoryLimits.Single,
-                VisualId = ItemId.PlaceholderBow,
-                EquipSlot = EquipmentSlot.MainHand
-            },
-            new ItemDef
-            {
-                Id = ItemId.PlaceholderHelmet,
-                Name = "Placeholder Helmet",
-                Kind = ItemKind.Armor,
-                Width = 2,
-                Height = 2,
-                MaxStack = InventoryLimits.Single,
-                VisualId = ItemId.PlaceholderHelmet,
-                EquipSlot = EquipmentSlot.Head
-            },
-            new ItemDef
-            {
-                Id = ItemId.PlaceholderArmor,
-                Name = "Placeholder Armor",
-                Kind = ItemKind.Armor,
-                Width = 2,
-                Height = 3,
-                MaxStack = InventoryLimits.Single,
-                VisualId = ItemId.PlaceholderArmor,
-                EquipSlot = EquipmentSlot.Armor
-            },
-            new ItemDef
-            {
-                Id = ItemId.PlaceholderGloves,
-                Name = "Placeholder Gloves",
-                Kind = ItemKind.Armor,
-                Width = 2,
-                Height = 2,
-                MaxStack = InventoryLimits.Single,
-                VisualId = ItemId.PlaceholderGloves,
-                EquipSlot = EquipmentSlot.Gloves
-            },
-            new ItemDef
-            {
-                Id = ItemId.PlaceholderBoots,
-                Name = "Placeholder Boots",
-                Kind = ItemKind.Armor,
-                Width = 2,
-                Height = 2,
-                MaxStack = InventoryLimits.Single,
-                VisualId = ItemId.PlaceholderBoots,
-                EquipSlot = EquipmentSlot.Boots
-            },
-            new ItemDef
-            {
-                Id = ItemId.PlaceholderShield,
-                Name = "Placeholder Shield",
-                Kind = ItemKind.Shield,
-                Width = 2,
-                Height = 2,
-                MaxStack = InventoryLimits.Single,
-                VisualId = ItemId.PlaceholderShield,
-                EquipSlot = EquipmentSlot.OffHand
-            },
-            Stack(ItemId.SmallHealingPotion, "Small Healing Potion", ItemKind.Potion),
-            Stack(ItemId.SmallManaPotion, "Small Mana Potion", ItemKind.Potion),
-            Stack(ItemId.JewelOfBless, "Jewel of Bless", ItemKind.Jewel),
-            Stack(ItemId.Arrows, "Arrows", ItemKind.Arrow)
-        };
+        public static int Count => ItemCatalogStore.Items.Count;
 
-        public static bool IsKnown(int itemId)
+        public static void Load(string itemsJson, string optionPoolsJson)
         {
-            return TryGet(itemId, out _);
+            var items = ItemCatalogLoad.ReadItems(itemsJson);
+            var pools = ItemCatalogLoad.ReadPools(optionPoolsJson);
+            ItemCatalogStore.Items = items;
+            ItemCatalogStore.Pools = pools;
         }
 
-        public static bool TryGet(int itemId, out ItemDef item)
+        public static bool IsKnown(string key)
         {
-            for (var i = 0; i < Items.Length; i++)
-            {
-                if (Items[i].Id != itemId)
-                {
-                    continue;
-                }
+            return TryGet(key, out _);
+        }
 
-                item = Items[i];
+        public static bool TryGet(string key, out ItemDef item)
+        {
+            if (key != null && ItemCatalogStore.Items.TryGetValue(key, out item!))
+            {
                 return true;
             }
 
@@ -111,28 +28,25 @@ namespace ContinentOfCY.Shared.Inventory
             return false;
         }
 
-        public static int MaxStack(int itemId)
+        public static int MaxStack(string key)
         {
-            return TryGet(itemId, out var item) ? item.MaxStack : 0;
+            return TryGet(key, out var item) ? item.MaxStack : 0;
         }
 
-        public static bool Stackable(int itemId)
+        public static bool Stackable(string key)
         {
-            return TryGet(itemId, out var item) && item.Stackable;
+            return TryGet(key, out var item) && item.Stackable;
         }
 
-        private static ItemDef Stack(int id, string name, byte kind)
+        public static bool TryPool(string key, out ItemOptionPool pool)
         {
-            return new ItemDef
+            pool = null!;
+            if (!TryGet(key, out var item))
             {
-                Id = id,
-                Name = name,
-                Kind = kind,
-                Width = 1,
-                Height = 1,
-                Stackable = true,
-                MaxStack = InventoryLimits.MaxStack
-            };
+                return false;
+            }
+
+            return ItemOptionPools.TryGet(ItemOptionPools.KeyFor(item), out pool);
         }
     }
 }

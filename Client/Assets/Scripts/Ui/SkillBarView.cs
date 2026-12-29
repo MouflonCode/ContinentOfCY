@@ -48,6 +48,12 @@ public sealed class SkillBarView
         _bar?.ChooseSkill(skillId);
     }
 
+    public void ShowStance(byte stance)
+    {
+        Stance = stance;
+        _bar?.ShowStance(stance);
+    }
+
     private void OnSkill(int skillId)
     {
         SelectedSkillId = skillId;

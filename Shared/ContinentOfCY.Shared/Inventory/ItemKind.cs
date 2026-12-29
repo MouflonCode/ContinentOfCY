@@ -8,10 +8,11 @@ namespace ContinentOfCY.Shared.Inventory
         public const byte Potion = 4;
         public const byte Jewel = 5;
         public const byte Arrow = 6;
+        public const byte Quiver = 7;
 
         public static bool IsGear(byte kind)
         {
-            return kind == Weapon || kind == Armor || kind == Shield;
+            return kind == Weapon || kind == Armor || kind == Shield || kind == Quiver;
         }
     }
 }
