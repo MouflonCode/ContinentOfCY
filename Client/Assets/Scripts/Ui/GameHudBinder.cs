@@ -7,7 +7,6 @@ public sealed class GameHudBinder
     public readonly HudExpView Exp;
     public readonly HudUnitFrame Unit;
     public readonly HudSkillBarBinder Skills;
-    public readonly HudInventoryView Inventory;
     public readonly VisualElement Root;
 
     public GameHudBinder(VisualElement root)
@@ -28,7 +27,6 @@ public sealed class GameHudBinder
         Exp = new HudExpView(root.Q("exp-fill"), root.Q<Label>("exp-label"));
         Unit = new HudUnitFrame(root);
         Skills = new HudSkillBarBinder(root);
-        Inventory = new HudInventoryView(root);
     }
 
     public void SetVisible(bool visible)

@@ -2,8 +2,6 @@ public static class HudVitals
 {
     public const int DefaultMana = 50;
     public const int DefaultMaxMana = 50;
-    public const int BagColumns = 8;
-    public const int BagRows = 6;
 
     public static int Clamp(int value, int max)
     {

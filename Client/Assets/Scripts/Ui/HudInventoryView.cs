@@ -1,4 +1,5 @@
 using System;
+using ContinentOfCY.Shared.Inventory;
 using UnityEngine.UIElements;
 
 public sealed class HudInventoryView
@@ -7,13 +8,18 @@ public sealed class HudInventoryView
     public event Action CloseRequested;
     private readonly VisualElement _window;
     private readonly HudEquipSlots _equipment;
+    private readonly HudBagGrid _storage;
+    private readonly InventoryBag _bag;
     public bool Open { get; private set; }
 
     public HudInventoryView(VisualElement root)
     {
         _window = root.Q("inventory-window");
         _equipment = new HudEquipSlots(root);
-        HudBagGrid.Fill(root.Q("bag-grid"));
+        _bag = StarterBag.Create();
+        _storage = new HudBagGrid(root.Q("bag-grid"));
+        _storage.BindTip(root);
+        _storage.Bind(_bag);
         Bind(root.Q<Button>("inventory-button"), RequestToggle);
         Bind(root.Q<Button>("inventory-close"), RequestClose);
         SetOpen(false);
@@ -50,6 +56,11 @@ public sealed class HudInventoryView
         if (_window != null)
         {
             _window.EnableInClassList("hidden", !open);
+        }
+
+        if (!open)
+        {
+            _storage.HideTip();
         }
     }
 

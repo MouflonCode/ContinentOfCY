@@ -68,29 +68,5 @@
             <ui:VisualElement name="exp-fill" class="exp-fill"/>
             <ui:Label name="exp-label" text="EXP 0 / 100" class="exp-label"/>
         </ui:VisualElement>
-        <ui:Button name="inventory-button" picking-mode="Position" class="inventory-button"/>
-        <ui:VisualElement name="inventory-window" picking-mode="Position" class="inventory-window hidden">
-            <ui:VisualElement name="inventory-titlebar" class="window-titlebar">
-                <ui:Label name="inventory-title" text="INVENTORY" class="window-title"/>
-                <ui:Button name="inventory-close" class="window-close"/>
-            </ui:VisualElement>
-            <ui:VisualElement name="inventory-body" class="inventory-body">
-                <ui:VisualElement name="equipment-pane" class="equipment-pane">
-                    <ui:Label text="EQUIPMENT" class="pane-title"/>
-                    <ui:VisualElement name="equipment-grid" class="equipment-grid">
-                        <ui:VisualElement name="equip-head" class="equip-slot helm"/>
-                        <ui:VisualElement name="equip-armor" class="equip-slot armor"/>
-                        <ui:VisualElement name="equip-gloves" class="equip-slot gloves"/>
-                        <ui:VisualElement name="equip-mainhand" class="equip-slot weapon"/>
-                        <ui:VisualElement name="equip-offhand" class="equip-slot shield"/>
-                        <ui:VisualElement name="equip-boots" class="equip-slot boots"/>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement name="storage-pane" class="storage-pane">
-                    <ui:Label text="STORAGE" class="pane-title"/>
-                    <ui:VisualElement name="bag-grid" class="bag-grid"/>
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

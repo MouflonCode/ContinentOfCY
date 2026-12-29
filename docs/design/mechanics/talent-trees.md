@@ -24,7 +24,7 @@ Role: durable physical melee specialist. Knight armor and shields are the class 
 | Weapon Mastery | Critical Weaponry | Ranked passive, later | Improves critical rate with eligible weapons |
 | Combat Abilities | Power Strike | Active skill | High-damage single-target melee skill. Knight trial skill |
 | Combat Abilities | Guard | Buff | Timed Defense buff. Knight trial skill |
-| Combat Abilities | Cleave | Active skill | Physical area attack around the character or locked target |
+| Combat Abilities | Cleave | Active skill | Physical AoE damage in a small radius around the character |
 | Combat Abilities | Armor Break | Active skill | Temporarily reduces target Defense |
 | Combat Abilities | Crushing Blow | Active skill | Slow, high-damage attack with a longer cooldown |
 | Combat Abilities | Battle Cry | Buff | Timed Physical Attack buff |

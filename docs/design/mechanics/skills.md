@@ -35,6 +35,7 @@ Magic skills can be cast unarmed. A matching staff, book, or scepter raises Magi
 - Melee delivery applies damage immediately when range, sight, and facing are clear. Projectile delivery launches a homing shot from a legal firing point. Damage lands when the shot arrives. If the target dies or despawns first, the shot fizzles. Each landed player skill then rolls hit chance and subtracts monster Defense. See [Controls and combat](controls-and-combat.md).
 - Line delivery builds a segment from the caster toward the locked target out to skill range, shortens it at the first blocked cell, and damages living monsters whose bodies overlap the line, nearest first, until pierce count or the wall. Homing shots stay homing.
 - Area delivery, when added, hits living monsters around the caster or around the locked target. The Game Server validates the affected set.
+- Cleave is a Knight area skill. It deals physical AoE damage to living monsters in a small radius around the character. Exact radius stays later. See [Talent trees](talent-trees.md).
 - Packets carry skill id. The client presentation tables own animation and VFX. The Game Server owns whether the skill hits, spends MP, and starts cooldown.
 - MP is spent only on a successful Game Server activation.
 - Adding a later skill means adding a catalog definition and mapping its animation and VFX keys. Input, lock, chase, and delivery dispatch stay the same.

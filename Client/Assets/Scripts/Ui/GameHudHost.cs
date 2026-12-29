@@ -38,7 +38,6 @@ public sealed class GameHudHost : MonoBehaviour
     private void LateUpdate()
     {
         BindIfNeeded();
-        SyncLoadout();
         SyncPortrait();
         TickOrbs();
     }
@@ -100,8 +99,6 @@ public sealed class GameHudHost : MonoBehaviour
         }
 
         _binder = new GameHudBinder(_document.rootVisualElement);
-        _binder.Inventory.ToggleRequested += _binder.Inventory.Toggle;
-        _binder.Inventory.CloseRequested += _binder.Inventory.Close;
         _binder.SetVisible(_hudVisible);
     }
 
@@ -122,17 +119,6 @@ public sealed class GameHudHost : MonoBehaviour
         }
 
         _portrait.Hide();
-    }
-
-    private void SyncLoadout()
-    {
-        if (_binder == null || World == null)
-        {
-            return;
-        }
-
-        var binder = World.Look.Binder(World.LocalPlayerId);
-        _binder.Inventory.BindLoadout(binder != null ? binder.Loadout : null);
     }
 
     private void SyncPortrait()

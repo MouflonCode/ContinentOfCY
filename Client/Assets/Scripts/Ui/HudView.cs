@@ -16,6 +16,7 @@ public sealed class HudView : MonoBehaviour
     private readonly HudDebugOverlay _debug = new HudDebugOverlay();
     private GameHudHost _host;
     private GameChatHost _chatHost;
+    private GameInventoryHost _inventoryHost;
     private string _hero = "Hero";
     private bool _visible;
     private int _hp = 100;
@@ -42,11 +43,13 @@ public sealed class HudView : MonoBehaviour
         NamePlateSettings.Load();
         EnsureHost();
         EnsureChat();
+        EnsureInventory();
         BindBar();
         BindChat();
         _visible = true;
         _host.SetVisible(true);
         _chatHost.SetVisible(true);
+        _inventoryHost.SetVisible(true);
         Paint();
     }
 
@@ -78,7 +81,7 @@ public sealed class HudView : MonoBehaviour
         }
 
         var gui = GuiPoint(screenPosition);
-        return _chat.Blocks(screenPosition) || ChatBlocks(screenPosition) || _debug.Blocks(gui) || HostBlocks(screenPosition);
+        return _chat.Blocks(screenPosition) || ChatBlocks(screenPosition) || InventoryBlocks(screenPosition) || _debug.Blocks(gui) || HostBlocks(screenPosition);
     }
 
     public void AddChat(ChatBroadcast chat)
@@ -177,8 +180,10 @@ public sealed class HudView : MonoBehaviour
     {
         EnsureHost();
         EnsureChat();
+        EnsureInventory();
         BindChat();
         _chatHost.SetVisible(true);
+        _inventoryHost.SetVisible(true);
         if (_host.Binder == null)
         {
             return;
@@ -224,6 +229,25 @@ public sealed class HudView : MonoBehaviour
         return host;
     }
 
+    private void EnsureInventory()
+    {
+        _inventoryHost = FindInventory();
+        _inventoryHost.World = World;
+        _inventoryHost.Ensure();
+    }
+
+    private GameInventoryHost FindInventory()
+    {
+        var host = _inventoryHost != null ? _inventoryHost : GetComponent<GameInventoryHost>();
+        if (host == null)
+        {
+            host = gameObject.AddComponent<GameInventoryHost>();
+        }
+
+        _inventoryHost = host;
+        return host;
+    }
+
     private void BindChat()
     {
         if (_chatHost != null)
@@ -256,7 +280,7 @@ public sealed class HudView : MonoBehaviour
 
         if (HudHotkeys.InventoryPressed())
         {
-            _host.Binder.Inventory.Toggle();
+            _inventoryHost.Inventory.Toggle();
             return;
         }
 
@@ -267,7 +291,7 @@ public sealed class HudView : MonoBehaviour
     {
         if (HudHotkeys.ClosePressed())
         {
-            _host.Binder.Inventory.Close();
+            _inventoryHost.Inventory.Close();
         }
     }
 
@@ -296,7 +320,12 @@ public sealed class HudView : MonoBehaviour
 
     private bool CanToggleInventory()
     {
-        return !HudChatGate.Focused() && CanPaint();
+        return !HudChatGate.Focused() && InventoryReady();
+    }
+
+    private bool InventoryReady()
+    {
+        return _visible && _inventoryHost != null && _inventoryHost.Inventory != null;
     }
 
     private bool HostBlocks(Vector2 screenPosition)
@@ -307,6 +336,11 @@ public sealed class HudView : MonoBehaviour
     private bool ChatBlocks(Vector2 screenPosition)
     {
         return _chatHost != null && _chatHost.BlocksPointer(screenPosition);
+    }
+
+    private bool InventoryBlocks(Vector2 screenPosition)
+    {
+        return _inventoryHost != null && _inventoryHost.BlocksPointer(screenPosition);
     }
 
     private static Vector2 GuiPoint(Vector2 screenPosition)

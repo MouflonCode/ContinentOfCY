@@ -79,7 +79,7 @@ public sealed class GameChatHost : MonoBehaviour
             _document.visualTreeAsset = GameChatPanel.Tree();
         }
 
-        _document.sortingOrder = 1;
+        _document.sortingOrder = 2;
     }
 
     private void BindRoot()

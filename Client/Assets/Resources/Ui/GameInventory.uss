@@ -1,0 +1,247 @@
+.inventory-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hidden {
+    display: none;
+}
+
+.inventory-button {
+    position: absolute;
+    right: 28px;
+    bottom: 249px;
+    width: 56px;
+    height: 56px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Icons/Menu/menu_bag.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+}
+
+.inventory-window {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 780px;
+    height: 520px;
+    margin-left: -390px;
+    margin-top: -260px;
+    background-image: url("Art/Frames/window_frame.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-slice-left: 48;
+    -unity-slice-right: 48;
+    -unity-slice-top: 48;
+    -unity-slice-bottom: 48;
+    padding: 18px;
+}
+
+.window-titlebar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    height: 36px;
+    margin-bottom: 8px;
+}
+
+.window-title {
+    color: rgb(236, 214, 150);
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin-left: 16px;
+}
+
+.window-close {
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Art/Buttons/icon_close.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    border-width: 0;
+}
+
+.inventory-body {
+    flex-direction: row;
+    flex-grow: 1;
+}
+
+.equipment-pane,
+.storage-pane {
+    padding: 8px;
+}
+
+.equipment-pane {
+    width: 280px;
+}
+
+.storage-pane {
+    flex-grow: 1;
+}
+
+.pane-title {
+    color: rgb(210, 190, 140);
+    font-size: 13px;
+    margin-bottom: 8px;
+    -unity-text-align: middle-center;
+}
+
+.equipment-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.equip-slot {
+    width: 72px;
+    height: 72px;
+    margin: 6px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.equip-slot.filled {
+    background-color: rgba(210, 170, 60, 0.45);
+    border-width: 2px;
+    border-color: rgb(220, 180, 80);
+}
+
+.helm { background-image: url("Art/Equipment/Combined/equip_slot_helm.png"); }
+.armor { background-image: url("Art/Equipment/Combined/equip_slot_armor.png"); }
+.gloves { background-image: url("Art/Equipment/Combined/equip_slot_gloves.png"); }
+.boots { background-image: url("Art/Equipment/Combined/equip_slot_boots.png"); }
+.weapon { background-image: url("Art/Equipment/Combined/equip_slot_weapon.png"); }
+.shield { background-image: url("Art/Equipment/Combined/equip_slot_shield.png"); }
+
+.bag-grid {
+    position: relative;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 352px;
+    height: 352px;
+}
+
+.bag-slot {
+    width: 42px;
+    height: 42px;
+    margin: 1px;
+    background-image: url("Art/Slots/slot_normal.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.bag-slot-ok {
+    background-color: rgba(70, 160, 70, 0.5);
+}
+
+.bag-slot-bad {
+    background-color: rgba(170, 55, 45, 0.5);
+}
+
+.bag-items {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.bag-item {
+    position: absolute;
+    background-color: rgba(18, 14, 10, 0.72);
+    border-width: 1px;
+    border-color: rgb(168, 132, 64);
+    overflow: hidden;
+}
+
+.bag-item-drag {
+    opacity: 0.92;
+}
+
+.bag-item-icon {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    right: 4px;
+    bottom: 16px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.bag-item-name {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 1px;
+    height: 14px;
+    color: rgb(236, 214, 150);
+    font-size: 9px;
+    -unity-text-align: middle-center;
+    overflow: hidden;
+}
+
+.bag-item-count {
+    position: absolute;
+    right: 3px;
+    top: 2px;
+    color: rgb(255, 236, 170);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: upper-right;
+}
+
+.bag-preview-sword {
+    left: 1px;
+    top: 1px;
+    width: 42px;
+    height: 130px;
+}
+
+.bag-preview-sword .bag-item-icon {
+    background-image: url("Art/Equipment/Emblems/equip_ghost_weapon.png");
+}
+
+.bag-preview-armor {
+    left: 45px;
+    top: 1px;
+    width: 86px;
+    height: 130px;
+}
+
+.bag-preview-armor .bag-item-icon {
+    background-image: url("Art/Equipment/Emblems/equip_ghost_armor.png");
+}
+
+.bag-preview-potion {
+    left: 133px;
+    top: 1px;
+    width: 42px;
+    height: 42px;
+}
+
+.bag-preview-potion .bag-item-icon {
+    background-image: url("Art/Equipment/Emblems/equip_ghost_flask.png");
+}
+
+.item-tooltip {
+    position: absolute;
+    left: 62%;
+    top: 28%;
+    min-width: 148px;
+    padding: 8px 10px;
+    background-color: rgba(12, 10, 8, 0.94);
+    border-width: 1px;
+    border-color: rgb(168, 132, 64);
+}
+
+.item-tooltip-name {
+    color: rgb(236, 214, 150);
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-bottom: 2px;
+}
+
+.item-tooltip-detail {
+    color: rgb(210, 190, 140);
+    font-size: 11px;
+}

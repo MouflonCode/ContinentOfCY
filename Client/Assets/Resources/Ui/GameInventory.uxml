@@ -1,0 +1,113 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/Resources/Ui/GameInventory.uss?fileID=7433441132597879392&amp;guid=037ec5f924354e5d919d1e7eba3b4a89&amp;type=3#GameInventory"/>
+    <ui:VisualElement name="inventory-root" picking-mode="Ignore" class="inventory-root">
+        <ui:Button name="inventory-button" picking-mode="Position" class="inventory-button"/>
+        <ui:VisualElement name="inventory-window" picking-mode="Position" class="inventory-window">
+            <ui:VisualElement name="inventory-titlebar" class="window-titlebar">
+                <ui:Label name="inventory-title" text="INVENTORY" class="window-title" style="left: 45%; top: 14px;"/>
+                <ui:Button name="inventory-close" class="window-close" style="left: 703px; height: 21px; width: 24px; -unity-text-align: lower-center; white-space: normal; position: absolute; top: 3px;"/>
+            </ui:VisualElement>
+            <ui:VisualElement name="inventory-body" class="inventory-body">
+                <ui:VisualElement name="equipment-pane" class="equipment-pane">
+                    <ui:Label text="EQUIPMENT" class="pane-title"/>
+                    <ui:VisualElement name="equipment-grid" class="equipment-grid">
+                        <ui:VisualElement name="equip-head" class="equip-slot helm"/>
+                        <ui:VisualElement name="equip-armor" class="equip-slot armor"/>
+                        <ui:VisualElement name="equip-gloves" class="equip-slot gloves"/>
+                        <ui:VisualElement name="equip-mainhand" class="equip-slot weapon"/>
+                        <ui:VisualElement name="equip-offhand" class="equip-slot shield"/>
+                        <ui:VisualElement name="equip-boots" class="equip-slot boots"/>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="storage-pane" class="storage-pane">
+                    <ui:Label text="STORAGE" class="pane-title"/>
+                    <ui:VisualElement name="bag-grid" class="bag-grid">
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement picking-mode="Ignore" class="bag-slot"/>
+                        <ui:VisualElement name="bag-items" picking-mode="Ignore" class="bag-items">
+                            <ui:VisualElement picking-mode="Ignore" class="bag-item bag-preview-sword">
+                                <ui:VisualElement picking-mode="Ignore" class="bag-item-icon"/>
+                                <ui:Label text="Placeholder Sword" picking-mode="Ignore" class="bag-item-name"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="bag-item bag-preview-armor">
+                                <ui:VisualElement picking-mode="Ignore" class="bag-item-icon"/>
+                                <ui:Label text="Placeholder Armor" picking-mode="Ignore" class="bag-item-name"/>
+                            </ui:VisualElement>
+                            <ui:VisualElement picking-mode="Ignore" class="bag-item bag-preview-potion">
+                                <ui:VisualElement picking-mode="Ignore" class="bag-item-icon"/>
+                                <ui:Label text="Small Healing Potion" picking-mode="Ignore" class="bag-item-name"/>
+                                <ui:Label text="12" picking-mode="Ignore" class="bag-item-count"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="item-tooltip" picking-mode="Ignore" class="item-tooltip">
+            <ui:Label name="item-tooltip-name" text="Placeholder Sword" class="item-tooltip-name"/>
+            <ui:Label name="item-tooltip-detail" text="Weapon  ·  1 x 3" class="item-tooltip-detail"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
