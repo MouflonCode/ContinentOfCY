@@ -129,7 +129,7 @@ A new character on Lorencia-1 needs 13 Dummy kills to reach level 2. The same ch
 
 - Extra experience carries into the next level. One kill can raise more than one level.
 - A level up restores the character to full HP.
-- Talent Points, stat growth, and the level 10 class lock stay later. Slice characters can currently level past 10.
+- A later level up also grows the four base stats and awards 1 Talent Point. Levels 1 through 9 bank those points. At level 10, further experience waits until Class Awakening is confirmed. Slice characters still skip stat growth, Talent Points, and the class lock, and they can currently level past 10. See [Stats and talents](stats-and-talents.md) and [Classes](classes.md).
 - Level and experience persist on the character with last position when the session leaves.
 - The local HUD shows level in the badge under the unit-frame portrait, and experience toward the next level on the bottom bar between the health and mana orbs. The orb value plaques sit on that same line. The chat log notes each gain and a level up.
 - Experience packets go only to the player who gained the experience.

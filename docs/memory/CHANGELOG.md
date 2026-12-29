@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29
+
+- Designed the class, talent, and skill system on the live Mu combat and leveling base. Characters start as Initiate. Town trainers grant a free trial class below level 10. Class Awakening at level 10 locks Knight, Wizard, Ranger, or Mage Blade. Talent Points award 1 per level from 1 to 400 and stay banked until that lock. Each class has four talent branches. A paid Talent Reset refunds points inside the same class. Class Reset stays the gated class change. Magic can fire unarmed; a matching staff, book, or scepter later raises Magic Attack. PvM hits keep the live Defense Rate, Magic Defense, and Defense subtraction roll. Class skills later replace Dummy skills on the existing skill bar. Detail lives in [Classes](../design/mechanics/classes.md), [Stats and talents](../design/mechanics/stats-and-talents.md), [Talent trees](../design/mechanics/talent-trees.md), [Skills](../design/mechanics/skills.md), and [Equipment](../design/mechanics/equipment.md). The vertical slice still uses Dummy skills and classless leveling.
+
 ## 2026-12-27
 
 - Player builds now play idle, walk, and run on the modular bodies. The Universal Animation Library clips are Generic, and `AnimationClip.SampleAnimation` works in the Editor without an Animator. A standalone player refused those samples, logged `Non-Legacy animations cannot be sampled outside the Editor without an Animator`, and left the meshes in the bind T-pose. `ModularBodyMount` now puts a silent Animator on `ModularBody`, and `CharacterClipPose` samples through that component. Create preview, the HUD portrait, and world locomotion share that path.

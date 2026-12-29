@@ -17,6 +17,11 @@ Read this file before changing the project.
 
 - [../design/BIG_PICTURE.md](../design/BIG_PICTURE.md)
 - [../design/mechanics/](../design/mechanics/)
+- [../design/mechanics/classes.md](../design/mechanics/classes.md): Initiate, town trials, Class Awakening, Talent Reset, Class Reset
+- [../design/mechanics/stats-and-talents.md](../design/mechanics/stats-and-talents.md): base stats, Talent Points, rank gates
+- [../design/mechanics/talent-trees.md](../design/mechanics/talent-trees.md): Knight, Wizard, Ranger, and Mage Blade trees
+- [../design/mechanics/skills.md](../design/mechanics/skills.md): Mu skill bar, class skills, Dummy slice skills
+- [../design/mechanics/equipment.md](../design/mechanics/equipment.md): class families, optional magic weapons, mastery tiers
 
 ## Current milestone
 

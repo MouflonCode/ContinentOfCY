@@ -20,6 +20,7 @@ Mark a placeholder town region on the same test map so town visibility rules hav
 - When town slots are full, a closer unknown town player inside enter 22 replaces the farthest unpinned known town player.
 - Town movers within 8 units, self, lock target, and stop snapshots replicate every tick. Other known town movers replicate at 10 Hz. Field movers keep the 16-unit full-rate rule.
 - The placeholder town is the current safe area for player death. After the death linger, the Game Server returns the player to a random walkable coordinate inside that town with full HP. Later towns can become additional safe areas, and death will pick the nearest one.
+- Later class trainers, Talent Reset, and Class Reset require the character to stand inside these town bounds, out of combat, untargeted, and alive. See [Classes](classes.md).
 - Combat-off, NPCs, shops, and town art stay later.
 
 ## Slice status
