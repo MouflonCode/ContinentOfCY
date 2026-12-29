@@ -193,3 +193,21 @@ MonoBehaviour:
     LocalPosition: {x: 0.2, y: 0.05, z: 0.08}
     Color: {r: 1, g: 1, b: 1, a: 1}
     Prefab: {fileID: 5648164778633679083, guid: b6cee5ac8a8b48f6bfd222f3bef400d0, type: 3}
+  - ItemKey: basic_arrow
+    Slot: 4
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0, y: 0, z: 0}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 299104432121230754, guid: ded855fae2ed4ff7ae352adb6c96f1ec, type: 3}
+  - ItemKey: hp_potion
+    Slot: 4
+    Mask: 0
+    TwoHanded: 0
+    Shape: 3
+    Scale: {x: 1, y: 1, z: 1}
+    LocalPosition: {x: 0, y: 0, z: 0}
+    Color: {r: 1, g: 1, b: 1, a: 1}
+    Prefab: {fileID: 3771452789413926460, guid: eab25cc7be594501bebbb0ad87a36d98, type: 3}

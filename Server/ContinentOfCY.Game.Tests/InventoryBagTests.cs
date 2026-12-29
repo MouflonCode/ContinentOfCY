@@ -131,12 +131,24 @@ public sealed class InventoryBagTests
     }
 
     [Fact]
-    public void StarterBagPlacesTheSwordOnTheFirstCells()
+    public void StarterBagPlacesTheIronSwordOnTheFirstCells()
     {
         var bag = StarterBag.Create();
         Assert.True(bag.TryGetAt(0, 0, out var first));
-        Assert.Equal(ItemKey.PlaceholderSword, first.Key);
-        Assert.Equal(first.InstanceId, bag.Occupant(0, 2));
+        Assert.Equal(ItemKey.IronSword, first.Key);
+        Assert.Equal(first.InstanceId, bag.Occupant(1, 2));
+    }
+
+    [Fact]
+    public void StarterBagHoldsTheNamedEquipItems()
+    {
+        var bag = StarterBag.Create();
+        Assert.True(HasKey(bag, ItemKey.BasicArrow));
+        Assert.True(HasKey(bag, ItemKey.Quiver));
+        Assert.True(HasKey(bag, ItemKey.IronSword));
+        Assert.True(HasKey(bag, ItemKey.SilverSword));
+        Assert.True(HasKey(bag, ItemKey.WoodenShield));
+        Assert.True(HasKey(bag, ItemKey.TraineeBow));
     }
 
     [Fact]
@@ -200,6 +212,19 @@ public sealed class InventoryBagTests
         bag.TryPlace(ItemKey.SmallManaPotion, 10, 0, 0);
         bag.TryPlace(ItemKey.SmallManaPotion, 6, 2, 0);
         return bag;
+    }
+
+    private static bool HasKey(InventoryBag bag, string key)
+    {
+        for (var i = 0; i < bag.Count; i++)
+        {
+            if (bag[i].Key == key)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static ItemDef Need(string key)

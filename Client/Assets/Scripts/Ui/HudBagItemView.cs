@@ -9,7 +9,7 @@ public static class HudBagItemView
         view.AddToClassList("bag-item");
         view.userData = item.InstanceId;
         Place(view, item, def);
-        view.Add(Icon(def));
+        view.Add(Icon(item, def));
         view.Add(Name(def));
         AddCount(view, item, def);
         return view;
@@ -28,8 +28,13 @@ public static class HudBagItemView
         view.style.height = HudBagMetrics.ItemHeight(def.Height);
     }
 
-    private static VisualElement Icon(ItemDef def)
+    private static VisualElement Icon(BagItem item, ItemDef def)
     {
+        if (ItemPrefabLookup.TryGet(def.Key, out _))
+        {
+            return InventoryModelBind.Make(item.InstanceId, "bag-item-icon");
+        }
+
         var icon = new VisualElement();
         icon.AddToClassList("bag-item-icon");
         icon.pickingMode = PickingMode.Ignore;

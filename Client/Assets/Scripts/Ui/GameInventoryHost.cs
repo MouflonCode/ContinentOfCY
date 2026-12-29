@@ -9,6 +9,7 @@ public sealed class GameInventoryHost : MonoBehaviour
     private VisualElement _root;
     private HudInventoryView _view;
     private VisualElement _boundRoot;
+    private InventoryModelStage _models;
     private bool _visible;
     private byte _stance = 255;
     private int _wearStamp = int.MinValue;
@@ -40,6 +41,7 @@ public sealed class GameInventoryHost : MonoBehaviour
         BindRoot();
         BindView();
         SyncLoadout();
+        TickModels();
     }
 
     private void EnsureDocument()
@@ -138,6 +140,18 @@ public sealed class GameInventoryHost : MonoBehaviour
         }
 
         SyncStance();
+    }
+
+    private void TickModels()
+    {
+        _models = Existing(_models, GetComponent<InventoryModelStage>());
+        if (_models == null)
+        {
+            _models = gameObject.AddComponent<InventoryModelStage>();
+        }
+
+        var show = _visible && _view != null && _view.Open;
+        _models.Tick(_view, _root, show);
     }
 
     private void SyncStance()

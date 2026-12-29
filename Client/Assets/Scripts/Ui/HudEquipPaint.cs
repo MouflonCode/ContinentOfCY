@@ -35,6 +35,11 @@ public static class HudEquipPaint
     private static VisualElement Icon(BagItem item)
     {
         ItemCatalog.TryGet(item.Key, out var def);
+        if (ItemPrefabLookup.TryGet(item.Key, out _))
+        {
+            return InventoryModelBind.Make(item.InstanceId, "equip-slot-item");
+        }
+
         var icon = new VisualElement();
         icon.AddToClassList("equip-slot-item");
         icon.pickingMode = PickingMode.Ignore;

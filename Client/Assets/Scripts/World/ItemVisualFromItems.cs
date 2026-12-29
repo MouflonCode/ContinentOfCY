@@ -34,6 +34,18 @@ public static class ItemVisualFromItems
         TryAdd(entries, ItemKey.HolyCrossStaff);
         TryAdd(entries, ItemKey.TraineeWand);
         TryAdd(entries, ItemKey.SilverSword);
+        TryAddLoose(entries, ItemKey.BasicArrow);
+        TryAddLoose(entries, ItemKey.HpPotion);
+    }
+
+    private static void TryAddLoose(List<ItemVisualEntry> entries, string itemKey)
+    {
+        if (Has(entries, itemKey) || !ItemCatalog.TryGet(itemKey, out var def))
+        {
+            return;
+        }
+
+        entries.Add(FromDef(def));
     }
 
     private static void TryAdd(List<ItemVisualEntry> entries, string itemKey)
